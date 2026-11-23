@@ -1,0 +1,4 @@
+[
+  { "type": "eval", "code": "startG(); setTimeout(() => openSettings('audio'), 200);" },
+  { "type": "wait", "ms": 800 }
+]

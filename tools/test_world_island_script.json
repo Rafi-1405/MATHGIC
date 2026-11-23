@@ -1,0 +1,3 @@
+[
+  { "type": "eval", "code": "PID = 'P01'; enter(0); if($('#pn')) cl();", "delay": 600 }
+]

@@ -1,0 +1,10 @@
+[
+  {
+    "type": "eval",
+    "code": "PID = 'P01'; localStorage.setItem('mathgic3pid', 'P01'); S.seenIntro = 1; setScr('map');"
+  },
+  {
+    "type": "wait",
+    "ms": 1000
+  }
+]

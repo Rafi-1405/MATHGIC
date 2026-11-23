@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathgic — Yggdrasil &amp; Sinematik Studio</title>
+<style>
+  :root { --bg:#07050f; --card:#120d22; --ink:#ece8ff; --mut:#9a93bd; --gold:#ffd84a; }
+  * { box-sizing:border-box; margin:0; padding:0 }
+  body { background:var(--bg); color:var(--ink); font-family:"Palatino Linotype",Palatino,Georgia,serif; padding:22px; line-height:1.5 }
+  h1 { font-weight:500; font-size:1.5rem; color:var(--gold); letter-spacing:.02em }
+  p.sub { color:var(--mut); margin:4px 0 18px; font-size:.95rem; max-width:70ch }
+  .row { display:flex; gap:18px; flex-wrap:wrap; align-items:flex-start }
+  .card { background:var(--card); border:1px solid #ffffff14; border-radius:10px; padding:14px }
+  canvas { display:block; border-radius:6px; background:#06040c }
+  .ctl { display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin-top:12px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.82rem }
+  input[type=range] { -webkit-appearance:none; appearance:none; width: 160px; height: 6px; border-radius: 99px; background: #2b2147; border: 1px solid #ffffff24; outline: none; cursor: pointer; accent-color: var(--gold) }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width: 14px; height: 14px; border-radius: 50%; background: var(--gold); border: 1.5px solid #07050f; cursor: pointer }
+  input[type=number] { width: 72px; background: #0b0816; color: var(--gold); border: 1px solid #ffffff26; border-radius: 5px; padding: 3px 6px; text-align: right; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8rem; font-variant-numeric: tabular-nums }
+  .hub-link { display:inline-flex; align-items:center; gap:5px; white-space:nowrap; padding:5px 11px; border:1px solid #ffd84a44; border-radius:6px; color:var(--gold); text-decoration:none; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.78rem; background:#1d1536 }
+  .hub-link:hover { border-color:var(--gold); background:#2a1f4a }
+  button { display:inline-flex; align-items:center; justify-content:center; white-space:nowrap; height:auto; min-height:28px; line-height:1.2; background:#1d1536; color:var(--ink); border:1px solid #ffd84a44; border-radius:6px; padding:7px 12px; cursor:pointer; font:inherit; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.8rem }
+  button:hover { border-color:var(--gold); background:#2a1f4a }
+  .acts { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:10px }
+  #svgbox { width:150px; height:150px; background:#06040c; border-radius:6px; display:flex; align-items:center; justify-content:center }
+  #svgbox svg { width:130px; height:130px }
+  h3 { font-weight:500; color:var(--gold); margin-bottom:10px; font-size:1rem }
+</style>
+</head>
+<body>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <h1>Mathgic Yggdrasil &amp; Sinematik</h1>
+    <a class="hub-link" href="index.html">&#8592; ASSETS_DEBUG Hub</a>
+  </div>
+  <p class="sub">Pohon Dunia dihasilkan sepenuhnya dari φ, sudut emas 137.5°, deret Fibonacci, dan spiral logaritmik. Vitalitas mengubah segalanya: dari kerangka layu hingga mahkota yang mekar.</p>
+  <div class="row">
+    <div class="card">
+      <h3>Yggdrasil (canvas)</h3>
+      <canvas id="cv" width="760" height="560"></canvas>
+      <div class="ctl">
+        <label>Vitalitas <input type="range" id="vit" min="0" max="1" step="0.01" value="1"> <input type="number" id="vit_num" min="0" max="1" step="0.01" value="1"></label>
+        <span id="vv">100%</span><span id="st"></span>
+        <label><input type="checkbox" id="aw"> Terbangun (pilar aktif)</label>
+        <button id="cycle">▶ siklus layu → mekar</button>
+      </div>
+      <div class="ctl" style="border-top:1px solid #ffffff14;padding-top:10px;margin-top:10px">
+        <label>Jumlah Spiral <input type="range" id="sp_count" min="1" max="8" step="1" value="2" style="width:100px"> <input type="number" id="sp_count_num" min="1" max="8" step="1" value="2"></label>
+        <label>Jangkauan (Reach) <input type="range" id="sp_reach" min="1.0" max="4.0" step="0.1" value="2.1" style="width:100px"> <input type="number" id="sp_reach_num" min="1.0" max="4.0" step="0.1" value="2.1"></label>
+        <label>Skala Kecepatan <input type="range" id="sp_speed" min="0.0" max="2.0" step="0.1" value="0.5" style="width:100px"> <input type="number" id="sp_speed_num" min="0.0" max="2.0" step="0.1" value="0.5"></label>
+        <label>Putaran (Turns) <input type="range" id="sp_turns" min="3" max="14" step="1" value="7" style="width:85px"> <input type="number" id="sp_turns_num" min="3" max="14" step="1" value="7"></label>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div class="card"><h3>Ikon peta (getSVG)</h3><div id="svgbox"></div></div>
+      <div class="card" style="max-width:360px">
+        <h3>Sinematik</h3>
+        <button id="play" style="width:100%;padding:10px">▶ Putar seluruh film (8 babak)</button>
+        <div class="acts" id="acts"></div>
+        <p style="color:var(--mut);font-size:.8rem;margin-top:10px">Ketuk layar untuk melanjutkan teks. Adegan interaktif meminta ketuk / tahan / usap / putar langsung pada gambar. Esc = lewati.</p>
+      </div>
+    </div>
+  </div>
+<script src="../mathgic_yggdrasyl_sprite.js"></script>
+<script src="../cutsceenes.js"></script>
+<script>
+  const cv = document.getElementById('cv'), g = cv.getContext('2d');
+  let vit = 1, aw = false, cyc = false, cycT = 0;
+  const $ = id => document.getElementById(id);
+  function ui() {
+    $('vv').textContent = Math.round(vit * 100) + '%';
+    const s = Yggdrasil.getVitality(0, vit * 100, 100).s; $('st').textContent = aw ? 'Berseri penuh' : s[0]; $('st').style.color = aw ? '#ffd84a' : s[1];
+    $('svgbox').innerHTML = `<svg viewBox="-24 -56 48 64">${Yggdrasil.getSVG(vit, aw)}</svg>`;
+  }
+  function bindDual(rngId, numId, onChange) {
+    const r = $(rngId), n = $(numId);
+    r.oninput = () => { const v = +r.value; n.value = r.value; onChange(v); };
+    n.oninput = () => { if (n.value === '' || n.value === '-' || n.value === '.') return; const v = +n.value; if (!Number.isFinite(v)) return; r.value = v; onChange(v); };
+  }
+  bindDual('vit', 'vit_num', v => { vit = Math.max(0, Math.min(1, v)); cyc = false; ui(); });
+  $('aw').onchange = e => { aw = e.target.checked; ui(); };
+  $('cycle').onclick = () => { cyc = true; cycT = 0; };
+  bindDual('sp_count', 'sp_count_num', val => Yggdrasil.configure({ spiral_count: val }));
+  bindDual('sp_reach', 'sp_reach_num', val => Yggdrasil.configure({ spiral_reach: val }));
+  bindDual('sp_speed', 'sp_speed_num', val => Yggdrasil.configure({ spiral_speed_scale: val }));
+  bindDual('sp_turns', 'sp_turns_num', val => Yggdrasil.configure({ spiral_turns: val }));
+  function loop(ms) {
+    requestAnimationFrame(loop); const t = ms / 1000;
+    if (cyc) { cycT += 1 / 60; vit = 0.5 - 0.5 * Math.cos(Math.min(cycT / 12, 1) * Math.PI); $('vit').value = vit; $('vit_num').value = vit.toFixed(2); if (cycT > 12) cyc = false; ui(); }
+    const gr = g.createLinearGradient(0, 0, 0, 560); gr.addColorStop(0, '#05030c'); gr.addColorStop(1, '#150a26'); g.fillStyle = gr; g.fillRect(0, 0, 760, 560);
+    Yggdrasil.draw(g, 380, 500, vit, aw, t, { scale: 1.05, key: 'studio' });
+  }
+  const names = ['Asal Mula', 'Kekacauan', 'Panggilan Takdir', 'Kompas Bintang', 'Lima Monolit', 'Kodeks Purba', 'Samudra Isometrik', 'Sumpah Pemulih'];
+  names.forEach((n, i) => { const b = document.createElement('button'); b.textContent = (i + 1) + '. ' + n; b.onclick = () => Cutscenes.play('act' + (i + 1)); $('acts').appendChild(b); });
+  $('play').onclick = () => Cutscenes.play('intro', () => console.log('cutscene selesai'));
+  ui(); requestAnimationFrame(loop);
+</script>
+</body>
+</html>

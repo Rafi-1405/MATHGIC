@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mathgic World Tilemap Studio</title>
+  <style>
+    :root {
+      --bg: #14121f;
+      --card: #1f1c30;
+      --ink: #ece8ff;
+      --mut: #a39dc4;
+      --acc: #ffcf4d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 24px;
+      line-height: 1.5;
+    }
+    h1 { font-size: 1.6rem; color: var(--acc); margin-bottom: 8px; }
+    p.sub { color: var(--mut); margin-bottom: 20px; font-size: 0.95rem; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      background: var(--card);
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      border: 1px solid #ffffff14;
+    }
+    .btn-group { display: flex; gap: 6px; }
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      height: auto;
+      min-height: 28px;
+      line-height: 1.2;
+      background: #2f2a4a;
+      color: var(--ink);
+      border: 1px solid #ffffff20;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+    button.active {
+      background: var(--acc);
+      color: #1a1400;
+      border-color: var(--acc);
+      font-weight: bold;
+    }
+    button:hover:not(.active) { background: #3d3760; }
+    .viewport {
+      background: #000;
+      border: 2px solid #3d3760;
+      border-radius: 8px;
+      overflow: hidden;
+      display: inline-block;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+    canvas { display: block; image-rendering: pixelated; }
+    .info {
+      margin-top: 14px;
+      color: var(--mut);
+      font-size: 0.88rem;
+      max-width: 640px;
+    }
+    .hub-bar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap }
+    .hub-link { display:inline-block; padding:5px 11px; border:1px solid #ffcf4d55; border-radius:6px; color:var(--acc); text-decoration:none; font-size:.82rem; background:#241e3b }
+    input[type=range] { -webkit-appearance:none; appearance:none; width:140px; height:6px; border-radius:99px; background:#2b2147; border:1px solid #ffffff24; outline:none; cursor:pointer; accent-color:var(--acc) }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:14px; height:14px; border-radius:50%; background:var(--acc); border:1.5px solid #14121f; cursor:pointer }
+    input[type=number] { width:72px; background:#14121f; color:var(--acc); border:1px solid #ffffff26; border-radius:4px; padding:3px 6px; text-align:right; font-family:ui-monospace,Consolas,monospace; font-variant-numeric:tabular-nums }
+  </style>
+</head>
+<body>
+  <div class="hub-bar">
+    <h1>∿ Mathgic World Tilemap Showcase</h1>
+    <a class="hub-link" href="index.html">&#8592; ASSETS_DEBUG Hub</a>
+  </div>
+  <p class="sub">Pustaka modular tile dunia top-down (32×32): batas laut bergerak, rumput berpetak, jalan tanah, bunga liar, bebatuan kuno, dan pohon kecil.</p>
+
+  <div class="toolbar">
+    <span>Benua:</span>
+    <div class="btn-group" id="continent-buttons">
+      <button class="active" onclick="setContinent(0)">Kelas X (Rumput)</button>
+      <button onclick="setContinent(1)">Kelas XI (Gurun)</button>
+      <button onclick="setContinent(2)">Kelas XII (Salju)</button>
+      <button onclick="setContinent(3)">Tantangan I (Senja)</button>
+      <button onclick="setContinent(4)">Tantangan II (Mistik)</button>
+    </div>
+    <label style="display:inline-flex;align-items:center;gap:8px;margin-left:auto">Zoom Canvas: <input type="range" id="zoomR" min="0.5" max="2" step="0.05" value="1"> <input type="number" id="zoomN" min="0.5" max="2" step="0.05" value="1"></label>
+  </div>
+
+  <div class="viewport">
+    <canvas id="cv" width="640" height="384"></canvas>
+  </div>
+
+  <p class="info">
+    Gunakan kursor atau biarkan render loop berjalan untuk mengamati gelombang ombak di batas pulau dan variasi procedurial tile. Digerakkan langsung oleh <code>mathgic_map_tilemap.js</code>.
+  </p>
+
+  <script src="../mathgic_map_tilemap.js"></script>
+  <script>
+    let currentContinent = 0;
+    const canvas = document.getElementById('cv');
+    const zR = document.getElementById('zoomR'), zN = document.getElementById('zoomN');
+    const applyZoom = v => { const z = Math.max(0.4, Number(v) || 1); canvas.style.width = Math.round(640 * z) + 'px'; canvas.style.height = Math.round(384 * z) + 'px'; };
+    zR.oninput = () => { zN.value = zR.value; applyZoom(+zR.value); };
+    zN.oninput = () => { if (zN.value === '' || zN.value === '.') return; zR.value = zN.value; applyZoom(+zN.value); };
+    const ctx = canvas.getContext('2d');
+    const W = 20, H = 12; // 20x12 tiles = 640x384 px
+
+    // Sample obstacle grid with trees
+    const g = [];
+    for (let y = 0; y < H; y++) {
+      g[y] = [];
+      for (let x = 0; x < W; x++) {
+        const isBorder = (x === 0 || y === 0 || x === W - 1 || y === H - 1);
+        const isPath = (y === 6);
+        // Place some trees away from road and borders
+        const isTree = !isBorder && !isPath && ((x === 4 && y === 3) || (x === 11 && y === 2) || (x === 15 && y === 4) || (x === 7 && y === 9) || (x === 14 && y === 9));
+        g[y][x] = isTree ? 1 : 0;
+      }
+    }
+
+    function setContinent(c) {
+      currentContinent = c;
+      document.querySelectorAll('#continent-buttons button').forEach((b, idx) => {
+        b.className = (idx === c) ? 'active' : '';
+      });
+    }
+
+    function render(t) {
+      requestAnimationFrame(render);
+      const tm = t / 1000;
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          // Adjust road to row 6 for this preview canvas
+          const adjustedY = (y === 6) ? 12 : (y > 6 ? y + 6 : y);
+          MapTilemap.tileW(ctx, x, adjustedY, x * 32, y * 32, currentContinent, g, W, H, tm);
+        }
+      }
+    }
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>

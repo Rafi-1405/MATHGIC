@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathgic — Social Hub UI Debugger</title>
+<link rel="stylesheet" href="_ui_debugger.css">
+</head>
+<body class="dbg-shell">
+  <div class="dbg-top">
+    <div>
+      <h1>Gelar, Peringkat &amp; Aula Hub Debugger (<code>49_bartle_infinite_progression.js</code>)</h1>
+      <p class="dbg-sub">Adjust Leaderboard grid columns, row padding/gap, Titles columns, Hall posts per page, and window scale/position.</p>
+    </div>
+    <a class="dbg-hub-link" href="index.html">&#8592; ASSETS_DEBUG Hub</a>
+  </div>
+
+  <div class="dbg-layout">
+    <div class="dbg-card">
+      <div class="dbg-head">
+        <h3>Social Hub Preview</h3>
+        <span class="dbg-meta" id="stage-readout">Stage: 1024x576</span>
+      </div>
+      <div class="stage-frame" id="stage-frame"><div id="st" class="dbg-stage"></div></div>
+      <div class="dbg-ctl" id="view-bar"></div>
+      <div class="dbg-ctl" id="preset-bar"></div>
+    </div>
+
+    <div class="dbg-card">
+      <div class="dbg-head">
+        <h3><code>InfiniteProgression.CONFIG.socialHub</code></h3>
+        <span class="dbg-toast" id="toast"></span>
+      </div>
+      <div class="dbg-tabs" id="tabs"></div>
+      <div class="dbg-panel-body" id="panel-body"></div>
+      <div class="dbg-ctl" style="border-top:1px solid var(--dbg-line);padding-top:9px">
+        <button class="dbg-btn accent" id="btn-copy">Copy Tab JSON</button>
+        <button class="dbg-btn" id="btn-reset-tab">Reset Tab Defaults</button>
+        <button class="dbg-btn" id="btn-undo">&#8630; Undo</button>
+        <button class="dbg-btn" id="btn-redo">&#8631; Redo</button>
+      </div>
+    </div>
+  </div>
+
+<script src="../ui_layout_config.js"></script>
+<script src="../mathgic_ui_icons.js"></script>
+<script src="../updateJS/58_social.js"></script>
+<script src="../updateJS/65_social_guild.js"></script>
+<script src="../updateJS/67_progression_unlocks.js"></script>
+<script src="../updateJS/49_bartle_infinite_progression.js"></script>
+<script src="_ui_debugger_core.js"></script>
+<script>
+(() => {
+  UIDebugger.installGameMock();
+  const rootCfg = {
+    socialHub: InfiniteProgression.CONFIG.socialHub,
+    modal: UILayoutConfig.CONFIG.modal
+  };
+
+  function showSocialView(v) {
+    if (v === 'standalone_board') InfiniteProgression.openLeaderboard();
+    else if (v === 'standalone_titles') InfiniteProgression.openTitles();
+    else if (v === 'standalone_hall') InfiniteProgression.openClanHall(0);
+    else InfiniteProgression.openSocialHub(v || 'titles', 0);
+  }
+
+  UIDebugger.create({
+    config: rootCfg,
+    defaults: JSON.parse(JSON.stringify(rootCfg)),
+    views: [
+      { id: 'titles', label: 'Hub: Gelar' },
+      { id: 'leaderboard', label: 'Hub: Peringkat' },
+      { id: 'hall', label: 'Hub: Aula' },
+      { id: 'standalone_board', label: 'Solo: Peringkat' }
+    ],
+    tabs: [
+      {
+        id: 'socialHub', label: 'Social Hub Config', exportPath: 'socialHub',
+        groups: [{ title: 'Columns, Row Density & Scale', fields: [
+          { label: 'Scale', path: 'socialHub.scale', min: 0.5, max: 1.5, step: 0.02 },
+          { label: 'Offset X (px)', path: 'socialHub.offsetX', min: -300, max: 300, step: 2 },
+          { label: 'Offset Y (px)', path: 'socialHub.offsetY', min: -250, max: 250, step: 2 },
+          { label: 'Font Scale', path: 'socialHub.fontScale', min: 0.7, max: 1.5, step: 0.05 },
+          { label: 'Leaderboard Cols', path: 'socialHub.leaderboardCols', min: 1, max: 4, step: 1 },
+          { label: 'Titles Cols', path: 'socialHub.titlesCols', min: 1, max: 4, step: 1 },
+          { label: 'Row Gap (px)', path: 'socialHub.rowGapPx', min: 1, max: 18, step: 1 },
+          { label: 'Row Pad X (px)', path: 'socialHub.rowPaddingX', min: 2, max: 20, step: 1 },
+          { label: 'Row Pad Y (px)', path: 'socialHub.rowPaddingY', min: 1, max: 16, step: 1 },
+          { label: 'Hall Posts/Page', path: 'socialHub.hallPostsPerPage', min: 1, max: 4, step: 1 }
+        ]}]
+      },
+      {
+        id: 'modal', label: 'Outer Frame', exportPath: 'modal',
+        groups: [{ title: 'Outer .ui-fixed-panel Dimensions', fields: [
+          { label: 'Max Width (px)', path: 'modal.maxWidthPx', min: 420, max: 1000, step: 10 },
+          { label: 'Height (px)', path: 'modal.heightPx', min: 260, max: 660, step: 5 },
+          { label: 'Modal Scale', path: 'modal.scale', min: 0.5, max: 1.5, step: 0.02 }
+        ]}]
+      }
+    ],
+    onViewChange: showSocialView,
+    onApply: showSocialView
+  });
+})();
+</script>
+</body>
+</html>

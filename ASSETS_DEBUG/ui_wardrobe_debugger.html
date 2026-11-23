@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathgic — Wardrobe &amp; Login Strip UI Debugger</title>
+<link rel="stylesheet" href="_ui_debugger.css">
+</head>
+<body class="dbg-shell">
+  <div class="dbg-top">
+    <div>
+      <h1>Lemari Arjuna &amp; 7-Day Strip Debugger (<code>66_mcoin_wardrobe.js</code>)</h1>
+      <p class="dbg-sub">Tune scale, screen offsets, preview sprite size, grid columns, spacing, card padding, daily reward strip columns, and outer modal frame.</p>
+    </div>
+    <a class="dbg-hub-link" href="index.html">&#8592; ASSETS_DEBUG Hub</a>
+  </div>
+
+  <div class="dbg-layout">
+    <div class="dbg-card">
+      <div class="dbg-head">
+        <h3>Wardrobe Stage Preview</h3>
+        <span class="dbg-meta" id="stage-readout">Stage: 1024x576</span>
+      </div>
+      <div class="stage-frame" id="stage-frame"><div id="st" class="dbg-stage"></div></div>
+      <div class="dbg-ctl" id="view-bar"></div>
+      <div class="dbg-ctl" id="preset-bar"></div>
+    </div>
+
+    <div class="dbg-card">
+      <div class="dbg-head">
+        <h3><code>MCoinWardrobe.CONFIG.ui</code></h3>
+        <span class="dbg-toast" id="toast"></span>
+      </div>
+      <div class="dbg-tabs" id="tabs"></div>
+      <div class="dbg-panel-body" id="panel-body"></div>
+      <div class="dbg-ctl" style="border-top:1px solid var(--dbg-line);padding-top:9px">
+        <button class="dbg-btn accent" id="btn-copy">Copy Tab JSON</button>
+        <button class="dbg-btn" id="btn-reset-tab">Reset Tab Defaults</button>
+        <button class="dbg-btn" id="btn-undo">&#8630; Undo</button>
+        <button class="dbg-btn" id="btn-redo">&#8631; Redo</button>
+      </div>
+    </div>
+  </div>
+
+<script src="../ui_layout_config.js"></script>
+<script src="../mathgic_ui_icons.js"></script>
+<script src="../mathgic_character_sprite.js"></script>
+<script src="../updateJS/67_progression_unlocks.js"></script>
+<script src="../updateJS/66_mcoin_wardrobe.js"></script>
+<script src="_ui_debugger_core.js"></script>
+<script>
+(() => {
+  UIDebugger.installGameMock();
+  const rootCfg = {
+    wardrobe: MCoinWardrobe.CONFIG.ui,
+    modal: UILayoutConfig.CONFIG.modal
+  };
+
+  function showWardrobeView(v) {
+    UILayoutConfig.mergeFrom('wardrobe', rootCfg.wardrobe);
+    UILayoutConfig.apply();
+    if (v === 'daily') {
+      const strip = MCoinWardrobe.getDailyRewardStripHtml ? MCoinWardrobe.getDailyRewardStripHtml() : '';
+      const style = UILayoutConfig.buildPanelStyleAttr({
+        scale: rootCfg.wardrobe.scale,
+        offsetX: rootCfg.wardrobe.offsetX,
+        offsetY: rootCfg.wardrobe.offsetY,
+        fontScale: rootCfg.wardrobe.fontScale
+      });
+      pn(`<div class="ui-fixed-panel"${style ? ` style="${style}"` : ''}>
+        <h3 class="ui-panel-title" style="margin:0 0 6px;color:#ffd84a">Hadiah Login 7 Hari (M-Coin &amp; Kostum)</h3>
+        <div class="ui-fixed-body">${strip}</div>
+        <div class="ui-fixed-footer"><button class="wood" onclick="cl()">Tutup</button></div>
+      </div>`);
+      return;
+    }
+    if (v === 'gender_f') {
+      SETTINGS.heroGender = 'f';
+      MCoinWardrobe.openWardrobe('cos');
+      return;
+    }
+    SETTINGS.heroGender = 'm';
+    MCoinWardrobe.openWardrobe(v === 'cos' ? 'cos' : 'hat');
+  }
+
+  UIDebugger.create({
+    config: rootCfg,
+    defaults: JSON.parse(JSON.stringify(rootCfg)),
+    views: [
+      { id: 'hat', label: 'Topi Arjuna' },
+      { id: 'cos', label: 'Busana Arjuna' },
+      { id: 'daily', label: '7-Day Login Strip' },
+      { id: 'gender_f', label: 'Wujud Putri (P)' }
+    ],
+    tabs: [
+      {
+        id: 'wardrobe', label: 'Wardrobe UI', exportPath: 'wardrobe',
+        groups: [{ title: 'Wardrobe & Strip Parameters', fields: [
+          { label: 'Scale', path: 'wardrobe.scale', min: 0.5, max: 1.5, step: 0.02 },
+          { label: 'Offset X (px)', path: 'wardrobe.offsetX', min: -300, max: 300, step: 2 },
+          { label: 'Offset Y (px)', path: 'wardrobe.offsetY', min: -250, max: 250, step: 2 },
+          { label: 'Font Scale', path: 'wardrobe.fontScale', min: 0.7, max: 1.5, step: 0.05 },
+          { label: 'Preview Sprite (px)', path: 'wardrobe.previewSizePx', min: 32, max: 108, step: 2 },
+          { label: 'Item Grid Cols', path: 'wardrobe.gridCols', min: 1, max: 5, step: 1 },
+          { label: 'Grid Gap (px)', path: 'wardrobe.gridGapPx', min: 2, max: 20, step: 1 },
+          { label: 'Card Padding (px)', path: 'wardrobe.cardPaddingPx', min: 2, max: 20, step: 1 },
+          { label: 'Login Strip Cols', path: 'wardrobe.loginStripCols', min: 2, max: 7, step: 1 }
+        ]}]
+      },
+      {
+        id: 'modal', label: 'Outer Frame', exportPath: 'modal',
+        groups: [{ title: 'Outer .ui-fixed-panel Container', fields: [
+          { label: 'Max Width (px)', path: 'modal.maxWidthPx', min: 420, max: 1000, step: 10 },
+          { label: 'Height (px)', path: 'modal.heightPx', min: 260, max: 660, step: 5 },
+          { label: 'Modal Scale', path: 'modal.scale', min: 0.5, max: 1.5, step: 0.02 },
+          { label: 'Modal Offset X', path: 'modal.offsetX', min: -300, max: 300, step: 2 },
+          { label: 'Modal Offset Y', path: 'modal.offsetY', min: -200, max: 200, step: 2 }
+        ]}]
+      }
+    ],
+    onViewChange: showWardrobeView,
+    onApply: showWardrobeView
+  });
+})();
+</script>
+</body>
+</html>

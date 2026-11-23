@@ -1,0 +1,10 @@
+[
+  {
+    "type": "eval",
+    "code": "PID = 'P01'; Cutscenes.play('intro');"
+  },
+  {
+    "type": "wait",
+    "ms": 1000
+  }
+]

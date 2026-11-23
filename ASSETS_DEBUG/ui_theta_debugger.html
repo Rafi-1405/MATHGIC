@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathgic — Theta Companion UI Debugger</title>
+<link rel="stylesheet" href="_ui_debugger.css">
+</head>
+<body class="dbg-shell">
+  <div class="dbg-top">
+    <div>
+      <h1>Theta Companion &amp; Guide UI Debugger (<code>68_theta_companion.js</code>)</h1>
+      <p class="dbg-sub">Tune Overworld Theta dock width, height, corner placement, scale, avatar portrait size, and Panduan Theta modal scale, offset, topic box height, and font scale.</p>
+    </div>
+    <a class="dbg-hub-link" href="index.html">&#8592; ASSETS_DEBUG Hub</a>
+  </div>
+
+  <div class="dbg-layout">
+    <div class="dbg-card">
+      <div class="dbg-head">
+        <h3>Theta Stage Preview</h3>
+        <span class="dbg-meta" id="stage-readout">Stage: 1024x576</span>
+      </div>
+      <div class="stage-frame" id="stage-frame"><div id="st" class="dbg-stage"></div></div>
+      <div class="dbg-ctl" id="view-bar"></div>
+      <div class="dbg-ctl" id="preset-bar"></div>
+    </div>
+
+    <div class="dbg-card">
+      <div class="dbg-head">
+        <h3><code>ThetaCompanion.CONFIG.ui</code></h3>
+        <span class="dbg-toast" id="toast"></span>
+      </div>
+      <div class="dbg-tabs" id="tabs"></div>
+      <div class="dbg-panel-body" id="panel-body"></div>
+      <div class="dbg-ctl" style="border-top:1px solid var(--dbg-line);padding-top:9px">
+        <button class="dbg-btn accent" id="btn-copy">Copy Tab JSON</button>
+        <button class="dbg-btn" id="btn-reset-tab">Reset Tab Defaults</button>
+        <button class="dbg-btn" id="btn-undo">&#8630; Undo</button>
+        <button class="dbg-btn" id="btn-redo">&#8631; Redo</button>
+      </div>
+    </div>
+  </div>
+
+<script src="../ui_layout_config.js"></script>
+<script src="../mathgic_ui_icons.js"></script>
+<script src="../mathgic_character_sprite.js"></script>
+<script src="../updateJS/67_progression_unlocks.js"></script>
+<script src="../updateJS/68_theta_companion.js"></script>
+<script src="_ui_debugger_core.js"></script>
+<script>
+(() => {
+  UIDebugger.installGameMock();
+  const rootCfg = {
+    theta: ThetaCompanion.CONFIG.ui,
+    modal: UILayoutConfig.CONFIG.modal
+  };
+
+  function drawWorldBackdrop() {
+    const cv = document.getElementById('cv');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, 0, cv.height);
+    g.addColorStop(0, '#0c2b3b');
+    g.addColorStop(0.45, '#194a3c');
+    g.addColorStop(1, '#255a3b');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    if (typeof Sprites !== 'undefined') {
+      if (Sprites.drawHero) Sprites.drawHero(ctx, cv.width * 0.48, cv.height * 0.56, 0.2, { dir: 1 });
+      if (Sprites.drawTheta) Sprites.drawTheta(ctx, cv.width * 0.53, cv.height * 0.54, 0.4, { mood: 'happy', emote: 'theta' });
+    }
+  }
+
+  function showThetaView(v) {
+    UILayoutConfig.mergeFrom('theta', rootCfg.theta);
+    UILayoutConfig.apply();
+    drawWorldBackdrop();
+
+    const dock = document.getElementById('theta-dock');
+    const st = ThetaCompanion._state();
+
+    if (v === 'dock_expanded' || v === 'dock_minimized') {
+      cl();
+      window.scr = 'world';
+      st.collapsed = (v === 'dock_minimized');
+      st.lastDockSig = '';
+      ThetaCompanion.refreshDock();
+      return;
+    }
+
+    if (dock) dock.style.display = 'none';
+    if (v === 'guide_relics') {
+      ThetaCompanion.openGuide('relics', { fromMenu: true });
+    } else if (v === 'guide_step_only') {
+      ThetaCompanion.openGuide(null, { fromMenu: false });
+    } else {
+      ThetaCompanion.openGuide('mcoin', { fromMenu: true });
+    }
+  }
+
+  UIDebugger.create({
+    config: rootCfg,
+    defaults: JSON.parse(JSON.stringify(rootCfg)),
+    views: [
+      { id: 'dock_expanded', label: 'Dock Expanded' },
+      { id: 'dock_minimized', label: 'Dock Minimized' },
+      { id: 'guide_mcoin', label: 'Guide (M-Coin)' },
+      { id: 'guide_relics', label: 'Guide (Relik)' },
+      { id: 'guide_step_only', label: 'Guide (Compact)' }
+    ],
+    tabs: [
+      {
+        id: 'dock', label: 'Overworld Dock', exportPath: 'theta',
+        groups: [{ title: 'Bottom-Left Theta Dock', fields: [
+          { label: 'Dock Width (px)', path: 'theta.dockWidthPx', min: 180, max: 460, step: 2 },
+          { label: 'Dock Height (px)', path: 'theta.dockHeightPx', min: 44, max: 130, step: 2 },
+          { label: 'Dock Bottom (px)', path: 'theta.dockBottomPx', min: 2, max: 220, step: 2 },
+          { label: 'Dock Left (px)', path: 'theta.dockLeftPx', min: 2, max: 320, step: 2 },
+          { label: 'Dock Scale', path: 'theta.dockScale', min: 0.6, max: 1.5, step: 0.02 },
+          { label: 'Avatar Size (px)', path: 'theta.avatarSizePx', min: 22, max: 72, step: 2 }
+        ]}]
+      },
+      {
+        id: 'guide', label: 'Guide Modal', exportPath: 'theta',
+        groups: [{ title: 'Panduan Theta Panel', fields: [
+          { label: 'Guide Scale', path: 'theta.guideScale', min: 0.5, max: 1.5, step: 0.02 },
+          { label: 'Guide Offset X (px)', path: 'theta.guideOffsetX', min: -300, max: 300, step: 2 },
+          { label: 'Guide Offset Y (px)', path: 'theta.guideOffsetY', min: -250, max: 250, step: 2 },
+          { label: 'Topic Box Height (px)', path: 'theta.topicBoxHeightPx', min: 48, max: 220, step: 4 },
+          { label: 'Font Scale', path: 'theta.fontScale', min: 0.7, max: 1.5, step: 0.05 }
+        ]}]
+      },
+      {
+        id: 'modal', label: 'Outer Frame', exportPath: 'modal',
+        groups: [{ title: 'Outer .ui-fixed-panel Container', fields: [
+          { label: 'Max Width (px)', path: 'modal.maxWidthPx', min: 420, max: 1000, step: 10 },
+          { label: 'Height (px)', path: 'modal.heightPx', min: 260, max: 660, step: 5 },
+          { label: 'Modal Scale', path: 'modal.scale', min: 0.5, max: 1.5, step: 0.02 }
+        ]}]
+      }
+    ],
+    onViewChange: showThetaView,
+    onApply: showThetaView
+  });
+})();
+</script>
+</body>
+</html>

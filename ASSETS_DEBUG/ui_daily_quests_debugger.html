@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathgic — Quests, Pillar Hub &amp; Rematch UI Debugger</title>
+<link rel="stylesheet" href="_ui_debugger.css">
+</head>
+<body class="dbg-shell">
+  <div class="dbg-top">
+    <div>
+      <h1>Daily Quests, Pillar Hub &amp; Rematch Debugger (<code>49_bartle_infinite_progression.js</code>)</h1>
+      <p class="dbg-sub">Tune scale, offsets, grid columns, gaps, and card padding for Daily Quests, Pillar Affinity, Archetypes, and Arena Rematch.</p>
+    </div>
+    <a class="dbg-hub-link" href="index.html">&#8592; ASSETS_DEBUG Hub</a>
+  </div>
+
+  <div class="dbg-layout">
+    <div class="dbg-card">
+      <div class="dbg-head">
+        <h3>Progression Modules Preview</h3>
+        <span class="dbg-meta" id="stage-readout">Stage: 1024x576</span>
+      </div>
+      <div class="stage-frame" id="stage-frame"><div id="st" class="dbg-stage"></div></div>
+      <div class="dbg-ctl" id="view-bar"></div>
+      <div class="dbg-ctl" id="preset-bar"></div>
+    </div>
+
+    <div class="dbg-card">
+      <div class="dbg-head">
+        <h3><code>InfiniteProgression.CONFIG</code></h3>
+        <span class="dbg-toast" id="toast"></span>
+      </div>
+      <div class="dbg-tabs" id="tabs"></div>
+      <div class="dbg-panel-body" id="panel-body"></div>
+      <div class="dbg-ctl" style="border-top:1px solid var(--dbg-line);padding-top:9px">
+        <button class="dbg-btn accent" id="btn-copy">Copy Tab JSON</button>
+        <button class="dbg-btn" id="btn-reset-tab">Reset Tab Defaults</button>
+        <button class="dbg-btn" id="btn-undo">&#8630; Undo</button>
+        <button class="dbg-btn" id="btn-redo">&#8631; Redo</button>
+      </div>
+    </div>
+  </div>
+
+<script src="../ui_layout_config.js"></script>
+<script src="../mathgic_ui_icons.js"></script>
+<script src="../updateJS/54_quests.js"></script>
+<script src="../updateJS/55_affinity.js"></script>
+<script src="../updateJS/56_explorer.js"></script>
+<script src="../updateJS/64_boss_rematch.js"></script>
+<script src="../updateJS/66_mcoin_wardrobe.js"></script>
+<script src="../updateJS/67_progression_unlocks.js"></script>
+<script src="../updateJS/49_bartle_infinite_progression.js"></script>
+<script src="_ui_debugger_core.js"></script>
+<script>
+(() => {
+  UIDebugger.installGameMock();
+  const rootCfg = {
+    dailyQuests: InfiniteProgression.CONFIG.dailyQuests,
+    pillarHub: InfiniteProgression.CONFIG.pillarHub,
+    rematch: InfiniteProgression.CONFIG.rematch
+  };
+
+  function showView(v) {
+    if (v === 'pillar_affinity') InfiniteProgression.openPillarHub('affinity');
+    else if (v === 'pillar_archetypes') InfiniteProgression.openPillarHub('archetypes');
+    else if (v === 'rematch') InfiniteProgression.openRematch();
+    else InfiniteProgression.openDailyQuests();
+  }
+
+  UIDebugger.create({
+    config: rootCfg,
+    defaults: JSON.parse(JSON.stringify(rootCfg)),
+    views: [
+      { id: 'daily_quests', label: 'Misi Harian' },
+      { id: 'pillar_affinity', label: 'Afinitas Pilar' },
+      { id: 'pillar_archetypes', label: 'Profesi Arjuna' },
+      { id: 'rematch', label: 'Arena Rematch' }
+    ],
+    tabs: [
+      {
+        id: 'dailyQuests', label: 'Daily Quests', exportPath: 'dailyQuests',
+        groups: [{ title: 'Misi & Streak Card Geometry', fields: [
+          { label: 'Scale', path: 'dailyQuests.scale', min: 0.5, max: 1.5, step: 0.02 },
+          { label: 'Offset X (px)', path: 'dailyQuests.offsetX', min: -300, max: 300, step: 2 },
+          { label: 'Offset Y (px)', path: 'dailyQuests.offsetY', min: -250, max: 250, step: 2 },
+          { label: 'Font Scale', path: 'dailyQuests.fontScale', min: 0.7, max: 1.5, step: 0.05 },
+          { label: 'Quest Cols', path: 'dailyQuests.questCols', min: 1, max: 4, step: 1 },
+          { label: 'Grid Gap (px)', path: 'dailyQuests.gridGapPx', min: 2, max: 20, step: 1 },
+          { label: 'Card Padding (px)', path: 'dailyQuests.cardPaddingPx', min: 2, max: 20, step: 1 },
+          { label: 'Streak Pad Y (px)', path: 'dailyQuests.streakPaddingY', min: 2, max: 18, step: 1 }
+        ]}]
+      },
+      {
+        id: 'pillarHub', label: 'Pillar & Profesi', exportPath: 'pillarHub',
+        groups: [{ title: 'Pillar Hub Grid & Scale', fields: [
+          { label: 'Scale', path: 'pillarHub.scale', min: 0.5, max: 1.5, step: 0.02 },
+          { label: 'Offset X (px)', path: 'pillarHub.offsetX', min: -300, max: 300, step: 2 },
+          { label: 'Offset Y (px)', path: 'pillarHub.offsetY', min: -250, max: 250, step: 2 },
+          { label: 'Affinity Cols', path: 'pillarHub.affinityCols', min: 1, max: 4, step: 1 },
+          { label: 'Archetype Cols', path: 'pillarHub.archetypeCols', min: 1, max: 4, step: 1 },
+          { label: 'Grid Gap (px)', path: 'pillarHub.gridGapPx', min: 2, max: 20, step: 1 },
+          { label: 'Card Padding (px)', path: 'pillarHub.cardPaddingPx', min: 2, max: 20, step: 1 }
+        ]}]
+      },
+      {
+        id: 'rematch', label: 'Boss Rematch', exportPath: 'rematch',
+        groups: [{ title: 'Rematch Grid & Card Layout', fields: [
+          { label: 'Scale', path: 'rematch.scale', min: 0.5, max: 1.5, step: 0.02 },
+          { label: 'Offset X (px)', path: 'rematch.offsetX', min: -300, max: 300, step: 2 },
+          { label: 'Offset Y (px)', path: 'rematch.offsetY', min: -250, max: 250, step: 2 },
+          { label: 'Grid Cols', path: 'rematch.gridCols', min: 1, max: 3, step: 1 },
+          { label: 'Grid Gap (px)', path: 'rematch.gridGapPx', min: 2, max: 20, step: 1 },
+          { label: 'Card Pad X (px)', path: 'rematch.cardPaddingX', min: 2, max: 22, step: 1 },
+          { label: 'Card Pad Y (px)', path: 'rematch.cardPaddingY', min: 2, max: 22, step: 1 }
+        ]}]
+      }
+    ],
+    onViewChange: showView,
+    onApply: showView
+  });
+})();
+</script>
+</body>
+</html>

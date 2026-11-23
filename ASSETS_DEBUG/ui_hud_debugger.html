@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathgic — Overworld &amp; Dungeon HUD Debugger</title>
+<link rel="stylesheet" href="_ui_debugger.css">
+</head>
+<body class="dbg-shell">
+  <div class="dbg-top">
+    <div>
+      <h1>Overworld &amp; Dungeon HUD Debugger (<code>ui_layout_config.js</code>)</h1>
+      <p class="dbg-sub">Tune every HUD bar size, scale, width, button height, minimap box, combat keypad panel, codex drawer, toast, and hint placement.</p>
+    </div>
+    <a class="dbg-hub-link" href="index.html">&#8592; ASSETS_DEBUG Hub</a>
+  </div>
+
+  <div class="dbg-layout">
+    <div class="dbg-card">
+      <div class="dbg-head">
+        <h3>HUD Stage Preview</h3>
+        <span class="dbg-meta" id="stage-readout">Stage: 1024x576</span>
+      </div>
+      <div class="stage-frame" id="stage-frame"><div id="st" class="dbg-stage"></div></div>
+      <div class="dbg-ctl" id="view-bar"></div>
+      <div class="dbg-ctl" id="preset-bar"></div>
+    </div>
+
+    <div class="dbg-card">
+      <div class="dbg-head">
+        <h3><code>overworldHud</code> &amp; <code>dungeonHud</code></h3>
+        <span class="dbg-toast" id="toast"></span>
+      </div>
+      <div class="dbg-tabs" id="tabs"></div>
+      <div class="dbg-panel-body" id="panel-body"></div>
+      <div class="dbg-ctl" style="border-top:1px solid var(--dbg-line);padding-top:9px">
+        <button class="dbg-btn accent" id="btn-copy">Copy Tab JSON</button>
+        <button class="dbg-btn" id="btn-reset-tab">Reset Tab Defaults</button>
+        <button class="dbg-btn" id="btn-undo">&#8630; Undo</button>
+        <button class="dbg-btn" id="btn-redo">&#8631; Redo</button>
+      </div>
+    </div>
+  </div>
+
+<script src="../ui_layout_config.js"></script>
+<script src="../mathgic_ui_icons.js"></script>
+<script src="../mathgic_character_sprite.js"></script>
+<script src="_ui_debugger_core.js"></script>
+<script>
+(() => {
+  UIDebugger.installGameMock();
+  const rootCfg = UILayoutConfig.CONFIG;
+
+  function drawSceneBackdrop(mode) {
+    const cv = document.getElementById('cv');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    if (mode === 'overworld') {
+      const g = ctx.createLinearGradient(0, 0, 0, cv.height);
+      g.addColorStop(0, '#0d2b3a');
+      g.addColorStop(0.35, '#19493b');
+      g.addColorStop(1, '#265c3a');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.strokeStyle = 'rgba(229,205,130,0.18)';
+      for (let x = 0; x < cv.width; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, cv.height); ctx.stroke(); }
+      if (typeof Sprites !== 'undefined' && Sprites.drawHero) {
+        Sprites.drawHero(ctx, cv.width * 0.5, cv.height * 0.58, 0.2, { dir: 1 });
+      }
+      return;
+    }
+
+    const g = ctx.createRadialGradient(cv.width * 0.5, cv.height * 0.45, 40, cv.width * 0.5, cv.height * 0.45, cv.width * 0.65);
+    g.addColorStop(0, '#18243a');
+    g.addColorStop(1, '#070b14');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.strokeStyle = 'rgba(120,160,220,0.12)';
+    for (let x = 0; x < cv.width; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, cv.height); ctx.stroke(); }
+    for (let y = 0; y < cv.height; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cv.width, y); ctx.stroke(); }
+    if (typeof Sprites !== 'undefined' && Sprites.drawHero) {
+      Sprites.drawHero(ctx, cv.width * 0.44, cv.height * 0.42, 0.2, { dir: 1 });
+    }
+  }
+
+  function renderOverworldHud() {
+    const hud = document.getElementById('hud');
+    const dh = document.getElementById('dh');
+    const tst = document.getElementById('tst');
+    const hint = document.getElementById('world-ctrl-hint');
+    if (dh) dh.style.display = 'none';
+    if (tst) { tst.style.display = 'block'; tst.textContent = 'Pratinjau Notifikasi Overworld (Toast)'; }
+    if (hint) hint.style.display = 'block';
+    if (!hud) return;
+    hud.style.display = 'flex';
+    hud.innerHTML = `
+      <div class="hud-panel hud-energy">
+        <div class="hud-icon-box hud-icon-energy">${ico('star', 18, '#B8892D')}</div>
+        <div class="hud-col">
+          <div class="hud-row">
+            <div class="hud-tag-group"><span class="hud-tag">POHON</span><span class="hud-rate">+42/dtk</span></div>
+            <span class="hud-val">32.40K / 60.00K</span>
+          </div>
+          <div class="hud-bar-track"><div class="hud-bar-fill" style="width:54%"></div><div class="hud-bar-stripes"></div></div>
+        </div>
+      </div>
+      <div class="hud-panel hud-quest">
+        <div class="hud-icon-box hud-icon-quest">${ico('target', 18, '#1E3B2F')}</div>
+        <div class="hud-col" style="flex:1;min-width:0">
+          <span class="hud-tag" style="color:#1E3B2F">MISI AKTIF</span>
+          <span class="hud-quest-title">Masuk Gerbang Runtuhan 1 (Timur)</span>
+        </div>
+        <div class="hud-badge">Lanjut</div>
+      </div>
+      <div class="hud-panel hud-menu">
+        <div class="hud-mcoin-box">${ico('mcoin', 17, '#ffd84a')}<span class="hud-mcoin-count">85</span></div>
+        <div class="hud-shard-box">${ico('shard', 17, '#3F7A4A')}<span class="hud-shard-count">50</span></div>
+        <button type="button" class="hud-btn">${ico('compassRose', 15, '#E5CD82')}<span>Kompas</span><span class="hud-kb">Esc</span><span class="hud-notif-badge">3</span></button>
+      </div>
+    `;
+  }
+
+  function renderDungeonHud(showCombat) {
+    const hud = document.getElementById('hud');
+    const dh = document.getElementById('dh');
+    const tst = document.getElementById('tst');
+    const hint = document.getElementById('world-ctrl-hint');
+    if (hud) hud.style.display = 'none';
+    if (tst) tst.style.display = 'none';
+    if (hint) hint.style.display = 'none';
+    if (!dh) return;
+    dh.style.display = 'block';
+    dh.innerHTML = `
+      <header id="dg-top" style="position:absolute;top:6px;left:8px;right:8px;height:48px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:4;gap:8px">
+        <div class="wood vitals" id="vitals" style="pointer-events:auto">
+          <label>HP</label><div class="bar" style="height:10px"><i style="width:85%;background:#6bcb77"></i></div><b class="num">85/100</b>
+          <label>DASH</label><div class="bar" style="height:8px"><i style="width:100%;background:var(--dash)"></i></div><span style="font-size:10px;color:var(--brass-hi);text-align:right">^</span>
+        </div>
+        <div class="sheet hscroll" style="height:44px;padding:2px 32px;gap:16px;pointer-events:auto">
+          <div class="stat"><b class="num">120 <i>/ 200</i></b><small>Target</small></div>
+          <div class="stat"><b class="num">0:42</b><small>Waktu</small></div>
+          <div class="threat"><div class="h"><span>Ancaman</span><b>Normal · x2</b></div><div class="bar" style="height:6px"><i style="width:45%;background:#d9822b"></i></div></div>
+        </div>
+        <div class="menu" style="pointer-events:auto">
+          <button class="wood" style="height:32px;padding:0 10px;font-size:11px;font-weight:800">Kodeks (H)</button>
+          <button class="wood" style="height:32px;padding:0 10px;font-size:11px;font-weight:800">Jeda (P)</button>
+          <button class="wood" style="height:32px;padding:0 10px;font-size:11px;font-weight:800">Keluar</button>
+        </div>
+      </header>
+      <div id="dg-hint-banner" style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:rgba(3,17,25,0.92);border:1px solid rgba(244,214,75,0.55);color:#f4d64b;padding:4px 12px;border-radius:4px;font-size:10px;font-weight:700;pointer-events:none;z-index:4;max-width:calc(100% - 24px);text-align:center;display:${showCombat ? 'none' : 'block'}">Kalahkan musuh &amp; menuju portal EXIT sebelum HP habis! · [E] Kuil/Peti · [F] Kabur</div>
+      <div id="dg-mm-box" class="wood" style="position:absolute;top:58px;left:8px;padding:3px;border-radius:5px;box-shadow:0 4px 10px rgba(0,0,0,0.6);z-index:4;pointer-events:auto">
+        <canvas id="mm" width="120" height="90" style="width:120px;height:90px;background:#031119;border:1px solid rgba(244,214,75,0.35);border-radius:3px;display:block"></canvas>
+      </div>
+      <div id="dg-combat" class="sheet" style="position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:min(720px,calc(100% - 16px));z-index:10;padding:8px 12px 6px;box-sizing:border-box;border-radius:8px;display:${showCombat ? 'block' : 'none'};border:1.5px solid var(--brass)">
+        <div id="cards" style="margin-bottom:6px;display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <div style="padding:6px 8px;background:rgba(212,152,25,0.2);border:2px solid #9e6b12;border-radius:5px;display:flex;justify-content:space-between;align-items:center">
+            <div><b style="font-size:11px">Roh Sinus</b><div style="font-size:9px;color:var(--ink-2)">5.4s · TARGET</div></div>
+            <span style="font-size:10px;font-weight:800;background:#3b2415;color:#ffd84a;padding:1px 5px;border-radius:3px">2 M</span>
+          </div>
+          <div style="padding:6px 8px;background:rgba(43,30,46,0.06);border:1px solid var(--brass-lo);border-radius:5px;display:flex;justify-content:space-between;align-items:center">
+            <div><b style="font-size:11px">Golem Rasio</b><div style="font-size:9px;color:var(--ink-2)">8.2s</div></div>
+            <span style="font-size:10px;font-weight:800;background:#3b2415;color:#ffd84a;padding:1px 5px;border-radius:3px">5 M</span>
+          </div>
+        </div>
+        <div id="ans" style="display:grid;grid-template-columns:1fr 220px;gap:8px;align-items:center">
+          <div>
+            <div class="phead"><h2>Tantangan Trigonometri</h2><small style="color:var(--ink-2)">120 deg</small></div>
+            <div class="q">Hitung nilai sin(30 deg) dalam pecahan sederhana:</div>
+            <div class="input">1/2</div>
+          </div>
+          <div>
+            <div class="pad">
+              <div class="keys"><button class="wood">7</button><button class="wood">8</button><button class="wood">9</button><button class="wood">4</button><button class="wood">5</button><button class="wood">6</button><button class="wood">1</button><button class="wood">2</button><button class="wood">3</button></div>
+              <div class="side"><button class="wood">/</button><button class="wood">-</button><button class="wood">v</button><button class="wood">Del</button></div>
+            </div>
+            <button class="submit">KIRIM JAWABAN</button>
+          </div>
+        </div>
+      </div>
+      <div id="cx" class="sheet vscroll" style="display:${showCombat ? 'none' : 'block'};position:absolute;right:8px;left:auto;top:58px;width:min(264px,calc(100% - 16px));box-sizing:border-box;z-index:16;padding:14px 12px 18px">
+        <b style="font-size:13px;display:block;margin-bottom:6px">Bisikan Kodeks [H]</b>
+        <div style="font-size:11px;line-height:1.5">sin(30) = 1/2 · cos(60) = 1/2<br>sin^2(x) + cos^2(x) = 1<br>tan(45) = 1</div>
+      </div>
+    `;
+    const mm = document.getElementById('mm');
+    if (mm) {
+      const mctx = mm.getContext('2d');
+      mctx.fillStyle = '#031119';
+      mctx.fillRect(0, 0, mm.width, mm.height);
+      mctx.strokeStyle = '#1f6470';
+      mctx.strokeRect(10, 10, 100, 70);
+      mctx.fillStyle = '#ffd84a';
+      mctx.fillRect(58, 43, 5, 5);
+      mctx.fillStyle = '#ff5a5a';
+      mctx.fillRect(88, 28, 4, 4);
+      mctx.fillStyle = '#6bcb77';
+      mctx.fillRect(20, 62, 6, 6);
+    }
+  }
+
+  function showHudView(v) {
+    UILayoutConfig.apply();
+    if (v === 'dungeon_explore') {
+      drawSceneBackdrop('dungeon');
+      renderDungeonHud(false);
+    } else if (v === 'dungeon_combat') {
+      drawSceneBackdrop('dungeon');
+      renderDungeonHud(true);
+    } else {
+      drawSceneBackdrop('overworld');
+      renderOverworldHud();
+    }
+  }
+
+  UIDebugger.create({
+    config: rootCfg,
+    defaults: JSON.parse(JSON.stringify(rootCfg)),
+    views: [
+      { id: 'overworld', label: 'Overworld HUD' },
+      { id: 'dungeon_explore', label: 'Dungeon Explore' },
+      { id: 'dungeon_combat', label: 'Dungeon Combat' }
+    ],
+    tabs: [
+      {
+        id: 'overworld', label: 'Overworld HUD', exportPath: 'overworldHud',
+        groups: [
+          { title: 'Top Bar Dimensions & Scale', fields: [
+            { label: 'HUD Scale', path: 'overworldHud.scale', min: 0.6, max: 1.5, step: 0.02 },
+            { label: 'Top (px)', path: 'overworldHud.topPx', min: 0, max: 120, step: 2 },
+            { label: 'Padding X (px)', path: 'overworldHud.paddingX', min: 4, max: 40, step: 1 },
+            { label: 'Padding Y (px)', path: 'overworldHud.paddingY', min: 2, max: 32, step: 1 },
+            { label: 'Bar Gap (px)', path: 'overworldHud.gapPx', min: 2, max: 32, step: 1 },
+            { label: 'Panel Height (px)', path: 'overworldHud.panelHeightPx', min: 36, max: 90, step: 2 },
+            { label: 'Button Height (px)', path: 'overworldHud.buttonHeightPx', min: 22, max: 56, step: 1 }
+          ]},
+          { title: 'Width Caps, Toast & Hint', fields: [
+            { label: 'Energy Min Width (px)', path: 'overworldHud.energyMinWidthPx', min: 140, max: 320, step: 4 },
+            { label: 'Energy Max Width (px)', path: 'overworldHud.energyMaxWidthPx', min: 220, max: 460, step: 4 },
+            { label: 'Quest Max Width (px)', path: 'overworldHud.questMaxWidthPx', min: 180, max: 520, step: 4 },
+            { label: 'Toast Top (px)', path: 'overworldHud.toastTopPx', min: 10, max: 200, step: 2 },
+            { label: 'Toast Offset X (px)', path: 'overworldHud.toastOffsetX', min: -300, max: 300, step: 4 },
+            { label: 'Ctrl Hint Bottom (px)', path: 'overworldHud.ctrlHintBottomPx', min: 0, max: 180, step: 2 },
+            { label: 'Ctrl Hint Left (px)', path: 'overworldHud.ctrlHintLeftPx', min: 0, max: 320, step: 2 }
+          ]}
+        ]
+      },
+      {
+        id: 'dungeon', label: 'Dungeon HUD', exportPath: 'dungeonHud',
+        groups: [
+          { title: 'Top Bar & Hint Banner', fields: [
+            { label: 'Top Bar Top (px)', path: 'dungeonHud.topBarTopPx', min: 0, max: 80, step: 1 },
+            { label: 'Top Bar Side (px)', path: 'dungeonHud.topBarSidePx', min: 0, max: 80, step: 1 },
+            { label: 'Top Bar Height (px)', path: 'dungeonHud.topBarHeightPx', min: 32, max: 80, step: 2 },
+            { label: 'Top Bar Scale', path: 'dungeonHud.topBarScale', min: 0.6, max: 1.5, step: 0.02 },
+            { label: 'Hint Bottom (px)', path: 'dungeonHud.hintBottomPx', min: 0, max: 160, step: 2 }
+          ]},
+          { title: 'Minimap Box & Codex Drawer', fields: [
+            { label: 'Minimap Top (px)', path: 'dungeonHud.minimapTopPx', min: 20, max: 200, step: 2 },
+            { label: 'Minimap Left (px)', path: 'dungeonHud.minimapLeftPx', min: 0, max: 240, step: 2 },
+            { label: 'Minimap Width (px)', path: 'dungeonHud.minimapWidthPx', min: 70, max: 260, step: 5 },
+            { label: 'Minimap Height (px)', path: 'dungeonHud.minimapHeightPx', min: 50, max: 200, step: 5 },
+            { label: 'Minimap Scale', path: 'dungeonHud.minimapScale', min: 0.6, max: 1.6, step: 0.02 },
+            { label: 'Codex Top (px)', path: 'dungeonHud.codexDrawerTopPx', min: 20, max: 200, step: 2 },
+            { label: 'Codex Right (px)', path: 'dungeonHud.codexDrawerRightPx', min: 0, max: 200, step: 2 },
+            { label: 'Codex Width (px)', path: 'dungeonHud.codexDrawerWidthPx', min: 160, max: 420, step: 4 }
+          ]},
+          { title: 'Combat Panel', fields: [
+            { label: 'Combat Width (px)', path: 'dungeonHud.combatWidthPx', min: 420, max: 960, step: 10 },
+            { label: 'Combat Bottom (px)', path: 'dungeonHud.combatBottomPx', min: 0, max: 180, step: 2 },
+            { label: 'Combat Offset X (px)', path: 'dungeonHud.combatOffsetX', min: -300, max: 300, step: 2 },
+            { label: 'Combat Scale', path: 'dungeonHud.combatScale', min: 0.6, max: 1.5, step: 0.02 }
+          ]}
+        ]
+      }
+    ],
+    onViewChange: showHudView,
+    onApply: showHudView
+  });
+})();
+</script>
+</body>
+</html>

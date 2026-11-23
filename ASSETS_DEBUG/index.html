@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathgic ASSETS_DEBUG Hub</title>
+<style>
+  :root { --bg:#07050f; --card:#120d22; --card2:#191230; --ink:#ece8ff; --mut:#9a93bd; --gold:#ffd84a; --cyan:#00f5d4; --line:#ffffff1a; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--ink); font-family:"Palatino Linotype",Palatino,Georgia,serif; padding:26px 28px; line-height:1.48; }
+  .head { display:flex; justify-content:space-between; align-items:flex-end; gap:14px; flex-wrap:wrap; margin-bottom:22px; border-bottom:1px solid var(--line); padding-bottom:14px; }
+  h1 { font-weight:500; font-size:1.6rem; color:var(--gold); letter-spacing:0.03em; }
+  .sub { color:var(--mut); font-size:0.9rem; max-width:80ch; margin-top:4px; }
+  .back-game { display:inline-block; padding:6px 13px; border-radius:6px; border:1px solid #00f5d466; background:#142833; color:var(--cyan); text-decoration:none; font-family:ui-monospace,Consolas,monospace; font-size:0.8rem; }
+  h2 { font-size:1rem; font-family:ui-monospace,Consolas,monospace; color:var(--cyan); letter-spacing:0.08em; text-transform:uppercase; margin:22px 0 10px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(275px,1fr)); gap:12px; }
+  .tile { display:flex; flex-direction:column; justify-content:space-between; gap:8px; padding:14px 16px; background:var(--card); border:1px solid var(--line); border-left:3px solid var(--gold); border-radius:8px; text-decoration:none; color:inherit; transition:border-color .15s, background .15s; }
+  .tile:hover { border-color:var(--gold); background:var(--card2); }
+  .tile--asset { border-left-color:var(--cyan); }
+  .tile--asset:hover { border-color:var(--cyan); }
+  .tile-title { font-size:1.05rem; color:var(--gold); font-weight:600; }
+  .tile--asset .tile-title { color:var(--cyan); }
+  .tile-desc { font-size:0.84rem; color:var(--mut); line-height:1.4; }
+  .tile-file { font-family:ui-monospace,Consolas,monospace; font-size:0.74rem; color:#c8c1e8; background:#0b0816; border:1px solid var(--line); padding:3px 7px; border-radius:4px; align-self:flex-start; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <div>
+      <h1>Mathgic ASSETS_DEBUG Studio Hub</h1>
+      <p class="sub">Central workspace for UI sizing, scaling, positioning, sprite galleries, tilemaps, and cutscenes. Every parameter provides both a live slider and an exact editable number input.</p>
+    </div>
+    <a class="back-game" href="../DEVELOPING.html">Open Live Game (DEVELOPING.html)</a>
+  </div>
+
+  <h2>UI Layout &amp; Interface Debuggers (Dual Slider + Number Input)</h2>
+  <div class="grid">
+    <a class="tile" href="ui_global_config_debugger.html">
+      <div class="tile-title">Global UI Layout Config</div>
+      <div class="tile-desc">Edit the shared top-level <code>ui_layout_config.js</code> table across all 14 UI categories with live stage switching.</div>
+      <span class="tile-file">ui_layout_config.js</span>
+    </a>
+    <a class="tile" href="ui_compass_menu_debugger.html">
+      <div class="tile-title">Main &amp; Pause Compass Menu</div>
+      <div class="tile-desc">Tune compass zoom, depth-2 ghost column offset/width, sub-panel width/height, header/footer % and lean multipliers.</div>
+      <span class="tile-file">main_menu.js</span>
+    </a>
+    <a class="tile" href="ui_hud_debugger.html">
+      <div class="tile-title">Overworld &amp; Dungeon HUD</div>
+      <div class="tile-desc">Adjust top HUD bar height, width caps, button scale, dungeon minimap size, combat scroll width, and toast offset.</div>
+      <span class="tile-file">ui_layout_config.js</span>
+    </a>
+    <a class="tile" href="ui_shop_debugger.html">
+      <div class="tile-title">Toko Relik, Tas &amp; Skill Tree</div>
+      <div class="tile-desc">Tune Shop, Equipment Bag, and Skill Tree scale, offsets, column counts, gaps, card padding, and font scale.</div>
+      <span class="tile-file">49_bartle_infinite_progression.js</span>
+    </a>
+    <a class="tile" href="ui_social_hub_debugger.html">
+      <div class="tile-title">Gelar, Peringkat &amp; Aula Hub</div>
+      <div class="tile-desc">Configure Leaderboard columns, row paddings, Titles grid, Clan Hall posts per page, and window transform.</div>
+      <span class="tile-file">49_bartle_infinite_progression.js</span>
+    </a>
+    <a class="tile" href="ui_daily_quests_debugger.html">
+      <div class="tile-title">Quests, Pilar, Profesi &amp; Rematch</div>
+      <div class="tile-desc">Size Daily Quests cards, Pillar Affinity grid, Archetypes cards, and Boss Rematch arena layout live.</div>
+      <span class="tile-file">49_bartle_infinite_progression.js</span>
+    </a>
+    <a class="tile" href="ui_wardrobe_debugger.html">
+      <div class="tile-title">Lemari Arjuna &amp; Login Strip</div>
+      <div class="tile-desc">Configure hero preview box size, Topi/Busana grid columns, 7-day strip columns, padding, and modal scale.</div>
+      <span class="tile-file">66_mcoin_wardrobe.js</span>
+    </a>
+    <a class="tile" href="ui_progression_debugger.html">
+      <div class="tile-title">Jalur Progresi, Spotlight &amp; Toast</div>
+      <div class="tile-desc">Position and scale the 8-milestone Route grid, Forced Feature Spotlight modal, and bottom-right Unlock Toast.</div>
+      <span class="tile-file">67_progression_unlocks.js</span>
+    </a>
+    <a class="tile" href="ui_theta_debugger.html">
+      <div class="tile-title">Maskot Theta Dock &amp; Panduan</div>
+      <div class="tile-desc">Adjust overworld Theta dock width/height/position, portrait size, guide modal scale, and topic box height.</div>
+      <span class="tile-file">68_theta_companion.js</span>
+    </a>
+    <a class="tile" href="ui_core_modals_debugger.html">
+      <div class="tile-title">Core Modals &amp; Overlay Studio</div>
+      <div class="tile-desc">Tune Settings, Achievements, Codex, Mistake Notebook, Pillar Altar, Overlay Card, and Tutorial card dimensions.</div>
+      <span class="tile-file">overlay.js · DEVELOPING.html</span>
+    </a>
+  </div>
+
+  <h2>Cinematic, Sprite, Tilemap &amp; Hairline Asset Studios</h2>
+  <div class="grid">
+    <a class="tile tile--asset" href="cutscenes_debugger.html">
+      <div class="tile-title">Cutscenes Debugger &amp; Wave Studio</div>
+      <div class="tile-desc">Edit Act/Scene camera paths, waves, isoMesh, ribbons, and palette in real time with exact number inputs.</div>
+      <span class="tile-file">cutsceenes.js</span>
+    </a>
+    <a class="tile tile--asset" href="mathgic_yggdrasyl_sprite.html">
+      <div class="tile-title">Yggdrasil Tree Studio</div>
+      <div class="tile-desc">Tune Yggdrasil vitality, Fibonacci spirals, reach, speed, and turns with paired sliders and number inputs.</div>
+      <span class="tile-file">mathgic_yggdrasyl_sprite.js</span>
+    </a>
+    <a class="tile tile--asset" href="mathgic_character_sprite.html">
+      <div class="tile-title">Character Sprite Gallery</div>
+      <div class="tile-desc">Inspect all 20 SVG characters, animated Arjuna walk cycle, and adjustable card SVG preview pixel scale.</div>
+      <span class="tile-file">mathgic_character_sprite.js</span>
+    </a>
+    <a class="tile tile--asset" href="mathgic_map_tilemap.html">
+      <div class="tile-title">World Tilemap Studio</div>
+      <div class="tile-desc">Preview all 5 continent overworld tile styles with adjustable canvas zoom factor.</div>
+      <span class="tile-file">mathgic_map_tilemap.js</span>
+    </a>
+    <a class="tile tile--asset" href="hairline-showcase.html">
+      <div class="tile-title">Hairline Visual Showcase</div>
+      <div class="tile-desc">Browse and tune all procedural Hairline figures with synced slider and direct number controls.</div>
+      <span class="tile-file">hairline.js</span>
+    </a>
+  </div>
+</body>
+</html>

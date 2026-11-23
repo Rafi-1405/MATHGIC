@@ -1,0 +1,10 @@
+[
+  {
+    "type": "eval",
+    "code": "PID = 'P01'; localStorage.setItem('mathgic3pid', 'P01'); S.seenIntro = 1; S.mat = 50; setScr('map'); InfiniteProgression.openLeaderboard();"
+  },
+  {
+    "type": "wait",
+    "ms": 1000
+  }
+]

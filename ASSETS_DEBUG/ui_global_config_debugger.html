@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathgic — Global UI Layout Config Debugger</title>
+<link rel="stylesheet" href="_ui_debugger.css">
+</head>
+<body class="dbg-shell">
+  <div class="dbg-top">
+    <div>
+      <h1>Global UI Layout Config Studio (<code>ui_layout_config.js</code>)</h1>
+      <p class="dbg-sub">Master editor for shared size, scale, position, and grid settings across all 14 game UI sections. Copy full JSON to paste into <code>ui_layout_config.js</code>.</p>
+    </div>
+    <a class="dbg-hub-link" href="index.html">&#8592; ASSETS_DEBUG Hub</a>
+  </div>
+
+  <div class="dbg-layout">
+    <div class="dbg-card">
+      <div class="dbg-head">
+        <h3>Live Stage Preview</h3>
+        <span class="dbg-meta" id="stage-readout">Stage: 1024x576</span>
+      </div>
+      <div class="stage-frame" id="stage-frame"><div id="st" class="dbg-stage"></div></div>
+      <div class="dbg-ctl" id="view-bar"></div>
+      <div class="dbg-ctl" id="preset-bar"></div>
+    </div>
+
+    <div class="dbg-card">
+      <div class="dbg-head">
+        <h3>UILayoutConfig Inspector</h3>
+        <span class="dbg-toast" id="toast"></span>
+      </div>
+      <div class="dbg-tabs" id="tabs"></div>
+      <div class="dbg-panel-body" id="panel-body"></div>
+      <div class="dbg-ctl" style="border-top:1px solid var(--dbg-line);padding-top:9px">
+        <button class="dbg-btn accent" id="btn-copy">Copy Tab JSON</button>
+        <button class="dbg-btn accent" id="btn-copy-all">Copy Full CONFIG JSON</button>
+        <button class="dbg-btn" id="btn-reset-tab">Reset Tab Defaults</button>
+        <button class="dbg-btn" id="btn-undo">&#8630; Undo</button>
+        <button class="dbg-btn" id="btn-redo">&#8631; Redo</button>
+      </div>
+    </div>
+  </div>
+
+<script src="../ui_layout_config.js"></script>
+<script src="../mathgic_ui_icons.js"></script>
+<script src="../mathgic_character_sprite.js"></script>
+<script src="../overlay.js"></script>
+<script src="../main_menu.js"></script>
+<script src="../updateJS/54_quests.js"></script>
+<script src="../updateJS/55_affinity.js"></script>
+<script src="../updateJS/56_explorer.js"></script>
+<script src="../updateJS/58_social.js"></script>
+<script src="../updateJS/63_economy_progression.js"></script>
+<script src="../updateJS/64_boss_rematch.js"></script>
+<script src="../updateJS/65_social_guild.js"></script>
+<script src="../updateJS/66_mcoin_wardrobe.js"></script>
+<script src="../updateJS/67_progression_unlocks.js"></script>
+<script src="../updateJS/68_theta_companion.js"></script>
+<script src="../updateJS/49_bartle_infinite_progression.js"></script>
+<script src="_ui_debugger_core.js"></script>
+<script>
+(() => {
+  UIDebugger.installGameMock();
+
+  function syncModules() {
+    UILayoutConfig.syncTo('mainMenu', MainMenu.CONFIG.layout);
+    UILayoutConfig.syncTo('wardrobe', MCoinWardrobe.CONFIG.ui);
+    UILayoutConfig.syncTo('progression', ProgressionSystem.CONFIG.ui);
+    UILayoutConfig.syncTo('theta', ThetaCompanion.CONFIG.ui);
+    UILayoutConfig.syncTo('overlay', Overlay.CONFIG.ui);
+    ['shop', 'dailyQuests', 'pillarHub', 'socialHub', 'rematch'].forEach(k => {
+      UILayoutConfig.syncTo(k, InfiniteProgression.CONFIG[k]);
+    });
+  }
+
+  function renderOverworldHudDom() {
+    const hud = document.getElementById('hud');
+    hud.style.display = 'flex';
+    hud.innerHTML = `
+      <div class="hud-panel hud-energy"><div class="hud-icon-box hud-icon-energy">${ico('bolt', 18, '#B8892D')}</div><div class="hud-col"><div class="hud-row"><div class="hud-tag-group"><span class="hud-tag">POHON</span><span class="hud-rate">+42/dtk</span></div><span class="hud-val">32.40K / 60.00K</span></div><div class="hud-bar-track"><div class="hud-bar-fill" style="width:54%"></div><div class="hud-bar-stripes"></div></div></div></div>
+      <div class="hud-panel hud-quest"><div class="hud-icon-box hud-icon-quest">${ico('target', 18, '#1E3B2F')}</div><div class="hud-col"><span class="hud-tag">MISI AKTIF</span><span class="hud-quest-title">Bicara dengan Penjaga Benua</span></div><div class="hud-badge">Mulai Quest</div></div>
+      <div class="hud-panel hud-menu"><div class="hud-mcoin-box">${MathgicIcons.getMCoinSVG(18)}<span class="hud-mcoin-count">85</span></div><div class="hud-shard-box">${ico('shard', 18, '#3F7A4A')}<span class="hud-shard-count">50</span></div><button type="button" class="hud-btn"><span>Kompas</span><span class="hud-kb">Esc</span><span class="hud-notif-badge">3</span></button></div>
+    `;
+  }
+
+  function clearAllContainers() {
+    cl();
+    MainMenu.closePauseCompass();
+    document.getElementById('ov').style.display = 'none';
+    document.getElementById('hud').style.display = 'none';
+    document.getElementById('dh').style.display = 'none';
+    document.getElementById('theta-dock').style.display = 'none';
+    document.getElementById('feature-spotlight').style.display = 'none';
+    document.getElementById('unlock-toast-stack').innerHTML = '';
+    document.getElementById('world-ctrl-hint').style.display = 'none';
+  }
+
+  function showStageView(v) {
+    syncModules();
+    clearAllContainers();
+    if (v === 'hud_theta') {
+      renderOverworldHudDom();
+      window.scr = 'world';
+      ThetaCompanion.refreshDock();
+      const hint = document.getElementById('world-ctrl-hint');
+      if (hint) {
+        hint.style.display = 'block';
+        hint.style.left = 'auto';
+        hint.style.right = '12px';
+      }
+    } else if (v === 'shop') {
+      InfiniteProgression.openShop('shop', 0);
+    } else if (v === 'social') {
+      InfiniteProgression.openSocialHub('leaderboard', 0);
+    } else if (v === 'wardrobe') {
+      MCoinWardrobe.openWardrobe('hats');
+    } else if (v === 'route') {
+      ProgressionSystem.openRouteMap();
+    } else if (v === 'theta_guide') {
+      ThetaCompanion.openGuide('mcoin', { fromMenu: true });
+    } else if (v === 'compass_depth2') {
+      MainMenu.openPauseCompass();
+      MainMenu.handleAction('system');
+      MainMenu.handleSubAction('leaf_quick_audio');
+    } else if (v === 'spotlight') {
+      ProgressionSystem.showForcedSpotlight(ProgressionSystem.ROUTE[2]);
+    }
+  }
+
+  UIDebugger.create({
+    config: UILayoutConfig.CONFIG,
+    defaults: UILayoutConfig.DEFAULTS,
+    views: [
+      { id: 'hud_theta', label: 'HUD + Theta' },
+      { id: 'compass_depth2', label: 'Compass Depth 2' },
+      { id: 'shop', label: 'Toko Relik' },
+      { id: 'social', label: 'Social Hub' },
+      { id: 'wardrobe', label: 'Lemari Arjuna' },
+      { id: 'route', label: 'Jalur Progresi' },
+      { id: 'theta_guide', label: 'Panduan Theta' },
+      { id: 'spotlight', label: 'Spotlight' }
+    ],
+    tabs: [
+      {
+        id: 'modal', label: 'Modal Frame', exportPath: 'modal',
+        groups: [{ title: 'Fixed Panel Geometry (.ui-fixed-panel / #pn)', fields: [
+          { label: 'Scale', path: 'modal.scale', min: 0.5, max: 1.5, step: 0.02 },
+          { label: 'Max Width (px)', path: 'modal.maxWidthPx', min: 420, max: 1100, step: 10 },
+          { label: 'Height (px)', path: 'modal.heightPx', min: 260, max: 660, step: 5 },
+          { label: 'Max Height (vh %)', path: 'modal.maxHeightVh', min: 45, max: 96, step: 1 },
+          { label: 'Offset X (px)', path: 'modal.offsetX', min: -300, max: 300, step: 2 },
+          { label: 'Offset Y (px)', path: 'modal.offsetY', min: -200, max: 200, step: 2 },
+          { label: 'Padding X / Y', path: 'modal.paddingX', min: 4, max: 40, step: 1 },
+          { label: 'Font Scale', path: 'modal.fontScale', min: 0.7, max: 1.5, step: 0.05 }
+        ]}]
+      },
+      {
+        id: 'overworldHud', label: 'Overworld HUD', exportPath: 'overworldHud',
+        groups: [{ title: 'Top Bar (#hud)', fields: [
+          { label: 'Scale', path: 'overworldHud.scale', min: 0.5, max: 1.5, step: 0.02 },
+          { label: 'Top Y (px)', path: 'overworldHud.topPx', min: -40, max: 120, step: 1 },
+          { label: 'Panel Height (px)', path: 'overworldHud.panelHeightPx', min: 36, max: 90, step: 1 },
+          { label: 'Padding X (px)', path: 'overworldHud.paddingX', min: 0, max: 48, step: 1 },
+          { label: 'Bar Gap (px)', path: 'overworldHud.gapPx', min: 2, max: 32, step: 1 },
+          { label: 'Quest Max Width', path: 'overworldHud.questMaxWidthPx', min: 140, max: 540, step: 5 },
+          { label: 'Button Height (px)', path: 'overworldHud.buttonHeightPx', min: 24, max: 52, step: 1 }
+        ]}]
+      },
+      {
+        id: 'mainMenu', label: 'Compass Menu', exportPath: 'mainMenu',
+        groups: [{ title: 'Compass Viewport & Rooms', fields: [
+          { label: 'Menu Scale', path: 'mainMenu.scale', min: 0.6, max: 1.4, step: 0.02 },
+          { label: 'Header Height (%)', path: 'mainMenu.headerHeightPct', min: 6, max: 20, step: 0.5 },
+          { label: 'Footer Height (%)', path: 'mainMenu.footerHeightPct', min: 4, max: 16, step: 0.5 },
+          { label: 'Wide Room W (%)', path: 'mainMenu.subRoomWidePct', min: 35, max: 80, step: 0.5 },
+          { label: 'Ghost Width (%)', path: 'mainMenu.ghostWidthPct', min: 8, max: 24, step: 0.5 },
+          { label: 'Zoom Depth 2', path: 'mainMenu.zoomDepthGhost', min: 1.0, max: 2.5, step: 0.02 }
+        ]}]
+      },
+      {
+        id: 'shop', label: 'Shop / Quests', exportPath: 'shop',
+        groups: [{ title: 'Shop Panel Transform', fields: [
+          { label: 'Shop Scale', path: 'shop.scale', min: 0.5, max: 1.5, step: 0.02 },
+          { label: 'Shop Offset X', path: 'shop.offsetX', min: -250, max: 250, step: 2 },
+          { label: 'Shop Offset Y', path: 'shop.offsetY', min: -200, max: 200, step: 2 },
+          { label: 'Grid Cols', path: 'shop.gridCols', min: 1, max: 4, step: 1 },
+          { label: 'Grid Gap (px)', path: 'shop.gridGapPx', min: 2, max: 20, step: 1 }
+        ]}]
+      },
+      {
+        id: 'wardrobe', label: 'Wardrobe', exportPath: 'wardrobe',
+        groups: [{ title: 'Lemari Arjuna', fields: [
+          { label: 'Scale', path: 'wardrobe.scale', min: 0.5, max: 1.5, step: 0.02 },
+          { label: 'Offset X / Y', path: 'wardrobe.offsetX', min: -250, max: 250, step: 2 },
+          { label: 'Preview Size (px)', path: 'wardrobe.previewSizePx', min: 36, max: 120, step: 2 },
+          { label: 'Grid Cols', path: 'wardrobe.gridCols', min: 1, max: 5, step: 1 },
+          { label: 'Grid Gap (px)', path: 'wardrobe.gridGapPx', min: 2, max: 16, step: 1 }
+        ]}]
+      },
+      {
+        id: 'theta', label: 'Theta / Progresi', exportPath: 'theta',
+        groups: [{ title: 'Theta Dock & Spotlight', fields: [
+          { label: 'Dock Width (px)', path: 'theta.dockWidthPx', min: 180, max: 480, step: 4 },
+          { label: 'Dock Height (px)', path: 'theta.dockHeightPx', min: 44, max: 120, step: 2 },
+          { label: 'Dock Bottom (px)', path: 'theta.dockBottomPx', min: 0, max: 120, step: 2 },
+          { label: 'Dock Left (px)', path: 'theta.dockLeftPx', min: 0, max: 200, step: 2 },
+          { label: 'Dock Scale', path: 'theta.dockScale', min: 0.5, max: 1.5, step: 0.02 },
+          { label: 'Spotlight Width', path: 'progression.spotlightWidthPx', min: 340, max: 820, step: 10 },
+          { label: 'Spotlight Scale', path: 'progression.spotlightScale', min: 0.5, max: 1.5, step: 0.02 }
+        ]}]
+      }
+    ],
+    onViewChange: showStageView,
+    onApply: showStageView
+  });
+})();
+</script>
+</body>
+</html>

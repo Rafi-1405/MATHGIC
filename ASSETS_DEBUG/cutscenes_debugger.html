@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathgic — Cutscenes Debugger &amp; Wave Studio</title>
+<style>
+  :root { --bg:#07050f; --card:#120d22; --card2:#191230; --ink:#ece8ff; --mut:#9a93bd; --gold:#ffd84a; --cyan:#00f5d4; --line:#ffffff18; }
+  * { box-sizing:border-box; margin:0; padding:0 }
+  body { background:var(--bg); color:var(--ink); font-family:"Palatino Linotype",Palatino,Georgia,serif; padding:18px 20px; line-height:1.45 }
+  h1 { font-weight:500; font-size:1.4rem; color:var(--gold); letter-spacing:.02em }
+  p.sub { color:var(--mut); margin:4px 0 14px; font-size:.9rem; max-width:90ch }
+  .layout { display:grid; grid-template-columns:minmax(520px,1.35fr) minmax(360px,1fr); gap:16px; align-items:start }
+  @media (max-width:1080px) { .layout { grid-template-columns:1fr } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px }
+  .head-row { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px }
+  h3 { font-weight:500; color:var(--gold); font-size:1rem }
+  .meta { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.78rem; color:var(--cyan) }
+  #stage { position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:6px; overflow:hidden; border:1px solid #ffd84a28 }
+  .ctl { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.78rem }
+  button { display:inline-flex; align-items:center; justify-content:center; gap:5px; white-space:nowrap; height:auto; min-height:28px; line-height:1.2; background:#1d1536; color:var(--ink); border:1px solid #ffd84a44; border-radius:6px; padding:6px 10px; cursor:pointer; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.78rem }
+  button:hover { border-color:var(--gold); background:#2a1f4a }
+  button.active { border-color:var(--gold); background:#36265e; color:var(--gold) }
+  button.accent { border-color:#00f5d466; color:var(--cyan) }
+  .acts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:10px }
+  .shots { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px }
+  .tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; border-bottom:1px solid var(--line); padding-bottom:8px }
+  .panel-body { max-height:68vh; overflow-y:auto; padding-right:4px }
+  .grp { background:var(--card2); border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-bottom:10px }
+  .grp-title { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.76rem; color:var(--gold); text-transform:uppercase; letter-spacing:.06em; margin-bottom:8px }
+  .param { display:grid; grid-template-columns:136px 1fr 78px; gap:8px; align-items:center; margin:5px 0; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.76rem }
+  .param label { color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  .param input[type=range] { -webkit-appearance:none; appearance:none; width:100%; height:6px; border-radius:99px; background:#2b2147; border:1px solid #ffffff24; outline:none; cursor:pointer; accent-color:var(--gold) }
+  .param input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:14px; height:14px; border-radius:50%; background:var(--gold); border:1.5px solid #07050f; cursor:pointer }
+  .param input[type=number] { width:100%; background:#0b0816; color:var(--gold); border:1px solid var(--line); border-radius:4px; padding:3px 5px; text-align:right; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.75rem; font-variant-numeric:tabular-nums }
+  .param input[type=number]:focus { outline:none; border-color:var(--cyan) }
+  .param input[type=color] { width:44px; height:24px; border:1px solid var(--line); border-radius:4px; background:transparent; cursor:pointer; padding:0 }
+  .param select, .param input[type=text] { width:100%; background:#0b0816; color:var(--ink); border:1px solid var(--line); border-radius:4px; padding:4px 6px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.76rem }
+  .hub-link { display:inline-block; padding:4px 10px; border:1px solid #ffd84a44; border-radius:6px; color:var(--gold); text-decoration:none; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.76rem; background:#1d1536 }
+  .hub-link:hover { border-color:var(--gold); background:#2a1f4a }
+  .param .val { text-align:right; color:var(--mut); font-variant-numeric:tabular-nums }
+  .note { color:var(--mut); font-size:.78rem; font-family:ui-monospace,Menlo,Consolas,monospace; line-height:1.45 }
+  .status-pill { display:inline-block; padding:2px 8px; border-radius:99px; background:#0b0816; border:1px solid var(--line); font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.74rem; color:var(--mut) }
+  #toast { color:var(--cyan); font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.76rem; margin-left:auto }
+</style>
+</head>
+<body>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <h1>Mathgic — Cutscenes Debugger &amp; Scene Studio</h1>
+    <a class="hub-link" href="index.html">&#8592; ASSETS_DEBUG Hub</a>
+  </div>
+  <p class="sub">Pratinjau langsung seluruh Act dan Scene sinematik dari <code>cutsceenes.js</code>. Pilih Act dan Scene di kiri; panel Control Panel di kanan menampilkan seluruh pengaturan kamera, langit, gelombang, dan objek milik Scene aktif.</p>
+
+  <div class="layout">
+    <!-- LEFT: DOCKED STAGE + TRANSPORT + ACT/SCENE SELECTOR -->
+    <div class="card">
+      <div class="head-row">
+        <h3 id="shot-heading">Act &amp; Scene</h3>
+        <span class="meta" id="state-readout">t = 0.00s</span>
+      </div>
+      <div id="stage"></div>
+
+      <div class="ctl">
+        <button id="btn-playpause" class="active">&#9208; Pause</button>
+        <button id="btn-restart">&#8634; Restart Scene</button>
+        <button id="btn-prev">&#9664; Prev Scene</button>
+        <button id="btn-next">Next Scene &#9654;</button>
+        <button id="btn-seek-025">+0.25s</button>
+        <button id="btn-seek-1">+1.0s</button>
+        <button id="btn-seek-3">+3.0s</button>
+        <button id="btn-finish-inter" class="accent">&#10003; Finish Inter</button>
+        <button id="btn-fullscreen">&#9974; Fullscreen</button>
+      </div>
+
+      <div class="ctl" style="border-top:1px solid var(--line);padding-top:10px">
+        <span class="status-pill" id="inter-pill">Interaksi: none</span>
+        <span class="status-pill" id="wave-pill">Wave: none</span>
+        <span class="note" style="margin-left:auto">Klik / seret langsung di kanvas pratinjau.</span>
+      </div>
+
+      <div class="shots" id="shot-buttons"></div>
+      <div class="acts" id="act-buttons"></div>
+    </div>
+
+    <!-- RIGHT: LIVE CONTROL PANEL INSPECTOR -->
+    <div class="card">
+      <div class="head-row">
+        <h3>Control Panel (<code>Cutscenes.CONFIG</code>)</h3>
+        <span id="toast"></span>
+      </div>
+      <div class="tabs" id="tabs"></div>
+      <div class="panel-body" id="panel-body"></div>
+      <div class="ctl" style="border-top:1px solid var(--line);padding-top:10px">
+        <button id="btn-copy" class="accent">Copy CONFIG JSON</button>
+        <button id="btn-reset">Reset Defaults</button>
+        <button id="btn-undo" title="Ctrl+Z / Ctrl+X">&#8630; Undo</button>
+        <button id="btn-redo" title="Ctrl+Y / Ctrl+Shift+Z">&#8631; Redo</button>
+      </div>
+    </div>
+  </div>
+
+<script src="../mathgic_yggdrasyl_sprite.js"></script>
+<script src="../pixelfx_cutscene.js"></script>
+<script src="../cutsceenes.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const DEFAULT_CONFIG = JSON.parse(JSON.stringify(Cutscenes.CONFIG));
+  const ACTS = Cutscenes.getActs();
+
+  const SCENE_WAVE_INFO = {
+    act1_scene2: 'sea() + ribbons()',
+    act2_scene1: 'sea()',
+    act3_scene1: 'sea() + shoreWave()',
+    act3_scene2: 'sea()',
+    act4_scene2: 'sea() + ship()',
+    act5_scene2: 'sea()',
+    act7_scene1: 'isoMesh()',
+    act7_scene2: 'isoMesh() + ship()',
+    act8_scene1: 'sea()',
+    act8_scene2: 'sea() + ribbons()',
+    act9_scene1: 'sea()',
+    act9_scene2: 'sea() + ribbons()',
+    act9_3: 'sea()',
+    act9_scene3: 'sea()'
+  };
+
+  // Parameter metadata: [group, label, type, ...args]
+  // group: 'sky' | 'wave' | 'obj'
+  const SCENE_FIELD_SPEC = {
+    // Sky & Atmosphere
+    skyTop: ['sky', 'skyTop', 'color', 'hex'],
+    skyMid: ['sky', 'skyMid', 'color', 'hex'],
+    skyBot: ['sky', 'skyBot', 'color', 'hex'],
+    starCount: ['sky', 'starCount', 'range', 0, 500, 10],
+    starSize: ['sky', 'starSize', 'range', 0.4, 4, 0.1],
+    starTwinkle: ['sky', 'starTwinkle', 'range', 0, 3, 0.1],
+    auroraY: ['sky', 'auroraY', 'range', 20, 360, 5],
+    auroraAmp: ['sky', 'auroraAmp', 'range', 0, 180, 5],
+    auroraAlpha: ['sky', 'auroraAlpha', 'range', 0, 0.8, 0.02],
+    ridgeBase: ['sky', 'ridgeBase', 'range', 300, 720, 4],
+    ridgeAmp: ['sky', 'ridgeAmp', 'range', 0, 220, 5],
+    ridgeCol: ['sky', 'ridgeCol', 'color', 'hex'],
+
+    // Sea / Wave / isoMesh per-scene
+    seaBase: ['wave', 'seaBase Y', 'range', 300, 720, 2],
+    seaRows: ['wave', 'seaRows', 'range', 4, 36, 1],
+    seaAmp: ['wave', 'seaAmp', 'range', 0, 8, 0.1],
+    seaColA: ['wave', 'seaColA (top)', 'color', 'hex'],
+    seaColB: ['wave', 'seaColB (bot)', 'color', 'hex'],
+    seaGlintX: ['wave', 'seaGlintX', 'range', 0, 1280, 10],
+    seaGlintOffset: ['wave', 'seaGlintOffset', 'range', -600, 600, 10],
+    seaGlintC: ['wave', 'seaGlintC', 'color', 'str'],
+    shoreY: ['wave', 'shoreY', 'range', 350, 680, 1],
+    ribbonReach: ['wave', 'ribbonReach', 'range', 200, 2000, 20],
+    ribbonAlpha: ['wave', 'ribbonAlpha', 'range', 0, 1, 0.02],
+    isoAmp: ['wave', 'isoAmp', 'range', 0, 80, 1],
+    isoGlowPath: ['wave', 'isoGlowPath', 'range', 0, 1, 0.05],
+    isoCalmBase: ['wave', 'isoCalmBase', 'range', 0, 1, 0.02],
+    isoCalmWaveAmp: ['wave', 'isoCalmWaveAmp', 'range', 0, 0.4, 0.01],
+    isoCalmWaveFreq: ['wave', 'isoCalmWaveFreq', 'range', 0.002, 0.08, 0.002],
+    isoGlowBase: ['wave', 'isoGlowBase', 'range', 0, 1, 0.05],
+    isoGlowGain: ['wave', 'isoGlowGain', 'range', 0, 1, 0.05],
+
+    // Scene Objects & Interaction
+    seedX: ['obj', 'seedX', 'range', 100, 1180, 5],
+    seedY: ['obj', 'seedY', 'range', 100, 680, 5],
+    groundY: ['obj', 'groundY', 'range', 200, 700, 5],
+    seedGlowR: ['obj', 'seedGlowR', 'range', 10, 240, 5],
+    spiralA: ['obj', 'spiralA', 'range', 1, 20, 0.5],
+    spiralSpeed: ['obj', 'spiralSpeed', 'range', -2, 2, 0.05],
+    spiralX: ['obj', 'spiralX', 'range', 100, 1180, 5],
+    spiralY: ['obj', 'spiralY', 'range', 60, 660, 5],
+    spiralArms: ['obj', 'spiralArms', 'range', 1, 8, 1],
+    moteCount: ['obj', 'moteCount', 'range', 0, 150, 5],
+    tapR: ['obj', 'tapR', 'range', 20, 260, 5],
+    tapHits: ['obj', 'tapHits', 'range', 1, 10, 1],
+    holdTime: ['obj', 'holdTime (s)', 'range', 0.5, 10, 0.2],
+    dragBrush: ['obj', 'dragBrush', 'range', 20, 200, 5],
+    dragNeed: ['obj', 'dragNeed', 'range', 0.1, 1, 0.05],
+
+    pillarAlpha: ['obj', 'pillarAlpha', 'range', 0, 1.2, 0.05],
+    islandW: ['obj', 'islandW', 'range', 80, 420, 5],
+    treeScale: ['obj', 'treeScale', 'range', 0.3, 2.2, 0.05],
+    treeCenterScale: ['obj', 'treeCenterScale', 'range', 0.3, 2.0, 0.05],
+    treeSideScale: ['obj', 'treeSideScale', 'range', 0.2, 1.5, 0.05],
+    sunburstAlpha: ['obj', 'sunburstAlpha', 'range', 0, 1, 0.02],
+    runeAlpha: ['obj', 'runeAlpha', 'range', 0, 1, 0.02],
+
+    eyeX: ['obj', 'eyeX', 'range', 100, 1180, 5],
+    eyeY: ['obj', 'eyeY', 'range', 40, 500, 5],
+    eyeW: ['obj', 'eyeW', 'range', 80, 520, 5],
+    eyeH: ['obj', 'eyeH', 'range', 50, 380, 5],
+    eyeIrisR: ['obj', 'eyeIrisR', 'range', 30, 240, 4],
+    eyePupilW: ['obj', 'eyePupilW', 'range', 2, 40, 1],
+    eyeOpenDelay: ['obj', 'eyeOpenDelay (s)', 'range', 0, 6, 0.1],
+    eyeOpenDur: ['obj', 'eyeOpenDur (s)', 'range', 0.3, 8, 0.1],
+    boltRate: ['obj', 'boltRate', 'range', 0, 5, 0.1],
+    boltJag: ['obj', 'boltJag', 'range', 10, 200, 5],
+    shakeTime: ['obj', 'shakeTime (s)', 'range', 0, 10, 0.2],
+    shakeAmp: ['obj', 'shakeAmp', 'range', 0, 60, 1],
+
+    orbX: ['obj', 'orbX', 'range', 160, 1120, 5],
+    orbY: ['obj', 'orbY', 'range', 100, 600, 5],
+    orbR: ['obj', 'orbR', 'range', 50, 280, 4],
+    orbJitter: ['obj', 'orbJitter', 'range', 0, 25, 0.5],
+    orbWaveAmp: ['obj', 'orbWaveAmp', 'range', 0, 60, 1],
+    orbGlowAlpha: ['obj', 'orbGlowAlpha', 'range', 0, 0.8, 0.02],
+    shardGravity: ['obj', 'shardGravity', 'range', 0, 300, 5],
+
+    sunX: ['obj', 'sunX', 'range', 100, 1180, 5],
+    sunY: ['obj', 'sunY', 'range', 100, 600, 4],
+    sunR: ['obj', 'sunR', 'range', 10, 120, 2],
+    sunGlowR: ['obj', 'sunGlowR', 'range', 40, 400, 10],
+    heroX: ['obj', 'heroX', 'range', 80, 1200, 5],
+    heroY: ['obj', 'heroY', 'range', 250, 690, 4],
+    heroScale: ['obj', 'heroScale', 'range', 0.4, 2.5, 0.05],
+    staffX: ['obj', 'staffX', 'range', 200, 1180, 5],
+    staffY: ['obj', 'staffY', 'range', 250, 680, 4],
+    beamTopW: ['obj', 'beamTopW', 'range', 10, 200, 2],
+    beamBotW: ['obj', 'beamBotW', 'range', 4, 100, 2],
+    formulaAlpha: ['obj', 'formulaAlpha', 'range', 0, 1.2, 0.05],
+
+    compassX: ['obj', 'compassX', 'range', 180, 1100, 5],
+    compassY: ['obj', 'compassY', 'range', 120, 580, 4],
+    compassR: ['obj', 'compassR', 'range', 60, 300, 4],
+    needleTargetDeg: ['obj', 'needleTargetDeg', 'range', 0, 359, 5],
+    compassGlow: ['obj', 'compassGlow', 'range', 0, 0.6, 0.02],
+    innerStarCount: ['obj', 'innerStarCount', 'range', 0, 120, 4],
+
+    shipX: ['obj', 'shipX', 'range', 100, 1180, 5],
+    shipY: ['obj', 'shipY', 'range', 200, 680, 2],
+    shipScale: ['obj', 'shipScale', 'range', 0.4, 2.5, 0.05],
+    sonarCount: ['obj', 'sonarCount', 'range', 1, 8, 1],
+    constellationAlpha: ['obj', 'constellationAlpha', 'range', 0, 1, 0.02],
+
+    monolithBaseY: ['obj', 'monolithBaseY', 'range', 350, 680, 5],
+    monolithWidth: ['obj', 'monolithWidth', 'range', 14, 70, 2],
+    pentagramY: ['obj', 'pentagramY', 'range', 60, 380, 5],
+    pentagramR: ['obj', 'pentagramR', 'range', 40, 260, 5],
+    starX: ['obj', 'starX', 'range', 120, 1160, 5],
+    starY: ['obj', 'starY', 'range', 60, 400, 5],
+    starR: ['obj', 'starR', 'range', 40, 280, 5],
+
+    brickW: ['obj', 'brickW', 'range', 40, 260, 5],
+    brickH: ['obj', 'brickH', 'range', 24, 140, 4],
+    torchGlowR: ['obj', 'torchGlowR', 'range', 60, 500, 10],
+    slabX: ['obj', 'slabX', 'range', 60, 600, 5],
+    slabY: ['obj', 'slabY', 'range', 20, 300, 4],
+    slabW: ['obj', 'slabW', 'range', 300, 1000, 10],
+    slabH: ['obj', 'slabH', 'range', 200, 600, 10],
+
+    circleX: ['obj', 'circleX', 'range', 180, 1000, 5],
+    circleY: ['obj', 'circleY', 'range', 120, 560, 5],
+    circleR: ['obj', 'circleR', 'range', 60, 260, 4],
+    thetaSpeed: ['obj', 'thetaSpeed', 'range', -3, 3, 0.05],
+    trailCount: ['obj', 'trailCount', 'range', 5, 140, 5],
+
+    rainCount: ['obj', 'rainCount', 'range', 0, 800, 10],
+
+    titleText: ['obj', 'titleText', 'text'],
+    titleSize: ['obj', 'titleSize', 'range', 24, 180, 2],
+    subtitleText: ['obj', 'subtitleText', 'text']
+  };
+
+  let curTab = 'scene';
+  let fullscreen = false;
+  let lastRenderedAct = -1;
+  let lastRenderedShot = -1;
+
+  const rgbStrToHex = s => {
+    const p = String(s || '255,216,74').split(',').map(n => Math.max(0, Math.min(255, Math.round(+n || 0))));
+    return '#' + [0, 1, 2].map(i => (p[i] || 0).toString(16).padStart(2, '0')).join('');
+  };
+  const hexToRgbStr = hex => {
+    const h = hex.replace('#', '');
+    return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)).join(',');
+  };
+  const rgbArrToHex = arr => '#' + [0, 1, 2].map(i => Math.max(0, Math.min(255, Math.round(arr[i] || 0))).toString(16).padStart(2, '0')).join('');
+  const hexToRgbArr = hex => {
+    const h = hex.replace('#', '');
+    return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
+  };
+
+  function getByPath(obj, path) { return path.split('.').reduce((o, k) => o && o[k], obj); }
+  function setByPath(obj, path, val) {
+    const ks = path.split('.'), last = ks.pop();
+    ks.reduce((o, k) => o[k], obj)[last] = val;
+  }
+
+  // ---------------------------------------------------------------- UNDO / REDO HISTORY
+  // CONFIG block for history behavior.
+  const HISTORY_CONFIG = {
+    maxEntries: 200,     // Oldest entries drop after this count
+    mergeWindowMs: 600   // Edits on the same path inside this window merge into one step (slider drags)
+  };
+  const undoStack = [], redoStack = [];
+  const clone = v => (v !== null && typeof v === 'object') ? JSON.parse(JSON.stringify(v)) : v;
+
+  // Every control writes through applyEdit, so each change is recorded.
+  function applyEdit(path, val) {
+    const before = clone(getByPath(Cutscenes.CONFIG, path));
+    setByPath(Cutscenes.CONFIG, path, val);
+    const now = Date.now(), top = undoStack[undoStack.length - 1];
+    if (top && top.path === path && now - top.time < HISTORY_CONFIG.mergeWindowMs) {
+      top.after = clone(val); top.time = now;
+    } else {
+      undoStack.push({ path, before, after: clone(val), time: now });
+      if (undoStack.length > HISTORY_CONFIG.maxEntries) undoStack.shift();
+    }
+    redoStack.length = 0;
+  }
+
+  function flashToast(msg) {
+    $('toast').textContent = msg;
+    clearTimeout(flashToast._t);
+    flashToast._t = setTimeout(() => { $('toast').textContent = ''; }, 1600);
+  }
+
+  function undo() {
+    const e = undoStack.pop();
+    if (!e) { flashToast('Nothing to undo'); return; }
+    setByPath(Cutscenes.CONFIG, e.path, clone(e.before));
+    redoStack.push(e);
+    renderInspector();
+    flashToast(`Undo: ${e.path}`);
+  }
+
+  function redo() {
+    const e = redoStack.pop();
+    if (!e) { flashToast('Nothing to redo'); return; }
+    setByPath(Cutscenes.CONFIG, e.path, clone(e.after));
+    e.time = 0;   // Prevent a new edit from merging into a redone step
+    undoStack.push(e);
+    renderInspector();
+    flashToast(`Redo: ${e.path}`);
+  }
+
+  // Ctrl+Z / Ctrl+X = undo, Ctrl+Y / Ctrl+Shift+Z = redo.
+  // Inside a text box, Ctrl+Z/Y/X keep their normal browser text behavior.
+  document.addEventListener('keydown', ev => {
+    if (!(ev.ctrlKey || ev.metaKey)) return;
+    const k = ev.key.toLowerCase();
+    if (k !== 'z' && k !== 'y' && k !== 'x') return;
+    const t = ev.target;
+    if (t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && (t.type === 'text' || t.type === 'number')))) return;
+    ev.preventDefault();
+    if (k === 'y' || (k === 'z' && ev.shiftKey)) redo(); else undo();
+  });
+
+  function makeGroup(title) {
+    const d = document.createElement('div'); d.className = 'grp';
+    const t = document.createElement('div'); t.className = 'grp-title'; t.textContent = title;
+    d.appendChild(t);
+    return d;
+  }
+
+  function addSlider(grp, label, path, min, max, step) {
+    const row = document.createElement('div'); row.className = 'param';
+    const lb = document.createElement('label'); lb.textContent = label; lb.title = path;
+    const rng = document.createElement('input'); rng.type = 'range'; rng.min = min; rng.max = max; rng.step = step;
+    const num = document.createElement('input'); num.type = 'number'; num.min = min; num.max = max; num.step = step; num.title = path;
+    const cur = getByPath(Cutscenes.CONFIG, path);
+    const decs = Number.isInteger(step) ? 0 : (String(step).split('.')[1]?.length || 2);
+    const fmtNum = v => Number.isInteger(step) ? String(Math.round(Number(v))) : Number(v).toFixed(decs);
+    rng.value = cur;
+    num.value = fmtNum(cur);
+    rng.oninput = () => {
+      const v = +rng.value;
+      applyEdit(path, v);
+      num.value = fmtNum(v);
+    };
+    num.oninput = () => {
+      if (num.value === '' || num.value === '-' || num.value === '.') return;
+      const v = Number(num.value);
+      if (!Number.isFinite(v)) return;
+      rng.value = Math.max(min, Math.min(max, v));
+      applyEdit(path, v);
+    };
+    num.onblur = () => {
+      const v = Number(num.value);
+      if (!Number.isFinite(v)) num.value = fmtNum(getByPath(Cutscenes.CONFIG, path));
+    };
+    row.append(lb, rng, num); grp.appendChild(row);
+  }
+
+  function addToggle(grp, label, path, onChange) {
+    const row = document.createElement('div'); row.className = 'param';
+    const lb = document.createElement('label'); lb.textContent = label; lb.title = path;
+    const inp = document.createElement('input'); inp.type = 'checkbox'; inp.checked = !!getByPath(Cutscenes.CONFIG, path);
+    const val = document.createElement('span'); val.className = 'val'; val.textContent = inp.checked ? 'ON' : 'OFF';
+    inp.onchange = () => { applyEdit(path, inp.checked); val.textContent = inp.checked ? 'ON' : 'OFF'; if (onChange) onChange(); };
+    row.append(lb, inp, val); grp.appendChild(row);
+  }
+
+  function addColor(grp, label, path, mode) {
+    const row = document.createElement('div'); row.className = 'param';
+    const lb = document.createElement('label'); lb.textContent = label; lb.title = path;
+    const inp = document.createElement('input'); inp.type = 'color';
+    const cur = getByPath(Cutscenes.CONFIG, path);
+    const toHex = v => mode === 'hex' ? v : mode === 'arr' ? rgbArrToHex(v) : rgbStrToHex(v || Cutscenes.CONFIG.c.gold);
+    const fromHex = h => mode === 'hex' ? h : mode === 'arr' ? hexToRgbArr(h) : hexToRgbStr(h);
+    inp.value = toHex(cur);
+    const val = document.createElement('span'); val.className = 'val'; val.textContent = inp.value;
+    inp.oninput = () => { applyEdit(path, fromHex(inp.value)); val.textContent = inp.value; };
+    row.append(lb, inp, val); grp.appendChild(row);
+  }
+
+  function addSelect(grp, label, path, options) {
+    const row = document.createElement('div'); row.className = 'param';
+    const lb = document.createElement('label'); lb.textContent = label; lb.title = path;
+    const sel = document.createElement('select');
+    options.forEach(opt => {
+      const o = document.createElement('option'); o.value = opt; o.textContent = opt;
+      sel.appendChild(o);
+    });
+    const cur = getByPath(Cutscenes.CONFIG, path);
+    sel.value = cur;
+    const val = document.createElement('span'); val.className = 'val'; val.textContent = cur;
+    sel.onchange = () => { applyEdit(path, sel.value); val.textContent = sel.value; };
+    row.append(lb, sel, val); grp.appendChild(row);
+  }
+
+  function addText(grp, label, path) {
+    const row = document.createElement('div'); row.className = 'param';
+    const lb = document.createElement('label'); lb.textContent = label; lb.title = path;
+    const inp = document.createElement('input'); inp.type = 'text';
+    const cur = getByPath(Cutscenes.CONFIG, path);
+    inp.value = cur;
+    const val = document.createElement('span'); val.className = 'val'; val.textContent = 'str';
+    inp.oninput = () => { applyEdit(path, inp.value); };
+    row.append(lb, inp, val); grp.appendChild(row);
+  }
+
+  function renderSpecControl(grp, basePath, key, val) {
+    const p = `${basePath}.${key}`;
+    const sp = SCENE_FIELD_SPEC[key];
+    if (sp) {
+      const [, label, kind, ...args] = sp;
+      if (kind === 'range') addSlider(grp, label, p, args[0], args[1], args[2]);
+      else if (kind === 'color') addColor(grp, label, p, args[0]);
+      else if (kind === 'select') addSelect(grp, label, p, args[0]);
+      else if (kind === 'text') addText(grp, label, p);
+      return;
+    }
+    if (typeof val === 'number') addSlider(grp, key, p, Math.min(0, val * 2), Math.max(10, val * 3), val <= 2 ? 0.05 : 1);
+    else if (typeof val === 'string' && val.startsWith('#')) addColor(grp, key, p, 'hex');
+    else if (typeof val === 'string') addText(grp, key, p);
+  }
+
+  function renderInspector() {
+    const body = $('panel-body');
+    body.innerHTML = '';
+    const st = Cutscenes._state();
+
+    if (curTab === 'scene') {
+      const key = st.cfgKey;
+      const preset = key && Cutscenes.CONFIG.scenes[key];
+      if (!preset) {
+        const g0 = makeGroup('Current Scene');
+        const p = document.createElement('p'); p.className = 'note';
+        p.textContent = `Act ${st.act + 1} Scene ${st.scene + 1} has no registered scene config.`;
+        g0.appendChild(p); body.appendChild(g0);
+        return;
+      }
+
+      // 1. Camera & Flow group (every scene has camStart/camEnd/camDur/camEase + timing)
+      const gCam = makeGroup(`Camera & Timing — scenes.${key}`);
+      if (preset.camStart) {
+        addSlider(gCam, 'camStart.x', `scenes.${key}.camStart.x`, -200, 1480, 5);
+        addSlider(gCam, 'camStart.y', `scenes.${key}.camStart.y`, -500, 900, 5);
+        addSlider(gCam, 'camStart.z', `scenes.${key}.camStart.z`, 0.3, 2.5, 0.02);
+        addSlider(gCam, 'camStart.r', `scenes.${key}.camStart.r`, -0.5, 0.5, 0.01);
+      }
+      if (preset.camEnd) {
+        addSlider(gCam, 'camEnd.x', `scenes.${key}.camEnd.x`, -200, 1480, 5);
+        addSlider(gCam, 'camEnd.y', `scenes.${key}.camEnd.y`, -500, 900, 5);
+        addSlider(gCam, 'camEnd.z', `scenes.${key}.camEnd.z`, 0.3, 2.5, 0.02);
+        addSlider(gCam, 'camEnd.r', `scenes.${key}.camEnd.r`, -0.5, 0.5, 0.01);
+      }
+      if ('camDur' in preset) addSlider(gCam, 'camDur (s)', `scenes.${key}.camDur`, 1, 40, 0.5);
+      if ('camEase' in preset) addSelect(gCam, 'camEase', `scenes.${key}.camEase`, ['io', 'out', 'lin', 'inn']);
+      if ('minDur' in preset) addSlider(gCam, 'minDur (s)', `scenes.${key}.minDur`, 2, 40, 0.5);
+      if ('outro' in preset) addSlider(gCam, 'outro (s)', `scenes.${key}.outro`, 0.5, 10, 0.2);
+      if ('tr' in preset) addSelect(gCam, 'transition (tr)', `scenes.${key}.tr`, ['fade', 'pixel', 'flash', 'glitch', 'iris']);
+      body.appendChild(gCam);
+
+      const SKIP = new Set(['camStart', 'camEnd', 'camDur', 'camEase', 'minDur', 'outro', 'tr']);
+      const gSky = makeGroup('Sky & Atmosphere');
+      const gWave = makeGroup('Wave & Sea (Scene)');
+      const gObj = makeGroup('Scene Objects & Interaction');
+      let hasSky = false, hasWave = false, hasObj = false;
+
+      Object.keys(preset).forEach(k => {
+        if (SKIP.has(k)) return;
+        const spec = SCENE_FIELD_SPEC[k];
+        const bucket = spec ? spec[0] : 'obj';
+        if (bucket === 'sky') { hasSky = true; renderSpecControl(gSky, `scenes.${key}`, k, preset[k]); }
+        else if (bucket === 'wave') { hasWave = true; renderSpecControl(gWave, `scenes.${key}`, k, preset[k]); }
+        else { hasObj = true; renderSpecControl(gObj, `scenes.${key}`, k, preset[k]); }
+      });
+
+      if (hasObj) body.appendChild(gObj);
+      if (hasWave) body.appendChild(gWave);
+      if (st.act === 6) {
+        const gIso = makeGroup('isoMesh Quick Controls (Act 7)');
+        addSlider(gIso, 'gridSize', 'isoMesh.gridSize', 8, 80, 1);
+        addSlider(gIso, 'stepX', 'isoMesh.stepX', 6, 48, 1);
+        addSlider(gIso, 'stepY', 'isoMesh.stepY', 3, 30, 1);
+        addSlider(gIso, 'centerY', 'isoMesh.centerY', 160, 580, 5);
+        addSlider(gIso, 'speedU', 'isoMesh.speedU', -4, 4, 0.1);
+        addSlider(gIso, 'speedV', 'isoMesh.speedV', -4, 4, 0.1);
+        body.appendChild(gIso);
+      }
+      if (hasSky) body.appendChild(gSky);
+    } else if (curTab === 'isoMesh') {
+      const g1 = makeGroup('isoMesh Geometry & Motion (Act 7)');
+      addSlider(g1, 'gridSize (n)', 'isoMesh.gridSize', 8, 80, 1);
+      addSlider(g1, 'stepX', 'isoMesh.stepX', 6, 48, 1);
+      addSlider(g1, 'stepY', 'isoMesh.stepY', 3, 30, 1);
+      addSlider(g1, 'centerX', 'isoMesh.centerX', 200, 1080, 5);
+      addSlider(g1, 'centerY', 'isoMesh.centerY', 160, 580, 5);
+      addSlider(g1, 'freqU', 'isoMesh.freqU', 0.1, 1.5, 0.02);
+      addSlider(g1, 'freqV', 'isoMesh.freqV', 0.1, 1.5, 0.02);
+      addSlider(g1, 'freqDiag', 'isoMesh.freqDiag', 0.05, 1.2, 0.02);
+      addSlider(g1, 'speedU', 'isoMesh.speedU', -4, 4, 0.1);
+      addSlider(g1, 'speedV', 'isoMesh.speedV', -4, 4, 0.1);
+      addSlider(g1, 'speedDiag', 'isoMesh.speedDiag', -4, 4, 0.1);
+      addSlider(g1, 'diagWeight', 'isoMesh.diagWeight', 0, 1.5, 0.05);
+      body.appendChild(g1);
+
+      const g2 = makeGroup('isoMesh Shading & Wireframe (Act 7)');
+      addSlider(g2, 'lineWidth', 'isoMesh.lineWidth', 0.3, 3, 0.1);
+      addSlider(g2, 'calmThreshold', 'isoMesh.calmThreshold', 0.1, 0.95, 0.05);
+      addColor(g2, 'fillBaseRgb', 'isoMesh.fillBaseRgb', 'arr');
+      addColor(g2, 'fillSlopeRgb', 'isoMesh.fillSlopeRgb', 'arr');
+      addColor(g2, 'turbWireRgbA', 'isoMesh.turbWireRgbA', 'arr');
+      addColor(g2, 'turbWireRgbB', 'isoMesh.turbWireRgbB', 'arr');
+      addSlider(g2, 'glowWidth', 'isoMesh.glowWidth', 1, 10, 0.5);
+      addSlider(g2, 'glowHaloWidth', 'isoMesh.glowHaloWidth', 2, 30, 1);
+      body.appendChild(g2);
+    } else if (curTab === 'sea') {
+      const g1 = makeGroup('2D Horizon Sea — Acts 1, 2, 3, 4, 5, 8, 9');
+      addSlider(g1, 'rowDepth', 'sea.rowDepth', 80, 500, 10);
+      addSlider(g1, 'rowPower', 'sea.rowPower', 0.8, 3.0, 0.05);
+      addSlider(g1, 'lineWidth', 'sea.lineWidth', 0.5, 4, 0.1);
+      addSlider(g1, 'waveFreqBase', 'sea.waveFreqBase', 0.002, 0.04, 0.001);
+      addSlider(g1, 'waveSpeedBase', 'sea.waveSpeedBase', 0, 2.5, 0.05);
+      addSlider(g1, 'glintSpeed', 'sea.glintSpeed', 0, 6, 0.1);
+      addColor(g1, 'lineRgb', 'sea.lineRgb', 'str');
+      addColor(g1, 'glintColor', 'sea.glintColor', 'str');
+      body.appendChild(g1);
+
+      const g2 = makeGroup('Ribbons (Acts 1, 8, 9) & Shore (Act 3)');
+      addSlider(g2, 'ribbons.count', 'ribbons.count', 1, 6, 1);
+      addSlider(g2, 'ribbons.maxAmp', 'ribbons.maxAmp', 10, 140, 2);
+      addSlider(g2, 'ribbons.freq', 'ribbons.freq', 0.005, 0.06, 0.001);
+      addSlider(g2, 'ribbons.speed', 'ribbons.speed', 0, 6, 0.1);
+      addSlider(g2, 'shore.amp', 'shoreWave.amp', 0, 16, 0.5);
+      addSlider(g2, 'shore.freq', 'shoreWave.freq', 0.005, 0.08, 0.002);
+      addSlider(g2, 'shore.speed', 'shoreWave.speed', 0, 4, 0.1);
+      addSlider(g2, 'ship.bobAmp', 'ship.bobAmp', 0, 16, 0.5);
+      addSlider(g2, 'ship.rollAmp', 'ship.rollAmp', 0, 0.2, 0.01);
+      body.appendChild(g2);
+    } else if (curTab === 'engine') {
+      const g1 = makeGroup('Stage, Hero & Post FX (All Acts)');
+      addSlider(g1, 'cps (typewriter)', 'cps', 10, 90, 1);
+      addSlider(g1, 'bars (letterbox)', 'bars', 0, 100, 2);
+      addToggle(g1, 'grain', 'grain');
+      addToggle(g1, 'shake', 'shake');
+      addToggle(g1, 'audio', 'audio');
+      addSlider(g1, 'vignetteAlpha', 'post.vignetteAlpha', 0, 1, 0.02);
+      addSlider(g1, 'grainAlpha', 'post.grainAlpha', 0, 80, 1);
+      addSlider(g1, 'hero.pxPerUnit', 'hero.pxPerUnit', 1, 6, 1);
+      addToggle(g1, 'hero.external', 'hero.external');
+      body.appendChild(g1);
+
+      const g2 = makeGroup('Palette & Sky FX');
+      addColor(g2, 'c.gold', 'c.gold', 'str');
+      addColor(g2, 'c.violet', 'c.violet', 'str');
+      addColor(g2, 'c.cyan', 'c.cyan', 'str');
+      addColor(g2, 'c.crimson', 'c.crimson', 'str');
+      addColor(g2, 'c.jade', 'c.jade', 'str');
+      addSlider(g2, 'auroraSpeedA', 'skyFx.auroraSpeedA', -1, 1, 0.02);
+      addSlider(g2, 'starTwinkle', 'skyFx.starTwinkleSpeed', 0, 4, 0.1);
+      body.appendChild(g2);
+    }
+  }
+
+  function buildActAndSceneButtons() {
+    const ab = $('act-buttons');
+    ab.innerHTML = '';
+    ACTS.forEach((a, idx) => {
+      const b = document.createElement('button');
+      b.textContent = `Act ${idx + 1}: ${a.title}`;
+      b.dataset.act = idx;
+      b.onclick = () => {
+        if (!Cutscenes.isActive()) playActInStudio(idx === ACTS.length - 1 ? 'ending' : 'act' + (idx + 1));
+        else Cutscenes.jumpTo(idx, 0);
+        updateReadout(true);
+      };
+      ab.appendChild(b);
+    });
+  }
+
+  function updateSceneButtons(st) {
+    const sb = $('shot-buttons');
+    sb.innerHTML = '';
+    const count = st.sceneCount || (ACTS[st.act] ? ACTS[st.act].shots : 0);
+    for (let s = 0; s < count; s++) {
+      const b = document.createElement('button');
+      b.textContent = `Scene ${s + 1}`;
+      if (s === st.scene) b.className = 'active';
+      b.onclick = () => { Cutscenes.jumpTo(st.act, s); updateReadout(true); };
+      sb.appendChild(b);
+    }
+    Array.from($('act-buttons').children).forEach((btn, idx) => {
+      btn.className = idx === st.act ? 'active' : '';
+    });
+  }
+
+  function updateReadout(forceRebuild) {
+    const st = Cutscenes._state();
+    const act = ACTS[st.act] || { tag: '', title: '' };
+    $('shot-heading').textContent = `Act ${st.act + 1} (${act.tag}) \u2014 ${act.title} \u00b7 Scene ${st.scene + 1}/${st.sceneCount || 1}`;
+    $('state-readout').textContent = `t = ${st.t.toFixed(2)}s | total = ${st.tTotal.toFixed(2)}s`;
+    const pct = st.I ? Math.round(st.I.p * 100) + '%' : '-';
+    $('inter-pill').textContent = `Interaksi: ${st.interType || 'none'}${st.I ? ` (${pct}${st.done ? ' DONE' : ''})` : ''}`;
+    $('wave-pill').textContent = `Wave: ${(st.cfgKey && SCENE_WAVE_INFO[st.cfgKey]) || 'none'}`;
+    $('btn-playpause').textContent = Cutscenes.isPaused() ? '\u25b6 Resume' : '\u23f8 Pause';
+    if (forceRebuild || st.act !== lastRenderedAct || st.scene !== lastRenderedShot) {
+      lastRenderedAct = st.act; lastRenderedShot = st.scene;
+      updateSceneButtons(st);
+      if (curTab === 'scene') renderInspector();
+    }
+  }
+
+  const TABS = [
+    ['scene', 'Current Scene'],
+    ['isoMesh', 'isoMesh (Act 7)'],
+    ['sea', 'Sea & Ribbons (Shared)'],
+    ['engine', 'Engine & Colors']
+  ];
+  TABS.forEach(([id, label]) => {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.dataset.tab = id;
+    if (id === curTab) b.className = 'active';
+    b.onclick = () => {
+      curTab = id;
+      Array.from($('tabs').children).forEach(x => x.className = x.dataset.tab === curTab ? 'active' : '');
+      renderInspector();
+    };
+    $('tabs').appendChild(b);
+  });
+
+  $('btn-playpause').onclick = () => { Cutscenes.setPaused(!Cutscenes.isPaused()); updateReadout(); };
+  $('btn-restart').onclick = () => { const st = Cutscenes._state(); Cutscenes.jumpTo(st.act, st.scene); updateReadout(true); };
+  $('btn-prev').onclick = () => { Cutscenes.prev(); updateReadout(true); };
+  $('btn-next').onclick = () => { Cutscenes.next(); updateReadout(true); };
+  $('btn-seek-025').onclick = () => { Cutscenes._seek(0.25); updateReadout(); };
+  $('btn-seek-1').onclick = () => { Cutscenes._seek(1.0); updateReadout(); };
+  $('btn-seek-3').onclick = () => { Cutscenes._seek(3.0); updateReadout(); };
+  $('btn-finish-inter').onclick = () => { Cutscenes.completeInter(); updateReadout(); };
+  $('btn-fullscreen').onclick = () => {
+    fullscreen = !fullscreen;
+    Cutscenes.setHost(fullscreen ? null : $('stage'));
+    $('btn-fullscreen').textContent = fullscreen ? '\u2921 Dock' : '\u26f6 Fullscreen';
+  };
+  $('btn-undo').onclick = undo;
+  $('btn-redo').onclick = redo;
+  $('btn-copy').onclick = async () => {
+    const txt = JSON.stringify(Cutscenes.CONFIG, null, 2);
+    try { await navigator.clipboard.writeText(txt); $('toast').textContent = 'Copied CONFIG JSON!'; }
+    catch (_) { $('toast').textContent = 'Check console for CONFIG JSON'; console.log(txt); }
+    setTimeout(() => { $('toast').textContent = ''; }, 2500);
+  };
+  $('btn-reset').onclick = () => {
+    const st = Cutscenes._state();
+    const copy = v => JSON.parse(JSON.stringify(v));
+    if (curTab === 'scene' && st.cfgKey && DEFAULT_CONFIG.scenes[st.cfgKey]) {
+      Cutscenes.CONFIG.scenes[st.cfgKey] = copy(DEFAULT_CONFIG.scenes[st.cfgKey]);
+      flashToast(`Reset ${st.cfgKey} to defaults`);
+    } else if (curTab === 'isoMesh') {
+      Cutscenes.CONFIG.isoMesh = copy(DEFAULT_CONFIG.isoMesh);
+      flashToast('Reset isoMesh to defaults');
+    } else if (curTab === 'sea') {
+      ['sea', 'ribbons', 'shoreWave', 'ship'].forEach(k => { Cutscenes.CONFIG[k] = copy(DEFAULT_CONFIG[k]); });
+      flashToast('Reset Sea & Ribbons to defaults');
+    } else if (curTab === 'engine') {
+      ['cps', 'bars', 'grain', 'shake', 'audio', 'post', 'hero', 'c', 'skyFx'].forEach(k => { Cutscenes.CONFIG[k] = copy(DEFAULT_CONFIG[k]); });
+      flashToast('Reset Engine & Colors to defaults');
+    }
+    renderInspector();
+  };
+
+  function playActInStudio(actName) {
+    Cutscenes.setHost(fullscreen ? null : $('stage'));
+    Cutscenes.play(actName, () => {
+      const st = Cutscenes._state();
+      const resumeAct = st.act === ACTS.length - 1 ? 'ending' : 'act' + (st.act + 1);
+      if (fullscreen) {
+        fullscreen = false;
+        $('btn-fullscreen').textContent = '\u26f6 Fullscreen';
+      }
+      playActInStudio(resumeAct);
+    });
+  }
+  buildActAndSceneButtons();
+  playActInStudio('act1');
+  updateReadout(true);
+  setInterval(() => updateReadout(false), 120);
+})();
+</script>
+</body>
+</html>
