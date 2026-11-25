@@ -102,31 +102,19 @@ const ThetaCompanion = (() => {
       id: 'mcoin',
       tabLabel: 'M-Coin',
       title: 'M-Coin vs Energi Pohon',
-      body: '<b>M-Coin</b> untuk membeli Kostum &amp; Relik. Nilai tiap monster:<br>- Kurcaci Siku &amp; Siluman Radian: <b>1 M-Coin</b><br>- Penyihir Kosinus: <b>2 M-Coin</b><br>- Golem Hipotenusa &amp; Boss Rematch: <b>5 M-Coin</b><br><b>Energi Pohon</b> &amp; <b>Serpihan</b> khusus menghidupkan Pohon Yggdrasil.'
-    },
-    daily: {
-      id: 'daily',
-      tabLabel: 'Harian',
-      title: 'Misi & Hadiah Harian',
-      body: '- <b>Login 7 Hari:</b> Klaim M-Coin gratis sekali sehari (+3 s/d +25 M-Coin).<br>- <b>3 Misi Harian:</b> Target acak harian berhadiah M-Coin &amp; pengali Energi.<br>- Angka pada tombol <b>Kompas</b> menandakan hadiah siap diklaim.'
+      body: '<b>M-Coin</b> untuk membeli Kostum kosmetik di Lemari Arjuna. Nilai tiap monster:<br>- Kurcaci Siku &amp; Siluman Radian: <b>1 M-Coin</b><br>- Penyihir Kosinus: <b>2 M-Coin</b> · Golem Hipotenusa: <b>5 M-Coin</b><br><b>Energi Pohon</b> memulihkan Pohon Yggdrasil, dan <b>Serpihan</b> membuka Tier Dungeon baru.'
     },
     wardrobe: {
       id: 'wardrobe',
       tabLabel: 'Lemari',
-      title: 'Lemari Arjuna (Kostum)',
-      body: '- Semua topi &amp; busana berawal terkunci dan dibeli memakai <b>M-Coin</b>.<br>- Tiap item memberi bonus tempur (+Gerak, +Waktu, -Damage, +Poin).<br>- Memakai topi &amp; busana satu tema mengaktifkan <b>+1 M-Coin/Clear</b>.'
+      title: 'Lemari Arjuna (Kosmetik)',
+      body: '- Semua topi &amp; busana berawal terkunci dan dibeli memakai <b>M-Coin</b>.<br>- Seluruh kostum bersifat <b>kosmetik murni</b> tanpa mengubah statistik tempur.<br>- Gunakan tombol ikon di potret Arjuna untuk berganti tampilan Putra / Putri.'
     },
     achievements: {
       id: 'achievements',
       tabLabel: 'Prestasi',
       title: 'Daftar Prestasi',
-      body: '- Selesaikan target tempur &amp; eksplorasi untuk membuka klaim M-Coin.<br>- Fitur baru muncul di kanan-bawah &amp; membuka panelnya langsung.<br>- Prestasi biasa hanya menyalakan angka di ikon <b>Kompas</b>.'
-    },
-    relics: {
-      id: 'relics',
-      tabLabel: 'Relik',
-      title: 'Balai Relik & Bakat',
-      body: '- Beli 12 Relik perlengkapan dan Ramuan Waktu (+5s) memakai <b>M-Coin</b>.<br>- Pasang maksimal 1 Kepala, 1 Tubuh, dan 1 Aksesori di Tas Relik.<br>- Tingkatkan 3 cabang pasif: <b>Sinus</b>, <b>Cosinus</b>, dan <b>Tangen</b>.'
+      body: '- Selesaikan target tempur &amp; penyelesaian dungeon untuk membuka klaim <b>M-Coin</b>.<br>- Angka pada tombol <b>Kompas</b> menandakan prestasi siap diklaim.<br>- Buka <b>Kompas [Esc] &gt; Prestasi</b> untuk mengklaim hadiah M-Coin.'
     }
   };
 
@@ -135,12 +123,12 @@ const ThetaCompanion = (() => {
       return {
         id: 'welcome',
         stepNum: 1,
-        totalSteps: 12,
+        totalSteps: 10,
         title: 'Mulai Petualangan',
         mood: 'normal',
         shortTip: 'Tekan [Esc] atau klik Theta.',
-        dialogue: 'Ikuti penanda misi di peta untuk membuka Kodeks dan dungeon pertama.',
-        ctaLabel: 'Lihat Jalur Progresi',
+        dialogue: 'Ikuti penanda misi di peta untuk bertemu Penjaga Pohon dan masuk dungeon pertama.',
+        ctaLabel: 'Lanjutkan',
         ctaAction: () => { if (typeof cl === 'function') cl(); }
       };
     }
@@ -153,11 +141,11 @@ const ThetaCompanion = (() => {
       return {
         id: 'welcome_guardian',
         stepNum: 1,
-        totalSteps: 12,
+        totalSteps: 10,
         title: 'Temui Penjaga Pohon',
         mood: 'alert',
         shortTip: 'Ke plaza tengah-utara, tekan [E] dekat Kaelen.',
-        dialogue: 'Jalan ke utara-tengah pulau dan tekan [E] pada Kaelen untuk membuka Kodeks.',
+        dialogue: 'Jalan ke utara-tengah pulau dan tekan [E] pada Kaelen untuk memulai perjalanan.',
         ctaLabel: 'Arahkan ke Kaelen',
         ctaAction: () => { if (typeof runActiveMission === 'function') runActiveMission(); }
       };
@@ -167,25 +155,39 @@ const ThetaCompanion = (() => {
       return {
         id: 'first_scholar',
         stepNum: 2,
-        totalSteps: 12,
+        totalSteps: 10,
         title: 'Bantu Cendekiawan',
         mood: 'normal',
-        shortTip: 'Tekan [E] di NPC tanda seru untuk Misi Harian.',
-        dialogue: 'Bicara dengan Cendekiawan bertanda seru lalu jawab 1 teka-teki untuk membuka Misi & Hadiah Harian.',
+        shortTip: 'Tekan [E] di NPC tanda seru untuk Serpihan.',
+        dialogue: 'Bicara dengan Cendekiawan bertanda seru dan jawab teka-teki untuk mendapat Serpihan pembuka Tier Dungeon.',
         ctaLabel: 'Arahkan ke Cendekiawan',
         ctaAction: () => { if (typeof runActiveMission === 'function') runActiveMission(); }
       };
     }
 
-    if ((S.mcoinTotal || 0) < 1 && !(S.unlocks && S.unlocks.wardrobe)) {
+    if ((S.c[0].pz || []).length < totalPz) {
       return {
-        id: 'first_mcoin',
+        id: 'finish_scholars',
         stepNum: 3,
-        totalSteps: 12,
-        title: 'Cari M-Coin Pertama',
+        totalSteps: 10,
+        title: 'Bantu Semua Cendekiawan',
+        mood: 'normal',
+        shortTip: `Progres Cendekiawan: ${(S.c[0].pz || []).length}/${totalPz} di Lembah Rasio.`,
+        dialogue: `Selesaikan seluruh ${totalPz} Cendekiawan di pulau ini untuk mengumpulkan Serpihan pembuka Gerbang Dungeon.`,
+        ctaLabel: 'Arahkan ke Cendekiawan',
+        ctaAction: () => { if (typeof runActiveMission === 'function') runActiveMission(); }
+      };
+    }
+
+    if (!S.c[0].cl[0]) {
+      return {
+        id: 'clear_tier1',
+        stepNum: 4,
+        totalSteps: 10,
+        title: 'Selesaikan Tier 1',
         mood: 'alert',
-        shortTip: 'Masuk Gerbang 1 (timur), kalahkan monster.',
-        dialogue: 'Masuk Gerbang Runtuhan 1 di sisi timur pulau. Kalahkan monster (+1/+2/+5 M-Coin) untuk membuka Lemari Arjuna.',
+        shortTip: 'Masuk Gerbang 1, kumpulkan 60 pt, lalu ke EXIT.',
+        dialogue: 'Masuk Gerbang Runtuhan 1 di sisi timur pulau. Kalahkan monster (+Energi Pohon & M-Coin) lalu tahan di portal EXIT.',
         ctaLabel: 'Pergi ke Gerbang 1',
         ctaAction: () => { if (typeof runActiveMission === 'function') runActiveMission(); }
       };
@@ -194,64 +196,36 @@ const ThetaCompanion = (() => {
     if (wardrobeCount === 0 && (S.mcoin || 0) >= 8) {
       return {
         id: 'first_wardrobe',
-        stepNum: 4,
-        totalSteps: 12,
+        stepNum: 5,
+        totalSteps: 10,
         title: 'Beli Kostum Pertama',
         mood: 'happy',
-        shortTip: 'Punya >= 8 M-Coin. Beli Topi Miring W di Lemari.',
-        dialogue: 'M-Coin cukup untuk Topi Miring W (8 M-Coin). Buka Lemari Arjuna untuk mendapat +6% kecepatan gerak.',
+        shortTip: 'Punya >= 8 M-Coin. Beli kostum di Lemari Arjuna.',
+        dialogue: 'M-Coin cukup untuk membeli topi kosmetik pertamamu di Lemari Arjuna.',
         ctaLabel: 'Buka Lemari Arjuna',
-        ctaAction: () => { if (typeof MCoinWardrobe !== 'undefined') MCoinWardrobe.openWardrobe(); }
-      };
-    }
-
-    if (!S.c[0].cl[0]) {
-      return {
-        id: 'clear_tier1',
-        stepNum: 5,
-        totalSteps: 12,
-        title: 'Selesaikan Tier 1',
-        mood: 'normal',
-        shortTip: 'Kumpulkan 60 pt di dungeon lalu masuk portal EXIT.',
-        dialogue: 'Masuk Gerbang 1, kumpulkan minimal 60 poin dari monster, lalu tahan di portal EXIT untuk membuka Prestasi & Balai Relik.',
-        ctaLabel: 'Pergi ke Gerbang 1',
-        ctaAction: () => { if (typeof runActiveMission === 'function') runActiveMission(); }
-      };
-    }
-
-    if ((S.c[0].pz || []).length < totalPz) {
-      return {
-        id: 'finish_scholars',
-        stepNum: 6,
-        totalSteps: 12,
-        title: 'Bantu Semua Cendekiawan',
-        mood: 'normal',
-        shortTip: `Progres Cendekiawan: ${(S.c[0].pz || []).length}/${totalPz} di Lembah Rasio.`,
-        dialogue: `Selesaikan seluruh ${totalPz} Cendekiawan di pulau ini agar akses Gerbang Tier lanjutan terbuka.`,
-        ctaLabel: 'Arahkan ke Cendekiawan',
-        ctaAction: () => { if (typeof runActiveMission === 'function') runActiveMission(); }
+        ctaAction: () => { if (typeof FieldWindow !== 'undefined') FieldWindow.open('wardrobe'); else if (typeof MCoinWardrobe !== 'undefined') MCoinWardrobe.openWardrobe(); }
       };
     }
 
     if (!S.c[0].act && S.c[0].cnt < (typeof CF !== 'undefined' ? CF.target[0] : 60000)) {
       return {
         id: 'charge_tree1',
-        stepNum: 7,
-        totalSteps: 12,
+        stepNum: 6,
+        totalSteps: 10,
         title: 'Isi Energi Pohon',
         mood: 'thinking',
-        shortTip: 'Gunakan Serpihan untuk upgrade alat di Altar Pohon.',
-        dialogue: 'Energi Pohon naik tiap soal benar dan alat Yggdrasil. Buka Altar Pohon di utara untuk upgrade alat pakai Serpihan.',
-        ctaLabel: 'Buka Altar Pohon',
-        ctaAction: () => { if (typeof pilOpen === 'function') pilOpen(1); }
+        shortTip: 'Selesaikan Tier Dungeon untuk mengisi Energi Pohon.',
+        dialogue: 'Gunakan Serpihan untuk membuka Tier Dungeon lebih tinggi dan kumpulkan Energi Pohon hingga penuh.',
+        ctaLabel: 'Arahkan ke Gerbang',
+        ctaAction: () => { if (typeof runActiveMission === 'function') runActiveMission(); }
       };
     }
 
     if (!S.c[0].act && S.c[0].cnt >= (typeof CF !== 'undefined' ? CF.target[0] : 60000)) {
       return {
         id: 'activate_tree1',
-        stepNum: 8,
-        totalSteps: 12,
+        stepNum: 7,
+        totalSteps: 10,
         title: 'Aktifkan Pohon Rasio',
         mood: 'happy',
         shortTip: 'Energi penuh! Buka Pohon utara & tekan Aktifkan.',
@@ -264,8 +238,8 @@ const ThetaCompanion = (() => {
     if (S.c[0].act && cIdx === 0 && !(S.c[1] && S.c[1].seen)) {
       return {
         id: 'sail_c2',
-        stepNum: 9,
-        totalSteps: 12,
+        stepNum: 8,
+        totalSteps: 10,
         title: 'Ke Ngarai Identitas',
         mood: 'happy',
         shortTip: 'Jalan ke Dermaga barat (kiri) atau tekan [M].',
@@ -276,44 +250,30 @@ const ThetaCompanion = (() => {
     }
 
     const activeTrees = S.c.filter(x => x.act).length;
-    if (activeTrees < 3) {
-      return {
-        id: 'mid_continents',
-        stepNum: 10,
-        totalSteps: 12,
-        title: 'Pulihkan Pohon 2-3',
-        mood: 'normal',
-        shortTip: `Pohon Aktif: ${activeTrees}/5 · Upgrade Relik dengan M-Coin.`,
-        dialogue: 'Selesaikan dungeon di benua baru dan pasang relik dari Toko Relik & Bakat agar waktu jawab serta pertahanan naik.',
-        ctaLabel: 'Buka Balai Relik',
-        ctaAction: () => { if (typeof FieldWindow !== 'undefined') FieldWindow.open('wardrobe'); }
-      };
-    }
-
     if (activeTrees < 5) {
       return {
-        id: 'rematch_and_endgame',
-        stepNum: 11,
-        totalSteps: 12,
-        title: 'Tantang Benua 4-5',
-        mood: 'alert',
-        shortTip: `Pohon Aktif: ${activeTrees}/5 · Coba Rematch (+5 M-Coin).`,
-        dialogue: 'Pulihkan 2 pohon terakhir sambil menguji Arena Rematch Penjaga untuk hadiah +5 M-Coin per kemenangan.',
-        ctaLabel: 'Buka Arena Rematch',
-        ctaAction: () => { if (typeof openAchievements === 'function') openAchievements(); }
+        id: 'restore_remaining',
+        stepNum: 9,
+        totalSteps: 10,
+        title: 'Pulihkan Pohon Tersisa',
+        mood: 'normal',
+        shortTip: `Pohon Aktif: ${activeTrees}/5 · Jelajahi benua berikutnya.`,
+        dialogue: 'Selesaikan dungeon di benua berikutnya untuk memulihkan seluruh 5 Pohon Hayat Yggdrasil.',
+        ctaLabel: 'Buka Peta Dunia [M]',
+        ctaAction: () => { if (typeof Overlay !== 'undefined' && Overlay.openMap) Overlay.openMap(); else if (typeof setScr === 'function') setScr('map'); }
       };
     }
 
     return {
       id: 'world_restored',
-      stepNum: 12,
-      totalSteps: 12,
+      stepNum: 10,
+      totalSteps: 10,
       title: 'Semua Pohon Pulih',
       mood: 'happy',
-      shortTip: `Pohon Aktif: 5/5 · Lengkapi Koleksi & Rematch.`,
-      dialogue: 'Ke-5 Pohon Yggdrasil sudah aktif. Lengkapi seluruh koleksi kostum di Lemari Arjuna dan selesaikan prestasi tersisa.',
-      ctaLabel: 'Buka Jalur Progresi',
-      ctaAction: () => { if (typeof cl === 'function') cl(); }
+      shortTip: 'Pohon Aktif: 5/5 · Dunia Mathgic telah pulih.',
+      dialogue: 'Ke-5 Pohon Yggdrasil sudah aktif. Lengkapi koleksi kostum di Lemari Arjuna dan selesaikan daftar prestasi.',
+      ctaLabel: 'Lihat Prestasi',
+      ctaAction: () => { if (typeof openAchievements === 'function') openAchievements(); }
     };
   }
 
@@ -494,7 +454,7 @@ const ThetaCompanion = (() => {
     const topicSection = showTopics
       ? `<div data-ui-el="theta.topicsBox" style="flex:1 1 0;min-height:0;display:flex;flex-direction:column;text-align:left;background:#f6ead0;border:2px solid #8b5e3c;border-radius:0;padding:6px 9px;margin:0">
           <div style="font-size:10.5px;font-weight:700;color:#5c2f10;margin-bottom:4px;flex-shrink:0">Tanya Theta Tentang Sistem Permainan:</div>
-          <div data-ui-el="theta.topicsTabs" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:5px;flex-shrink:0">
+          <div data-ui-el="theta.topicsTabs" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:5px;flex-shrink:0">
             ${Object.keys(TOPICS).map(k => `<button class="wood" onclick="ThetaCompanion.openGuide('${k}',{fromMenu:${fromMenu},fromFieldWindow:${fromField}})" style="font-size:10.5px;padding:3px 2px;width:100%;min-width:0;${k === topicKey ? 'background:#234975!important;border-color:#152c47!important;color:#fff7de!important;font-weight:700' : 'opacity:0.86'}">${TOPICS[k].tabLabel}</button>`).join('')}
           </div>
           <div data-ui-el="theta.topicsContent" style="flex:1 1 0;min-height:${topicBoxH}px;overflow:hidden;box-sizing:border-box;padding:6px 9px;background:#e6d2aa;border-left:4px solid #234975;border-radius:0;font-size:10.5px;color:#2a180c;line-height:1.36">
@@ -520,7 +480,6 @@ const ThetaCompanion = (() => {
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             <button class="wood" data-ui-el="theta.stepActionBtn" onclick="window._thetaActiveAction&&window._thetaActiveAction()" style="font-size:10.5px;padding:3px 10px;background:#2d633b!important;color:#fff7de!important;border-color:#1e4528!important;font-weight:700">${step.ctaLabel}</button>
-            <button class="wood" data-ui-el="theta.stepRouteBtn" onclick="window._thetaOpenRoute&&window._thetaOpenRoute()" style="font-size:10.5px;padding:3px 10px">Jalur Progresi (8)</button>
           </div>
         </div>
       </div>`;

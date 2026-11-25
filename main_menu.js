@@ -297,7 +297,7 @@ const MainMenu = (() => {
     },
     {
       id: 'journal',
-      label: 'Misi & Prestasi',
+      label: 'Prestasi',
       code: '02',
       deg: 72,
       x: 90.4,
@@ -311,7 +311,7 @@ const MainMenu = (() => {
     },
     {
       id: 'codex',
-      label: 'Cendekiawan',
+      label: 'Buku & Lemari',
       code: '03',
       deg: 144,
       x: 75.0,
@@ -320,11 +320,15 @@ const MainMenu = (() => {
       anchorY: -0.06,
       subPos: { left: 62, top: 52, align: 'left' },
       subs: [
+        { id: 'field_codex', label: 'Kodeks Rumus', priority: 1 },
+        { id: 'field_mistakes', label: 'Revisi Kesalahan', priority: 2 },
+        { id: 'field_wardrobe', label: 'Lemari Arjuna', priority: 3 },
+        { id: 'field_theta', label: 'Panduan Theta', priority: 4 },
       ],
     },
     {
       id: 'relic',
-      label: 'Tantangan',
+      label: 'Ekspedisi',
       code: '04',
       deg: 216,
       x: 25.0,
@@ -2686,20 +2690,15 @@ const MainMenu = (() => {
     if (subId === 'wipe_local') return 'Hapus data di perangkat';
     if (subId === 'open_full_map') return `${activeTrees}/5 benua pulih`;
     if (subId === 'return_island') return `Tutup kompas ke ${cname}`;
-    if (subId === 'daily_quests') {
-      const done = (typeof S !== 'undefined' && S && S.bartle && S.bartle.questsDone) ? Object.keys(S.bartle.questsDone).length : 0;
-      const days = (typeof S !== 'undefined' && S && S.bartle && S.bartle.streak && S.bartle.streak.days) || 0;
-      return `Streak H-${days} / ${done}/3 selesai`;
-    }
     if (subId === 'achievements') {
       const got = (typeof S !== 'undefined' && S && S.ach) ? Object.keys(S.ach).length : 0;
       const tot = (typeof ACH_LIST !== 'undefined' && Array.isArray(ACH_LIST)) ? ACH_LIST.length : 10;
       return `${got}/${tot} prestasi`;
     }
-    if (subId === 'pillar_hub') {
-      const p0 = (typeof S !== 'undefined' && S && S.bartle && S.bartle.affinity && S.bartle.affinity.p0) ? S.bartle.affinity.p0.level : 1;
-      return `Pilar I Lv.${p0} / Arketipe`;
-    }
+    if (subId === 'field_codex') return 'Rumus & lingkaran satuan';
+    if (subId === 'field_mistakes') return 'Catatan soal salah';
+    if (subId === 'field_wardrobe') return 'Topi & busana kosmetik';
+    if (subId === 'field_theta') return 'Langkah & panduan sistem';
     if (subId === 'expedition_records') return `${activeTrees}/5 Pohon & skor terbaik`;
     if (subId === 'leaf_quick_audio') return `SFX ${sfxOn ? 'On' : 'Off'} / BGM ${bgmInfo.enabled ? bVol + '%' : 'Off'}`;
     if (subId === 'leaf_quick_controls') return `Keypad: ${s.handMode === 'right' ? 'Kanan' : (s.handMode === 'left' ? 'Kiri' : 'Tengah')}`;
@@ -2991,6 +2990,11 @@ const MainMenu = (() => {
       return;
     }
     if (subId === 'return_island') return;
+    if (subId === 'field_codex' || subId === 'field_mistakes' || subId === 'field_wardrobe' || subId === 'field_theta') {
+      const tab = subId.replace('field_', '');
+      if (typeof FieldWindow !== 'undefined' && FieldWindow.open) FieldWindow.open(tab);
+      return;
+    }
     if (subId === 'export_csv') {
       if (typeof csv === 'function') csv();
       return;
@@ -3580,6 +3584,8 @@ const MainMenu = (() => {
 
   return {
     CONFIG,
+    MENU_ITEMS,
+    PAUSE_ITEMS,
     applyLayoutConfig,
     render,
     bindEvents,

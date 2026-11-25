@@ -2528,7 +2528,7 @@ test('94 Theta Topics Menu-Only, Greyed & Sorted Pause Items, Quick Settings + D
   assert(thetaRes.step1Id === 'welcome_guardian' && thetaRes.step2Id === 'first_scholar', 'ThetaCompanion guide step must advance dynamically with game progression');
   assert(thetaRes.movedTowardHero && thetaRes.worldHidesTopics && thetaRes.guideHasTheta, 'Theta guide must hide system topics in world dock and show fixed-layout topics in menu');
   assert(thetaRes.hasQuickBar && thetaRes.journalOrderOk && thetaRes.quickAudioOk, 'Pause Compass must expose Quick Settings, grey out locked buttons, and sort unlocked items first');
-  assert(thetaRes.devHasControls && thetaRes.apRunning && thetaRes.apTotal >= 9 && thetaRes.apStopped, 'Expanded Dev Mode must expose all new systems and working Auto-Play tour lifecycle');
+  assert(thetaRes.devHasControls && thetaRes.apRunning && thetaRes.apTotal >= 5 && thetaRes.apStopped, 'Expanded Dev Mode must expose all new systems and working Auto-Play tour lifecycle');
 });
 
 test('95 Strict Compass vs Outside-Compass UI Separation, FieldWindow Tabs/Minimize, Collapsible HUD & 5-Pixel-Font System', () => {
@@ -2802,6 +2802,44 @@ test('100 pillar altar renders vitality and activation without idle tools', () =
   `, sandbox);
   assert(!res.hasUpgradeTool && !res.hasCalc && !res.hasResonator, 'Altar must have no idle tools or upgradeTool logic');
   assert(res.hasActivate && res.noPassiveDrift, 'Altar must keep Pillar activation and add zero passive idle energy');
+});
+
+test('101 pause compass has 5 non-empty sectors and every sub-item resolves cleanly', () => {
+  const { sandbox } = createEnv({ liveOrder: true });
+  ['main_menu.js', 'overlay.js'].forEach(f => {
+    const p = path.join(__dirname, f);
+    if (fs.existsSync(p)) vm.runInContext(fs.readFileSync(p, 'utf8'), sandbox);
+  });
+  const res = vm.runInContext(`
+    const items = MainMenu.PAUSE_ITEMS;
+    const allNonEmpty = Array.isArray(items) && items.length === 5 && items.every(s => Array.isArray(s.subs) && s.subs.length > 0);
+    setScr('world');
+    MainMenu.openPauseCompass();
+    MainMenu.handleAction('codex');
+    MainMenu.handleSubAction('field_codex');
+    const codexOpened = !MainMenu.isPauseOpen() && FieldWindow.isOpen() && FieldWindow.getActiveTab() === 'codex';
+    FieldWindow.close();
+    ({ allNonEmpty, codexOpened, counts: items.map(s => s.subs.length) });
+  `, sandbox);
+  assert(res.allNonEmpty, 'All 5 Pause Compass sectors must have at least 1 sub-item (got ' + JSON.stringify(res.counts) + ')');
+  assert(res.codexOpened, 'Pause Compass sector 03 field_codex must open FieldWindow codex tab');
+});
+
+test('102 FieldWindow tabs are exactly [codex, mistakes, wardrobe, theta] and Theta has no dead topics', () => {
+  const { sandbox } = createEnv({ liveOrder: true });
+  const res = vm.runInContext(`
+    const tabs = FieldWindow.getTabIds();
+    S = fresh(); S.c[0].seen = 1; enter(0);
+    ThetaCompanion.openGuide('mcoin', { fromMenu: true });
+    const guideHtml = document.getElementById('pn').innerHTML;
+    ({
+      tabsKey: tabs.join(','),
+      noDeadRelics: !guideHtml.includes('Balai Relik') && !guideHtml.includes('Jalur Progresi (8)'),
+      noDeadDaily: !guideHtml.includes('Misi & Hadiah Harian')
+    });
+  `, sandbox);
+  assert(res.tabsKey === 'codex,mistakes,wardrobe,theta', 'FieldWindow tabs must be codex,mistakes,wardrobe,theta (got ' + res.tabsKey + ')');
+  assert(res.noDeadRelics && res.noDeadDaily, 'Theta guide must not reference removed Relics, Daily Quests, or Jalur Progresi');
 });
 
 // ------------------- TEST RUNNER -------------------

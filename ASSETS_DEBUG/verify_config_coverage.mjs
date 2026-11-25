@@ -123,11 +123,7 @@ async function saveShot(cdp, name) {
 const UI_PAGES = [
   'ui_compass_menu_debugger.html',
   'ui_hud_debugger.html',
-  'ui_shop_debugger.html',
-  'ui_social_hub_debugger.html',
-  'ui_daily_quests_debugger.html',
   'ui_wardrobe_debugger.html',
-  'ui_progression_debugger.html',
   'ui_theta_debugger.html',
   'ui_core_modals_debugger.html',
   'ui_global_config_debugger.html'

@@ -1724,7 +1724,7 @@ function runActiveMission(){
   const c=S.cur,m=getActiveMission(c);
   if(m.kind==='pillar'){pilOpen(1);return;}
   if(m.kind==='portal'){if(typeof Overlay!=='undefined'&&Overlay.openMap)Overlay.openMap();else setScr('map');return;}
-  if(m.kind==='ending'){if(typeof Overlay!=='undefined'&&Overlay.openJournalHub)Overlay.openJournalHub();else talk(0);return;}
+  if(m.kind==='ending'){if(typeof Cutscenes!=='undefined'&&Cutscenes.play)Cutscenes.play('ending',()=>{setScr('map')});else setScr('map');return;}
   if((m.kind==='scholar'||m.kind==='dungeon')&&EX&&EX.E){
     const nr=near();
     if(nr&&((m.kind==='scholar'&&nr.t==='pz'&&nr.i===m.i)||(m.kind==='dungeon'&&nr.t==='dg'&&nr.i===m.t))){act();return;}

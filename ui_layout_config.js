@@ -305,7 +305,6 @@ const UILayoutConfig = (() => {
         pillarAltarCard: makeElementDefaults('box', { anchor: 'center' }),
         pillarAltarHeader: makeElementDefaults('box', { anchor: 'top-center' }),
         pillarAltarWave: makeElementDefaults('box', { anchor: 'center' }),
-        pillarAltarTools: makeElementDefaults('box', { anchor: 'center' }),
         pillarAltarNote: makeElementDefaults('text', { anchor: 'bottom-center' })
       }
     }
@@ -423,7 +422,6 @@ const UILayoutConfig = (() => {
     { id: 'pillarAltarCard', label: 'Altar Pohon Frame', selector: '[data-ui-el="coreModals.pillarAltarCard"]', scenes: ['pillar'], kind: 'box' },
     { id: 'pillarAltarHeader', label: 'Altar Canopy Header', selector: '[data-ui-el="coreModals.pillarAltarHeader"]', scenes: ['pillar'], kind: 'box' },
     { id: 'pillarAltarWave', label: 'Altar Sap Wave Box', selector: '[data-ui-el="coreModals.pillarAltarWave"]', scenes: ['pillar'], kind: 'box' },
-    { id: 'pillarAltarTools', label: 'Altar 5-Tool Upgrades Grid', selector: '[data-ui-el="coreModals.pillarAltarTools"]', scenes: ['pillar'], kind: 'box' },
     { id: 'pillarAltarNote', label: 'Altar Economy Callout', selector: '[data-ui-el="coreModals.pillarAltarNote"]', scenes: ['pillar'], kind: 'text' }
   ], {
     label: 'Core Modals',

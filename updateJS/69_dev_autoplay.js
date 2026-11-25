@@ -207,49 +207,30 @@ const DevAutoPlay = (() => {
         }
       },
       {
-        title: '4. Tier-1 Feature Unlock (Banner Kanan-Bawah + Spotlight)',
-        desc: 'Membuka fitur terkunci memunculkan achievement kanan-bawah & memaksa pemain melihat fitur!',
+        title: '4. Lemari Arjuna: Beli & Pakai Kostum Kosmetik',
+        desc: 'Masuk ke Lemari Arjuna, beli Fascinator & Setelan Merak dengan M-Coin.',
         ms: 4200,
         run() {
           prepWorldClean();
-          if (typeof S !== 'undefined' && S && S.unlocks) {
-            delete S.unlocks.wardrobe;
-            delete S.unlocksSeen.wardrobe;
-          }
-        }
-      },
-      {
-        title: '5. Lemari Arjuna: Beli & Pakai Kostum M-Coin',
-        desc: 'Masuk ke Butik Lemari Arjuna, beli Fascinator & Gaun Merak, lalu aktifkan Set Sinergi.',
-        ms: 4400,
-        run() {
           if (typeof MCoinWardrobe !== 'undefined') {
             MCoinWardrobe.awardMCoin(45, 'dev_wardrobe');
-            MCoinWardrobe.openWardrobe('all');
+            MCoinWardrobe.openWardrobe('hats');
             setTimeout(() => {
               if (!running) return;
               MCoinWardrobe.buyCosmetic('hat', 'fascinator');
               MCoinWardrobe.buyCosmetic('cos', 'peacock');
-              MCoinWardrobe.openWardrobe('all');
+              MCoinWardrobe.openWardrobe('costumes');
             }, 1300);
           }
         }
       },
       {
-        title: '6. Tier-2 Silent Notification Badge (HUD Kompas)',
-        desc: 'Hadiah Harian, Misi Siap, & Prestasi Biasa menyalakan angka badge di Kompas HUD tanpa interupsi!',
-        ms: 3800,
+        title: '5. Pause Kompas & Daftar Prestasi',
+        desc: 'Membuka Kompas Jeda 5 sektor lalu memeriksa Daftar Prestasi.',
+        ms: 4000,
         run() {
           prepWorldClean();
           triggerTier2DemoState();
-          if (typeof ThetaCompanion !== 'undefined') ThetaCompanion.setEmote('!', 3.2);
-        }
-      },
-      {
-        title: '7. Pause Kompas + Hadiah Harian & Daftar Prestasi',
-        desc: 'Indikator terbaca di Kompas, lalu melihat Misi/Hadiah Harian & Daftar Prestasi yang sudah dijelaskan.',
-        ms: 4200,
-        run() {
           if (typeof MainMenu !== 'undefined' && MainMenu.openPauseCompass) {
             MainMenu.openPauseCompass();
             setTimeout(() => {
@@ -263,18 +244,7 @@ const DevAutoPlay = (() => {
         }
       },
       {
-        title: '8. Balai Relik (M-Coin) & Jalur Progresi',
-        desc: 'Melihat Toko Relik dengan M-Coin lalu memeriksa Jalur Progresi 8 Fitur.',
-        ms: 4000,
-        run() {
-          if (typeof FieldWindow !== 'undefined') FieldWindow.open('wardrobe');
-          setTimeout(() => {
-            if (!running) return;
-          }, 1900);
-        }
-      },
-      {
-        title: '9. Auto-Play Cutscene Intro (Skena & Interaksi Otomatis)',
+        title: '6. Auto-Play Cutscene Intro (Skena & Interaksi Otomatis)',
         desc: 'Memutar cutscene pembuka dengan penyelesaian interaksi & pergantian adegan otomatis.',
         ms: 6800,
         run() {
