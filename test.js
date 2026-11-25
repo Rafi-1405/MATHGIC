@@ -195,9 +195,9 @@ function createEnv(opts = {}) {
 
   const preLiveModules = [
     '60_prng.js', '50_flags.js', '51_event_log.js', '52_daykey.js', '53_bonus_cap.js',
-    '54_quests.js', '55_affinity.js', '56_explorer.js', '57_killer.js',
+    '54_quests.js', '55_affinity.js', '56_explorer.js',
     '59_pixelfx_vfx.js', '49_bartle_infinite_progression.js', '61_audio_synth.js',
-    '62_combat_juice.js', '63_economy_progression.js', '64_boss_rematch.js',
+    '62_combat_juice.js', '63_economy_progression.js',
     '66_mcoin_wardrobe.js', '67_progression_unlocks.js', '68_theta_companion.js', '69_dev_autoplay.js'
   ];
   const updateDir = path.resolve(__dirname, 'updateJS');
@@ -1512,20 +1512,12 @@ test('49 Infinite Progression Engine adhering to Bartle Taxonomy and Global Symm
   vm.runInContext('InfiniteProgression.openArchetypes()', sandbox);
   assert(pn.innerHTML.includes('grid-template-columns:1fr 1fr 1fr'), 'Archetypes must enforce balanced 3-column grid');
 
-  // 6. Test Killer: Combat Streak Announcer and Fatality FX
-  vm.runInContext(`
-    InfiniteProgression.onEnemyDefeated();
-    InfiniteProgression.onEnemyDefeated();
-  `, sandbox);
-  const streakBanner = sandbox.document.getElementById('kill-streak-banner');
-  assert(streakBanner !== null, 'Kill streak banner must exist in DOM');
-
   // 8. Test Full-Screen Peta Dunia & Compass Pause Progression Navigation
   vm.runInContext('scr = "map"; mapUI();', sandbox);
   const mapHtml = vm.runInContext('mapUI()', sandbox);
   assert(mapHtml.includes('wm-fullscreen-shell') && !mapHtml.includes('Misi Harian'), 'Map UI must render clean full-screen Peta Dunia without bottom clutter buttons');
   const mainMenuSrc = fs.readFileSync(path.join(__dirname, 'main_menu.js'), 'utf8');
-  assert(mainMenuSrc.includes('Misi & Hadiah Harian') && mainMenuSrc.includes('Pilar & Profesi') && mainMenuSrc.includes('Arena Rematch') && !mainMenuSrc.includes("id: 'relic_shop'"), 'Compass pause menu must host Compass progression items without Outside-Compass relic shop');
+  assert(mainMenuSrc.includes('Misi & Hadiah Harian') && mainMenuSrc.includes('Pilar & Profesi') && !mainMenuSrc.includes("id: 'relic_shop'"), 'Compass pause menu must host Compass progression items without Outside-Compass relic shop');
 });
 
 test('50 Research Feature Flags and Presets', async () => {
@@ -1820,51 +1812,6 @@ test('56 Explorer Shrines, Riddle Chest, and Archetype Respec', async () => {
   assert(expCheck.hpAfterShrine === 100, 'Picking heal_25 shrine offer in live dungeon must restore HP');
 });
 
-test('57 Killer Streaks, Boss Fatality FX, and Rematch', async () => {
-  const { sandbox } = createEnv();
-
-  // 1. Kill streak: counts consecutive correct answers
-  vm.runInContext('KillerEngine.resetKillStreak()', sandbox);
-  const k1 = vm.runInContext('KillerEngine.onCorrectKill()', sandbox);
-  assert(k1.streak === 1 && k1.label === 'FIRST BLOOD', 'Streak 1 must be FIRST BLOOD');
-
-  const k2 = vm.runInContext('KillerEngine.onCorrectKill()', sandbox);
-  assert(k2.streak === 2 && k2.label === 'DOUBLE KILL', 'Streak 2 must be DOUBLE KILL');
-
-  const k3 = vm.runInContext('KillerEngine.onCorrectKill()', sandbox);
-  assert(k3.streak === 3 && k3.label === 'TRIPLE KILL', 'Streak 3 must be TRIPLE KILL');
-
-  vm.runInContext('KillerEngine.onCorrectKill(); KillerEngine.onCorrectKill();', sandbox);
-  const k5 = vm.runInContext('KillerEngine.getKillStreak()', sandbox);
-  assert(k5 === 5, 'Kill streak must reach 5 (GODLIKE)');
-
-  // Reset on wrong answer
-  vm.runInContext('KillerEngine.resetKillStreak()', sandbox);
-  assert(vm.runInContext('KillerEngine.getKillStreak()', sandbox) === 0, 'Wrong answer must reset kill streak to 0');
-
-  // 2. Boss Fatality FX: duration <= 1.2s (1200ms)
-  sandbox._fxDone = false;
-  vm.runInContext(`
-    KillerEngine.playBossFatalityFx(() => { _fxDone = true; });
-  `, sandbox);
-  const ov = sandbox.document.getElementById('fatality-fx-overlay');
-  assert(ov !== null, 'Fatality FX overlay must be created in DOM');
-  assert(ov.innerHTML.includes('FATALITY'), 'Fatality FX overlay must render text');
-
-  // 3. Rematch: identical seed and enemy list
-  const enemies = [{ id: 'goblin', hp: 20 }, { id: 'boss_sine', hp: 100 }];
-  vm.runInContext(`
-    KillerEngine.storeDungeonRunConfig(1, 2, 'SEED_12345', ${JSON.stringify(enemies)});
-  `, sandbox);
-  const rematchCfg = vm.runInContext('KillerEngine.executeRematch()', sandbox);
-  assert(rematchCfg !== null, 'executeRematch must return run config');
-  assert(rematchCfg.seed === 'SEED_12345', 'Rematch must preserve exact seed');
-  assert(rematchCfg.enemyList.length === 2 && rematchCfg.enemyList[1].id === 'boss_sine', 'Rematch must preserve exact enemy list');
-
-  const events = vm.runInContext('EventLogger.getStoredEvents()', sandbox);
-  assert(events.some(e => e.type === 'rematch' && e.accepted === true), 'Rematch must log rematch event');
-});
-
 test('59 PixelFX Procedural Effects Engine', async () => {
   const { sandbox } = createEnv();
 
@@ -1892,15 +1839,6 @@ test('59 PixelFX Procedural Effects Engine', async () => {
   `, sandbox);
   const countAfter = vm.runInContext('PixelVFX.getActiveCount()', sandbox);
   assert(countAfter > 0, 'Particles must stay active through their lifespan');
-
-  // 5. Boss Screen Shatter Fatality FX
-  sandbox._fatalityDone = false;
-  vm.runInContext(`
-    PixelVFX.spawnShatterFatality(() => { _fatalityDone = true; });
-  `, sandbox);
-  const ov = sandbox.document.getElementById('fatality-fx-overlay');
-  assert(ov !== null, 'spawnShatterFatality must create #fatality-fx-overlay in DOM');
-  assert(ov.innerHTML.includes('FATALITY'), 'Fatality overlay must render FATALITY text');
 });
 
 // 77: MathgicPRNG - Deterministic Mulberry32 & xmur3 PRNG
@@ -2107,60 +2045,8 @@ test('80 EconomyProgression: buy/sell relics, equipment slots, and skill tree', 
   assert(sinLvlAfter === 0, 'Skills must be reset to 0');
 });
 
-// 81: BossRematch - Continental Guardian Rematch and Kill Streak Banners
-test('81 BossRematch: guardian rematch arena and kill streak banners', () => {
-  const { sandbox } = createEnv();
-  assert(typeof sandbox.BossRematch !== 'undefined', 'BossRematch module must be defined');
-
-  vm.runInContext(`
-    S.mat = 50;
-  `, sandbox);
-  const guardians = sandbox.BossRematch.getGuardians();
-  assert(guardians.length === 5, 'Must provide 5 continental guardians');
-
-  const startRes = vm.runInContext("BossRematch.startRematch('kaelen', ['speed_run', 'blind_angle'])", sandbox);
-  assert(startRes.success === true, 'startRematch must initiate session');
-
-  let answerRes = null;
-  for (let i = 0; i < 3; i++) {
-    answerRes = vm.runInContext('BossRematch.submitRematchAnswer(true)', sandbox);
-  }
-  assert(answerRes.isDefeated === true, 'Boss must be defeated after reaching 0 HP');
-  const finalMat = vm.runInContext('S.mat', sandbox);
-  assert(finalMat > 50, 'Defeating boss must award Serpihan bonus');
-
-  // Kill streak banner
-  sandbox.BossRematch.showKillStreakBanner('DOUBLE KILL');
-  const banner = sandbox.document.getElementById('mathgic-streak-banner');
-  assert(banner !== null, 'showKillStreakBanner must render banner in DOM');
-  assert(banner.innerHTML.includes('DOUBLE KILL'), 'Banner must display streak label');
-
-  // Live rematch integration: InfiniteProgression.launchRematch launches timed Guardian dungeon & submits via fin()
-  const { sandbox: liveRm } = createEnv({ liveOrder: true });
-  const rmFlow = vm.runInContext(`
-    S.mat = 10;
-    InfiniteProgression.openRematch();
-    const rematchHtml = document.getElementById('pn').innerHTML;
-    InfiniteProgression.launchRematch('kaelen');
-    const inDungeon = scr === 'dg' && !!DG && !!DG.rematch && DG.rematchLimit === 30;
-    const boss = DG.en.find(e => e.isGuardianBoss);
-    DG.sel = boss.id;
-    boss.eng = 1;
-    fin(boss, true, String(boss.pr.ans || '1'), String(boss.pr.ans || '1'));
-    const hpAfterOne = boss.hp;
-    fin(boss, true, String(boss.pr.ans || '1'), String(boss.pr.ans || '1'));
-    fin(boss, true, String(boss.pr.ans || '1'), String(boss.pr.ans || '1'));
-    const matAfterWin = S.mat;
-    const winsAfter = (S.bartle.rematchWins && S.bartle.rematchWins.kaelen) || 0;
-    ({ hasBtn: rematchHtml.includes("launchRematch('kaelen')"), inDungeon, hpAfterOne, matAfterWin, winsAfter, summaryShown: document.getElementById('pn').innerHTML.includes('REMATCH BERHASIL') });
-  `, liveRm);
-  assert(rmFlow.hasBtn && rmFlow.inDungeon, 'openRematch Tantang button must launch timed Guardian dungeon');
-  assert(rmFlow.hpAfterOne === 2, 'Live fin() must route rematch answer through BossRematch.submitRematchAnswer');
-  assert(rmFlow.winsAfter === 1 && rmFlow.matAfterWin > 10 && rmFlow.summaryShown, 'Defeating rematch Guardian must award bonus Serpihan and show victory banner');
-});
-
-// 83: User Requested Polish - Audio Drone Removal, Clean Fatality, Tree Foliage Overhaul, and Map-Scene Interconnection
-test('83 User Polish: audio ambience removal, clean fatality banner, overhauled tree foliage, and map navigation', () => {
+// 83: User Requested Polish - Audio Drone Removal, Tree Foliage Overhaul, and Map-Scene Interconnection
+test('83 User Polish: audio ambience removal, overhauled tree foliage, and map navigation', () => {
   const { sandbox } = createEnv();
 
   // 1. Nihilore BGM active by default & attribution
@@ -2168,15 +2054,6 @@ test('83 User Polish: audio ambience removal, clean fatality banner, overhauled 
   assert(sandbox.MathgicAudio.isBgmEnabled() === true, 'Nihilore BGM must be enabled by default');
   assert(sandbox.MathgicAudio.getBgmInfo().source.includes('nihilore.com'), 'MathgicAudio must credit nihilore.com BGM tracks');
   sandbox.MathgicAudio.setMood('serene_world');
-
-  // 2. Clean Fatality FX (Shattered glass canvas removed)
-  let fatalityCompleted = false;
-  sandbox.PixelVFX.spawnShatterFatality(() => { fatalityCompleted = true; });
-  const overlay = sandbox.document.getElementById('fatality-fx-overlay');
-  assert(overlay !== null, '#fatality-fx-overlay must be rendered in DOM');
-  assert(overlay.innerHTML.includes('FATALITY'), 'Overlay must contain clean FATALITY title');
-  assert(overlay.innerHTML.includes('Musuh Utama Berhasil Ditaklukkan!'), 'Overlay must contain victory subtitle');
-  assert(!overlay.innerHTML.includes('<canvas'), 'Distracting shattered glass canvas must NOT be created');
 
   // 3. Overhauled PixelFX Nature Trees & Yggdrasil Foliage
   assert(typeof sandbox.MapTilemap !== 'undefined' && typeof sandbox.MapTilemap.treeD === 'function', 'MapTilemap.treeD must be defined');
@@ -3384,7 +3261,7 @@ test('96 Cutscene Player-Controlled Narrative Pacing, Animation Duration Lock, A
 });
 
 // ------------------- STRIP SAFETY TESTS -------------------
-const REMOVED_GLOBALS = ['Hairline', 'SocialEngine', 'SocialGuild'];
+const REMOVED_GLOBALS = ['Hairline', 'SocialEngine', 'SocialGuild', 'KillerEngine', 'BossRematch', 'spawnShatterFatality'];
 
 test('97 old save with removed keys loads cleanly and preserves core progress', () => {
   const fixturePath = path.resolve(__dirname, 'tests', 'fixtures', 'save_full_v2.json');

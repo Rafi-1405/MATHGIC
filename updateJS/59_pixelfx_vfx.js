@@ -101,46 +101,6 @@
     });
   }
 
-  // 3. Clean Fatality Victory Notification (distracting shattered glass canvas removed)
-  function spawnShatterFatality(onComplete) {
-    if (typeof document === 'undefined') {
-      if (typeof onComplete === 'function') onComplete();
-      return;
-    }
-    const ov = document.createElement('div');
-    ov.id = 'fatality-fx-overlay';
-    ov.style.cssText = `
-      position: fixed; inset: 0; z-index: 10000;
-      background: rgba(12, 7, 20, 0.75);
-      display: flex; align-items: center; justify-content: center;
-      flex-direction: column; cursor: pointer; pointer-events: auto;
-      transition: opacity 0.3s ease;
-      backdrop-filter: blur(2px);
-    `;
-    const boltIco = (typeof ico === 'function') ? ico('bolt', 28, '#f4d64b') : '';
-    ov.innerHTML = `
-      <div style="display:flex;align-items:center;gap:12px;font-family:var(--f-arcade,'Press Start 2P',monospace);font-size:clamp(22px, 4vw, 34px);font-weight:900;color:#f4d64b;letter-spacing:3px;text-shadow:0 0 18px rgba(31,208,196,0.6),0 0 4px #fff">
-        ${boltIco}<span>FATALITY</span>${boltIco}
-      </div>
-      <div style="font-size:15px;color:#e4d9be;margin-top:10px;font-weight:600;letter-spacing:1px">
-        Musuh Utama Berhasil Ditaklukkan!
-      </div>
-    `;
-
-    const finish = () => {
-      if (ov.parentNode) ov.parentNode.removeChild(ov);
-      if (typeof onComplete === 'function') onComplete();
-    };
-
-    ov.addEventListener('click', finish);
-    if (document.body) {
-      document.body.appendChild(ov);
-    }
-
-    // Unobtrusive display duration: 850ms
-    setTimeout(finish, 850);
-  }
-
   // 4. Update and Render Particles on Canvas
   function updateAndDraw(ctx, dt, cam = [0, 0]) {
     if (!ctx || activeParticles.length === 0) return;
@@ -202,7 +162,6 @@
     PALETTES,
     spawnCollectBurst,
     spawnHealAura,
-    spawnShatterFatality,
     updateAndDraw,
     getActiveCount: () => activeParticles.length
   };

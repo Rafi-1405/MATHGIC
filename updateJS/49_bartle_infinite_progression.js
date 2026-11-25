@@ -823,91 +823,6 @@ const InfiniteProgression = (() => {
   }
 
   // ------------------- KILLER: COMBAT STREAK & SPECIAL MENTIONS -------------------
-  function onEnemyDefeated(isBoss) {
-    if (typeof KillerEngine !== 'undefined') {
-      const res = KillerEngine.onCorrectKill();
-      if (res && res.label) {
-        showKillStreakBanner(res.label);
-      }
-      if (isBoss && KillerEngine.playBossFatalityFx) {
-        KillerEngine.playBossFatalityFx();
-      }
-    }
-  }
-
-  function showKillStreakBanner(text) {
-    if (typeof BossRematch !== 'undefined' && BossRematch.showKillStreakBanner) {
-      BossRematch.showKillStreakBanner(text);
-    }
-  }
-
-  function launchRematch(guardianId) {
-    if (typeof BossRematch === 'undefined') return;
-    const selectedMods = [];
-    if (typeof document !== 'undefined') {
-      document.querySelectorAll('.rematch-mod-chk:checked').forEach(el => {
-        if (el.value) selectedMods.push(el.value);
-      });
-    }
-    const mods = selectedMods.length ? selectedMods : ['speed_run'];
-    const res = BossRematch.startRematch(guardianId, mods);
-    if (!res || !res.success) {
-      if (typeof toast === 'function') toast('Gagal memulai Rematch');
-      return res;
-    }
-    if (typeof toast === 'function') toast(`Rematch ${res.rematch.guardian.name} dimulai!`);
-    if (typeof startRematchDungeon === 'function') {
-      startRematchDungeon(res.rematch.guardian, mods);
-    } else if (typeof enter === 'function') {
-      enter(res.rematch.guardian.continent);
-      if (typeof cl === 'function') cl();
-    }
-    return res;
-  }
-
-  function openRematch() {
-    ensureState();
-    const guardians = (typeof BossRematch !== 'undefined') ? BossRematch.getGuardians() : [];
-    const modsCfg = (typeof BossRematch !== 'undefined' && BossRematch.getModifiers) ? BossRematch.getModifiers() : {};
-    const modsHtml = Object.keys(modsCfg).map(k => {
-      const m = modsCfg[k];
-      return `<label style="font-size:10px;display:inline-flex;align-items:center;gap:4px;background:rgba(244,214,75,0.08);color:#e9dfc7;padding:4px 8px;border-radius:4px;border:1px solid rgba(244,214,75,0.3);cursor:pointer" title="${m.desc}"><input type="checkbox" class="rematch-mod-chk" value="${m.id}" ${m.id === 'speed_run' ? 'checked' : ''}> <span>${m.name}</span></label>`;
-    }).join('');
-    const wins = (S.bartle && S.bartle.rematchWins) || {};
-    const rm = CONFIG.rematch;
-    const rmPx = Number(rm.cardPaddingX != null ? rm.cardPaddingX : 9);
-    const rmPy = Number(rm.cardPaddingY != null ? rm.cardPaddingY : 6);
-    const listHtml = guardians.map(g => `
-      <div style="${RUIN_CARD}padding:${rmPy}px ${rmPx}px;display:flex;justify-content:space-between;align-items:center;gap:6px">
-        <div style="text-align:left;min-width:0;flex:1">
-          <b style="font-size:12.5px;color:#f5db67;font-family:var(--f-title,'Pixellari',monospace);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${g.name}</b>
-          <div style="font-size:9.5px;color:#b9c8c5;margin-top:1px">${g.title} · HP ${g.baseHp} · ${wins[g.id] || 0}x</div>
-        </div>
-        <button class="wood" onclick="InfiniteProgression.launchRematch('${g.id}')" style="font-size:10px;padding:3px 9px;flex-shrink:0">Tantang</button>
-      </div>
-    `).join('');
-    const backHtml = _tagBackBtn((typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBackButtonHtml)
-      ? ProgressionSystem.getBackButtonHtml() : '', 'rematch');
-    const rmStyle = _panelStyle('rematch');
-
-    const html = `
-      <div class="ui-fixed-panel compass-themed-panel" data-ui-el="rematch.panel"${rmStyle ? ` style="${rmStyle}"` : ''}>
-        <div style="flex-shrink:0;margin-bottom:5px">
-          <h3 class="ui-panel-title" data-ui-el="rematch.title" style="margin:0 0 3px;display:inline-flex;align-items:center;gap:7px">${_ic('crossedSwords', 16, '#f4d64b')} Arena Rematch Guardian</h3>
-          <div data-ui-el="rematch.subtitle" style="font-size:10.5px;color:#1fd0c4">Menang Rematch: +5 M-Coin (+2 per pengubah aktif).</div>
-        </div>
-        <div class="ui-fixed-body" style="justify-content:flex-start">
-          ${modsHtml ? `<div data-ui-el="rematch.modifiersRow" style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-bottom:7px">${modsHtml}</div>` : ''}
-          <div data-ui-el="rematch.guardiansGrid" style="display:grid;grid-template-columns:${_gridCols(rm.gridCols || 2)};gap:${Number(rm.gridGapPx != null ? rm.gridGapPx : 6)}px">
-            ${listHtml}
-          </div>
-        </div>
-        <div class="ui-fixed-footer">${backHtml}<button class="wood" data-ui-el="rematch.closeBtn" onclick="cl()">Tutup</button></div>
-      </div>
-    `;
-    _pnShow(html);
-  }
-
   function openSkillTree() {
     openShop('skills');
   }
@@ -927,9 +842,6 @@ const InfiniteProgression = (() => {
     buyItem,
     openArchetypes,
     setArchetype,
-    onEnemyDefeated,
-    launchRematch,
-    openRematch,
     openSkillTree
   };
 })();

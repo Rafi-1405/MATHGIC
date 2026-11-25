@@ -336,7 +336,6 @@ const MainMenu = (() => {
       anchorY: -0.06,
       subPos: { left: 38, top: 52, align: 'right' },
       subs: [
-        { id: 'boss_rematch', label: 'Arena Rematch', priority: 1 },
         { id: 'expedition_records', label: 'Catatan Ekspedisi', priority: 2 },
       ],
     },
@@ -487,7 +486,6 @@ const MainMenu = (() => {
     pillar_affinity: () => { if (typeof InfiniteProgression !== 'undefined') InfiniteProgression.openPillarAffinity(); },
     achievements: () => { if (typeof openAchievements === 'function') openAchievements(); },
     archetypes: () => { if (typeof InfiniteProgression !== 'undefined') InfiniteProgression.openArchetypes(); },
-    boss_rematch: () => { if (typeof InfiniteProgression !== 'undefined') InfiniteProgression.openRematch(); },
     expedition_records: () => buildExpeditionRecordsHtml(),
   };
 
@@ -2722,10 +2720,6 @@ const MainMenu = (() => {
     if (subId === 'pillar_hub') {
       const p0 = (typeof S !== 'undefined' && S && S.bartle && S.bartle.affinity && S.bartle.affinity.p0) ? S.bartle.affinity.p0.level : 1;
       return `Pilar I Lv.${p0} / Arketipe`;
-    }
-    if (subId === 'boss_rematch') {
-      const wins = (typeof S !== 'undefined' && S && S.bartle && S.bartle.rematchWins) ? Object.values(S.bartle.rematchWins).reduce((a, b) => a + Number(b || 0), 0) : 0;
-      return `Duel Penjaga / ${wins}x menang`;
     }
     if (subId === 'expedition_records') return `${activeTrees}/5 Pohon & skor terbaik`;
     if (subId === 'leaf_quick_audio') return `SFX ${sfxOn ? 'On' : 'Off'} / BGM ${bgmInfo.enabled ? bVol + '%' : 'Off'}`;

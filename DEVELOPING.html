@@ -537,13 +537,11 @@ input[type=text]{border-radius:0;transition:box-shadow .12s}input[type=text]:foc
 <script src="updateJS/54_quests.js"></script>
 <script src="updateJS/55_affinity.js"></script>
 <script src="updateJS/56_explorer.js"></script>
-<script src="updateJS/57_killer.js"></script>
 <script src="updateJS/59_pixelfx_vfx.js"></script>
 <script src="updateJS/49_bartle_infinite_progression.js"></script>
 <script src="updateJS/61_audio_synth.js"></script>
 <script src="updateJS/62_combat_juice.js"></script>
 <script src="updateJS/63_economy_progression.js"></script>
-<script src="updateJS/64_boss_rematch.js"></script>
 <script src="updateJS/66_mcoin_wardrobe.js"></script>
 <script src="updateJS/67_progression_unlocks.js"></script>
 <script src="updateJS/68_theta_companion.js"></script>
@@ -2887,25 +2885,9 @@ if(!opts.rematch){
   }
 }
 const rematchMods=(opts.modifiers||(opts.rematch&&opts.rematch.modifiers))||[];
-const rematchLimit=(opts.rematch&&rematchMods.includes('speed_run'))?30:0;
-const d={c,t,g,W:m.W,H:m.H,Rs:m.Rs,fls:fl,x:s.cx+.5,y:s.cy+.5,dir:[0,1],hp:100,pts:0,mcoinEarned:0,tm:0,hint:hintOn,tempo,items,ex:{x:ex.cx,y:ex.cy},en:[],nid:1,sp:opts.rematch?9999:8,exp:g.map(r=>r.map(()=>0)),dash:0,dashT:0,cp:0,ec:0,shrineHold:0,fx:0,tc:0,lock:0,sel:0,selT:0,ui:0,ua:1,kills:0,ok:0,tot:0,solve:[],taken:0,maxc:0,wrong:[],god:0,pause:0,dv:0,over:0,inv:0,fz:0,fled:0,cam:null,angleShieldUsed:0,cosAutoFixUsed:0,healCrystalUsed:0,trapShieldUsed:0,regenTimer:0,wardrobeRegenTimer:0,timePotionBonus:0,rematch:opts.rematch||null,rematchMods,rematchLimit,rematchSummary:null};
-if(opts.rematch){
-  const bx=(s.x+1<m.W&&!g[s.cy][s.cx+1])?s.cx+1.5:s.cx+.5,by=s.cy+.5;
-  const boss=spawnEn(d,'B',bx,by);
-  boss.hp=boss.mx=opts.rematch.baseHp||3;
-  boss.isGuardianBoss=true;
-  boss.bossName=opts.rematch.name;
-  boss.pr=np(d,boss);
-}else{
-  for(let i=0;i<5;i++){const p=pk(9);spawnEn(d,P(['G','G','F','B']),p[0]+.5,p[1]+.5)}
-}
+const d={c,t,g,W:m.W,H:m.H,Rs:m.Rs,fls:fl,x:s.cx+.5,y:s.cy+.5,dir:[0,1],hp:100,pts:0,mcoinEarned:0,tm:0,hint:hintOn,tempo,items,ex:{x:ex.cx,y:ex.cy},en:[],nid:1,sp:8,exp:g.map(r=>r.map(()=>0)),dash:0,dashT:0,cp:0,ec:0,shrineHold:0,fx:0,tc:0,lock:0,sel:0,selT:0,ui:0,ua:1,kills:0,ok:0,tot:0,solve:[],taken:0,maxc:0,wrong:[],god:0,pause:0,dv:0,over:0,inv:0,fz:0,fled:0,cam:null,angleShieldUsed:0,cosAutoFixUsed:0,healCrystalUsed:0,trapShieldUsed:0,regenTimer:0,wardrobeRegenTimer:0,timePotionBonus:0};
+for(let i=0;i<5;i++){const p=pk(9);spawnEn(d,P(['G','G','F','B']),p[0]+.5,p[1]+.5)}
 return d}
-function startRematchDungeon(guardian,mods){
-  if(!guardian)return;
-  S.cur=guardian.continent;EX=bld(guardian.continent);cl(null,true);
-  DG=newDG(guardian.continent,3,{rematch:guardian,modifiers:mods||['speed_run']});
-  K.l=K.r=K.u=K.d=0;scr='dg';setScr('dg');buildH();cardsR();ansR();devr();
-}
 function openShrineModal(idx){
   const d=DG;if(!d||!d.items[idx]||d.items[idx].o)return;
   d.pause=1;
@@ -3005,20 +2987,8 @@ function dismissWrongExp(){if(typeof DG!=='undefined'&&DG){DG.wrongExp=null;DG.l
 function sub(bypass){const d=DG,e=cur();if(!d||!e||d.pause)return;if(!bypass&&d.tm<d.lock){toast('Terkunci sebentar…');return}if(e.pr.k!='ch'&&!e.dr)return;const ok=chk(e.dr,e.pr);const inp=$('#inp');if(inp&&e.pr.k!='ch'){inp.style.transition='all .2s';if(ok){inp.style.borderColor='#2e7d32';inp.style.background='#e8f5e9';inp.style.color='#1b5e20'}else{inp.style.borderColor='#c62828';inp.style.background='#ffebee';inp.style.color='#b71c1c'}}fin(e,ok,e.dr,0)}
 function fin(e,ok,v,dv){const d=DG,p=e.pr,ms=(d.tm-d.selT)*1000,eg=d.en.filter(z=>z.eng).length,mods=getMods();d.tot++;lg(d.c,d.t,p.y,ok,d.hint,1,Math.round(ms),dv,v,p.q);Object.assign(LOG[LOG.length-1],{enemyType:CD.E[e.ty].n,concurrent:eg,tempo:CD.tn[d.tempo]});saveLog();
 if(!ok&&mods&&mods.cosAutoFix&&!d.cosAutoFixUsed){d.cosAutoFixUsed=1;ok=1;toast('Benteng Proyeksi mengoreksi jawaban!')}
-let rematchHandled=false;
-if(d.rematch&&e.isGuardianBoss&&typeof BossRematch!=='undefined'&&BossRematch.getActiveRematch&&BossRematch.getActiveRematch()){
-  rematchHandled=true;
-  const rRes=BossRematch.submitRematchAnswer(!!ok);
-  if(rRes&&typeof rRes.remainingHp==='number')e.hp=rRes.remainingHp;
-  if(rRes&&rRes.isDefeated){
-    d.rematchSummary=rRes.summary;d.pts+=CD.thr[d.t];d.kills++;d.ok++;
-    if(typeof Sfx!=='undefined'&&Sfx.play)Sfx.play('victory');
-    d.en=d.en.filter(z=>z!==e);d.sel=0;e.dr='';
-    return endDG(1);
-  }
-}
-if(ok){d.lastWrong=null;d.stepHintText=null;let ptGain=CD.E[e.ty].pt;if(mods){if(mods.ptBonusMult>0)ptGain=Math.round(ptGain*(1+mods.ptBonusMult));if(mods.pythBonus>1&&p.y==='ratio')ptGain=Math.round(ptGain*mods.pythBonus);if(!d.hint&&mods.noHintBonusMult>0)ptGain=Math.round(ptGain*(1+mods.noHintBonusMult));}Sfx.play('correct');if(typeof MathgicAudio!=='undefined')MathgicAudio.playBladeClank();toast('Benar! +'+ptGain+' Poin');if(typeof CombatJuice!=='undefined'){CombatJuice.triggerHitStop();CombatJuice.spawnFloatingText(e.x*TS,e.y*TS-15,'+'+ptGain+' Poin','#6bcb77',true);CombatJuice.spawnImpactSparks(e.x*TS,e.y*TS,0,'#ffd84a');}if(typeof PixelVFX!=='undefined'&&PixelVFX.spawnCollectBurst)PixelVFX.spawnCollectBurst(e.x*TS,e.y*TS,'gold');if(typeof InfiniteProgression!=='undefined'&&InfiniteProgression.recordQuestProgress)InfiniteProgression.recordQuestProgress('answer_correct',{hintUsed:!!d.hint});d.ok++;d.solve.push(ms);if(!rematchHandled)e.hp--;if(mods&&mods.splashOnCorrect){const splashTarget=d.en.find(z=>z!==e&&z.eng&&z.hp>1);if(splashTarget)splashTarget.hp--;}if(e.hp<=0){fxB(e.x*TS,e.y*TS,CD.E[e.ty].c,18,120,.7);shake(3);d.pts+=ptGain;d.kills++;let killBonus=0;if(typeof KillerEngine!=='undefined'){const ks=KillerEngine.onCorrectKill();killBonus=ks.bonus||0;if(ks.label&&typeof BossRematch!=='undefined'){BossRematch.showKillStreakBanner(ks.label);}}if(typeof S!=='undefined'){let shardGain=Math.max(1,Math.round((e.ty==='B'?3:1)*(1+killBonus)));if(mods&&e.ty==='B'&&mods.bossShardMult>1)shardGain*=mods.bossShardMult;if(mods&&mods.radianShardBonus&&p.y==='rad')shardGain+=1;S.mat=(S.mat||0)+shardGain;if(typeof MCoinWardrobe!=='undefined'&&MCoinWardrobe.awardMonsterKill){MCoinWardrobe.awardMonsterKill(e.ty,{x:e.x*TS,y:e.y*TS-30,isBoss:!!e.isGuardianBoss});}else{const mc=(CD.E[e.ty]&&CD.E[e.ty].mcoin)||1;S.mcoin=(S.mcoin||0)+mc;S.mcoinTotal=(S.mcoinTotal||0)+mc;d.mcoinEarned=(d.mcoinEarned||0)+mc;if(typeof CombatJuice!=='undefined')CombatJuice.spawnFloatingText(e.x*TS,e.y*TS-30,'+'+mc+' M-Coin','#ffd84a',true);}unlockAch('ach_mc1');}if(typeof InfiniteProgression!=='undefined')InfiniteProgression.onEnemyDefeated(e.ty==='B');if(e.ty==='B'&&typeof MathgicAudio!=='undefined')MathgicAudio.playFatalityBoom();d.en=d.en.filter(z=>z!==e);d.sel=0}else{if(e.ty==='C')e.castCd=3.2;e.pr=np(d,e);fxB(e.x*TS,e.y*TS,'#fff',6,70,.35)}}
-else{Sfx.play('wrong');toast('Belum Tepat!');if(typeof CombatJuice!=='undefined')CombatJuice.spawnFloatingText(e.x*TS,e.y*TS-15,'Meleset','#ff5a5a',false);if(typeof KillerEngine!=='undefined')KillerEngine.resetKillStreak();if(!S.review)S.review=[];const badge=(typeof num==='function'&&p.ans!=null&&Math.abs(num(v)-num(p.ans))<=1)?'Salah Hitung Akhir':'Salah Konsep/Rumus';S.review.unshift({q:p.q,x:p.x,ans:p.ans,c:d.c,t:d.t,y:p.y,dr:v,badge,ts:Date.now()});if(S.review.length>30)S.review.length=30;d.lock=d.tm+.8;shake(2);d.wrong.push({q:p.q,x:p.x,ans:p.ans,dr:v,badge,c:d.c,t:d.t,y:p.y});if(typeof SETTINGS!=='undefined'&&SETTINGS.directExp!==0&&p.x){d.wrongExp={q:p.q,x:p.x,t:d.tm+6,expires:Date.now()+6000};if(d.expTimer)clearTimeout(d.expTimer);d.expTimer=setTimeout(()=>{if(typeof DG!=='undefined'&&DG&&DG.wrongExp){DG.wrongExp=null;if(typeof ansR==='function')ansR()}},6000)}d.lastWrong={e,pr:p,dr:v,ty:e.ty};e.pr=np(d,e);}e.dr='';d.ua=1;d.selT=d.tm}
+if(ok){d.lastWrong=null;d.stepHintText=null;let ptGain=CD.E[e.ty].pt;if(mods){if(mods.ptBonusMult>0)ptGain=Math.round(ptGain*(1+mods.ptBonusMult));if(mods.pythBonus>1&&p.y==='ratio')ptGain=Math.round(ptGain*mods.pythBonus);if(!d.hint&&mods.noHintBonusMult>0)ptGain=Math.round(ptGain*(1+mods.noHintBonusMult));}Sfx.play('correct');if(typeof MathgicAudio!=='undefined')MathgicAudio.playBladeClank();toast('Benar! +'+ptGain+' Poin');if(typeof CombatJuice!=='undefined'){CombatJuice.triggerHitStop();CombatJuice.spawnFloatingText(e.x*TS,e.y*TS-15,'+'+ptGain+' Poin','#6bcb77',true);CombatJuice.spawnImpactSparks(e.x*TS,e.y*TS,0,'#ffd84a');}if(typeof PixelVFX!=='undefined'&&PixelVFX.spawnCollectBurst)PixelVFX.spawnCollectBurst(e.x*TS,e.y*TS,'gold');if(typeof InfiniteProgression!=='undefined'&&InfiniteProgression.recordQuestProgress)InfiniteProgression.recordQuestProgress('answer_correct',{hintUsed:!!d.hint});d.ok++;d.solve.push(ms);e.hp--;if(mods&&mods.splashOnCorrect){const splashTarget=d.en.find(z=>z!==e&&z.eng&&z.hp>1);if(splashTarget)splashTarget.hp--;}if(e.hp<=0){fxB(e.x*TS,e.y*TS,CD.E[e.ty].c,18,120,.7);shake(3);d.pts+=ptGain;d.kills++;if(typeof S!=='undefined'){let shardGain=e.ty==='B'?3:1;if(mods&&e.ty==='B'&&mods.bossShardMult>1)shardGain*=mods.bossShardMult;if(mods&&mods.radianShardBonus&&p.y==='rad')shardGain+=1;S.mat=(S.mat||0)+shardGain;if(typeof MCoinWardrobe!=='undefined'&&MCoinWardrobe.awardMonsterKill){MCoinWardrobe.awardMonsterKill(e.ty,{x:e.x*TS,y:e.y*TS-30,isBoss:false});}else{const mc=(CD.E[e.ty]&&CD.E[e.ty].mcoin)||1;S.mcoin=(S.mcoin||0)+mc;S.mcoinTotal=(S.mcoinTotal||0)+mc;d.mcoinEarned=(d.mcoinEarned||0)+mc;if(typeof CombatJuice!=='undefined')CombatJuice.spawnFloatingText(e.x*TS,e.y*TS-30,'+'+mc+' M-Coin','#ffd84a',true);}unlockAch('ach_mc1');}d.en=d.en.filter(z=>z!==e);d.sel=0}else{if(e.ty==='C')e.castCd=3.2;e.pr=np(d,e);fxB(e.x*TS,e.y*TS,'#fff',6,70,.35)}}
+else{Sfx.play('wrong');toast('Belum Tepat!');if(typeof CombatJuice!=='undefined')CombatJuice.spawnFloatingText(e.x*TS,e.y*TS-15,'Meleset','#ff5a5a',false);if(!S.review)S.review=[];const badge=(typeof num==='function'&&p.ans!=null&&Math.abs(num(v)-num(p.ans))<=1)?'Salah Hitung Akhir':'Salah Konsep/Rumus';S.review.unshift({q:p.q,x:p.x,ans:p.ans,c:d.c,t:d.t,y:p.y,dr:v,badge,ts:Date.now()});if(S.review.length>30)S.review.length=30;d.lock=d.tm+.8;shake(2);d.wrong.push({q:p.q,x:p.x,ans:p.ans,dr:v,badge,c:d.c,t:d.t,y:p.y});if(typeof SETTINGS!=='undefined'&&SETTINGS.directExp!==0&&p.x){d.wrongExp={q:p.q,x:p.x,t:d.tm+6,expires:Date.now()+6000};if(d.expTimer)clearTimeout(d.expTimer);d.expTimer=setTimeout(()=>{if(typeof DG!=='undefined'&&DG&&DG.wrongExp){DG.wrongExp=null;if(typeof ansR==='function')ansR()}},6000)}d.lastWrong={e,pr:p,dr:v,ty:e.ty};e.pr=np(d,e);}e.dr='';d.ua=1;d.selT=d.tm}
 function kp(k){if(typeof triggerHaptic==='function')triggerHaptic();const e=cur();if(!e||DG.pause||e.pr.k=='ch')return;if(k=='\u21B5')return sub();if(k=='\u232B')e.dr=e.dr.slice(0,-1);else if(e.dr.length<24)e.dr+=k;const s=$('#dr');if(s)s.textContent=e.dr;const prev=$('#dr-prev');if(prev)prev.innerHTML=getDraftPreview(e)}
 function kc(o,i){if(typeof triggerHaptic==='function')triggerHaptic();const e=cur();if(!e||DG.pause)return;if(DG.tm<DG.lock){toast('Terkunci sebentar…');return}const ok=chk(o,e.pr);const btn=(i!==undefined)?$(`#dg-opt-${i}`):null;if(btn){const all=document.querySelectorAll('.dg-choice-btn');all.forEach(b=>b.disabled=true);const bIc=(typeof MathgicIcons!=='undefined'&&MathgicIcons.ico)?MathgicIcons.ico(ok?'check':'close',12,'#fff'):'';if(ok){btn.style.setProperty('background','#2e7d32','important');btn.style.setProperty('border-color','#4caf50','important');btn.style.setProperty('color','#fff','important');btn.innerHTML=`<span style="margin-right:4px;display:inline-flex">${bIc}</span> <b>${o}</b> <span style="font-size:9px;color:#a5d6a7;margin-left:auto">(BENAR!)</span>`}else{btn.style.setProperty('background','#c62828','important');btn.style.setProperty('border-color','#ef5350','important');btn.style.setProperty('color','#fff','important');btn.innerHTML=`<span style="margin-right:4px;display:inline-flex">${bIc}</span> <b>${o}</b> <span style="font-size:9px;color:#ffcdd2;margin-left:auto">(SALAH)</span>`}}setTimeout(()=>{if(!cur())return;e.dr=o;sub(1)},200)}
 function dgFlee(id){const d=DG;if(!d||d.pause||d.over)return;const e=d.en.find(z=>z.eng&&z.id==(id||d.sel));if(!e)return;const E=CD.E[e.ty],cost=2*E.dm;
@@ -3316,9 +3286,6 @@ if(typeof InfiniteProgression!=='undefined')InfiniteProgression.addAffinityXp(c,
 if(typeof AffinityStars!=='undefined'){
   const earnedStars=AffinityStars.calculateTierStars({clear:!!clear,totalQuestions:d.tot||0,correctQuestions:d.ok||0,hintUsed:!!d.hint,escaped:!!esc});
   AffinityStars.recordTierStars(c,t,earnedStars);
-}
-if(typeof KillerEngine!=='undefined'){
-  KillerEngine.storeDungeonRunConfig(c,t,d.seed||('seed_'+c+'_'+t),d.en);
 }
 if(typeof logEvent==='function'){
   try{
