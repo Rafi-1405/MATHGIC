@@ -38,8 +38,8 @@ const MCoinWardrobe = (() => {
         price: 8,
         rarity: 'Umum',
         rarityColor: '#5cc8ff',
-        perk: { moveSpeedMult: 0.06 },
-        perkText: '+6% Gerak'
+        perk: {},
+        perkText: 'Kosmetik Kasual'
       },
       {
         id: 'fascinator',
@@ -47,8 +47,8 @@ const MCoinWardrobe = (() => {
         price: 15,
         rarity: 'Langka',
         rarityColor: '#1fd0c4',
-        perk: { timeBonus: 1.0 },
-        perkText: '+1.0s Waktu'
+        perk: {},
+        perkText: 'Kosmetik Bangsawan'
       },
       {
         id: 'diver',
@@ -56,8 +56,8 @@ const MCoinWardrobe = (() => {
         price: 22,
         rarity: 'Langka',
         rarityColor: '#1fd0c4',
-        perk: { damageMult: 0.90 },
-        perkText: '-10% Damage'
+        perk: {},
+        perkText: 'Kosmetik Samudra'
       },
       {
         id: 'horns',
@@ -65,8 +65,8 @@ const MCoinWardrobe = (() => {
         price: 35,
         rarity: 'Epik',
         rarityColor: '#b388ff',
-        perk: { ptBonusMult: 0.15 },
-        perkText: '+15% Poin'
+        perk: {},
+        perkText: 'Kosmetik Bara'
       },
       {
         id: 'halo',
@@ -74,8 +74,8 @@ const MCoinWardrobe = (() => {
         price: 50,
         rarity: 'Legendaris',
         rarityColor: '#f4d64b',
-        perk: { timeBonus: 1.5, ptBonusMult: 0.10 },
-        perkText: '+1.5s & +10% Poin'
+        perk: {},
+        perkText: 'Kosmetik Kosmik'
       }
     ],
     costumes: [
@@ -94,8 +94,8 @@ const MCoinWardrobe = (() => {
         price: 12,
         rarity: 'Umum',
         rarityColor: '#5cc8ff',
-        perk: { dashMult: 0.12 },
-        perkText: '+12% Dash'
+        perk: {},
+        perkText: 'Kosmetik Kasual'
       },
       {
         id: 'peacock',
@@ -103,8 +103,8 @@ const MCoinWardrobe = (() => {
         price: 20,
         rarity: 'Langka',
         rarityColor: '#1fd0c4',
-        perk: { treeRateBonus: 0.12 },
-        perkText: '+12% Energi Pohon'
+        perk: {},
+        perkText: 'Kosmetik Bangsawan'
       },
       {
         id: 'diver',
@@ -112,8 +112,8 @@ const MCoinWardrobe = (() => {
         price: 28,
         rarity: 'Langka',
         rarityColor: '#1fd0c4',
-        perk: { regenPer6Sec: 1 },
-        perkText: '+1 HP / 6 dtk'
+        perk: {},
+        perkText: 'Kosmetik Samudra'
       },
       {
         id: 'devil',
@@ -121,8 +121,8 @@ const MCoinWardrobe = (() => {
         price: 42,
         rarity: 'Epik',
         rarityColor: '#b388ff',
-        perk: { noHintBonusMult: 0.20 },
-        perkText: '+20% Poin (Tanpa Kodeks)'
+        perk: {},
+        perkText: 'Kosmetik Bara'
       },
       {
         id: 'angel',
@@ -130,8 +130,8 @@ const MCoinWardrobe = (() => {
         price: 60,
         rarity: 'Legendaris',
         rarityColor: '#f4d64b',
-        perk: { damageMult: 0.85, treeRateBonus: 0.10 },
-        perkText: '-15% Dmg & +10% Pohon'
+        perk: {},
+        perkText: 'Kosmetik Kosmik'
       }
     ],
     setSynergies: [
@@ -412,46 +412,15 @@ const MCoinWardrobe = (() => {
   }
 
   function getWardrobeModifiers() {
-    const res = {
-      moveSpeedMult: 0,
-      timeBonus: 0,
-      damageMult: 1,
-      ptBonusMult: 0,
-      dashMult: 0,
-      treeRateBonus: 0,
-      noHintBonusMult: 0,
-      regenPer6Sec: 0,
-      setBonusMcoin: 0,
-      setName: null,
-      hatId: 'none',
-      cosId: 'none'
-    };
     const rawHat = (typeof SETTINGS !== 'undefined' && SETTINGS && SETTINGS.heroHat) || 'none';
     const rawCos = (typeof SETTINGS !== 'undefined' && SETTINGS && SETTINGS.heroCos) || 'none';
-    const hatId = isOwned('hat', rawHat) ? rawHat : 'none';
-    const cosId = isOwned('cos', rawCos) ? rawCos : 'none';
-    res.hatId = hatId;
-    res.cosId = cosId;
-
-    [getCatalogItem('hat', hatId), getCatalogItem('cos', cosId)].forEach(item => {
-      if (!item || !item.perk) return;
-      const p = item.perk;
-      if (p.moveSpeedMult) res.moveSpeedMult += p.moveSpeedMult;
-      if (p.timeBonus) res.timeBonus += p.timeBonus;
-      if (p.damageMult) res.damageMult *= p.damageMult;
-      if (p.ptBonusMult) res.ptBonusMult += p.ptBonusMult;
-      if (p.dashMult) res.dashMult += p.dashMult;
-      if (p.treeRateBonus) res.treeRateBonus += p.treeRateBonus;
-      if (p.noHintBonusMult) res.noHintBonusMult += p.noHintBonusMult;
-      if (p.regenPer6Sec) res.regenPer6Sec += p.regenPer6Sec;
-    });
-
-    const syn = CONFIG.setSynergies.find(s => s.hat === hatId && s.cos === cosId);
-    if (syn) {
-      res.setBonusMcoin = syn.bonusMcoinOnClear || 1;
-      res.setName = syn.name;
-    }
-    return res;
+    return {
+      moveSpeedMult: 0, timeBonus: 0, damageMult: 1, ptBonusMult: 0,
+      dashMult: 0, treeRateBonus: 0, noHintBonusMult: 0, regenPer6Sec: 0,
+      setBonusMcoin: 0, setName: null,
+      hatId: isOwned('hat', rawHat) ? rawHat : 'none',
+      cosId: isOwned('cos', rawCos) ? rawCos : 'none'
+    };
   }
 
   // ------------------- 7-DAY DAILY REWARDS -------------------
@@ -554,7 +523,7 @@ const MCoinWardrobe = (() => {
     const genderIco = (typeof ico === 'function')
       ? ico(curGender === 'f' ? 'genderFemale' : 'genderMale', 15, curGender === 'f' ? '#ff9eb5' : '#7ec8e3')
       : '';
-    const rarityInk = (r) => r === 'LEGENDARIS' ? '#7a4f0d' : (r === 'EPIK' ? '#6b2e75' : (r === 'LANGKA' ? '#234975' : '#634328'));
+    const rarityInk = (r) => { const u = String(r || '').toUpperCase(); return u === 'LEGENDARIS' ? '#7a4f0d' : (u === 'EPIK' ? '#6b2e75' : (u === 'LANGKA' ? '#234975' : '#634328')); };
 
     const u = CONFIG.ui || {};
     const cPad = Number(u.cardPaddingPx != null ? u.cardPaddingPx : 6);
@@ -631,9 +600,7 @@ const MCoinWardrobe = (() => {
       CONFIG.hats.forEach(h => list.push(renderCosmeticCard('hat', h)));
     }
     const bodyGrid = `<div data-ui-el="wardrobe.itemsGrid" style="display:grid;grid-template-columns:repeat(${gCols},minmax(0,1fr));gap:${gGap}px">${list.join('')}</div>`;
-    const synergyHtml = mods.setName
-      ? `<div class="wd-synergy-badge" data-ui-el="wardrobe.synergyBadge" style="display:inline-block;margin-top:2px;padding:1px 6px;border-radius:0;background:#e6f0df;border:2px solid #2d633b;font-size:9.5px;color:#2d633b;font-weight:700">Set Aktif: ${mods.setName} (+1 M-Coin/Clear)</div>`
-      : '';
+    const synergyHtml = '';
     const rawBackHtml = (typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBackButtonHtml)
       ? ProgressionSystem.getBackButtonHtml() : '';
     const backHtml = rawBackHtml ? rawBackHtml.replace('<button class="wood"', '<button class="wood" data-ui-el="wardrobe.backBtn"') : '';

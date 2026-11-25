@@ -1187,39 +1187,6 @@ function openSettings(tab) {
         <span style="font-weight:600;font-size:13px">Status Save</span>
         <span style="font-size:12px;color:#6bcb77;font-weight:600;display:inline-flex;align-items:center;gap:4px">${_ic('check',13,'#6bcb77')} Normal</span>
       </div>`;
-  } else if (t === 'wardrobe') {
-    const hg = s.heroGender === 'f' ? 'f' : 'm';
-    const hh = s.heroHat || 'none';
-    const hc = s.heroCos || 'none';
-    const hatLabels = { none: 'Tanpa Topi', fascinator: 'Mahkota Hias', horns: 'Tanduk Kosmik', halo: 'Lingkaran Halo', cap: 'Topi Penjelajah', diver: 'Helm Selam' };
-    const hatKeys = ['none', ...((typeof Sprites !== 'undefined' && Sprites.HATS) ? Object.keys(Sprites.HATS) : ['fascinator','horns','halo','cap','diver'])];
-    const cosKeys = ['none', ...((typeof Sprites !== 'undefined' && Sprites.COS) ? Object.keys(Sprites.COS) : ['peacock','diver','streetwear','devil','angel'])];
-    const previewSvg = (typeof Sprites !== 'undefined' && Sprites.getSVG) ? Sprites.getSVG(hg === 'f' ? 'arjuna_f' : 'arjuna_m', { hat: hh, cos: hc, face: 'f' }, 66) : '';
-    const genderSvg = _ic(hg === 'f' ? 'genderFemale' : 'genderMale', 15, hg === 'f' ? '#ff9eb5' : '#7ec8e3');
-    const hatBtns = hatKeys.map(k => `<button ${hh===k?'class=go':''} style="padding:3px 7px;font-size:11px" onclick="setWardrobe('heroHat','${k}')">${hatLabels[k] || k}</button>`).join('');
-    const cosBtns = cosKeys.map(k => {
-      const label = k === 'none' ? 'Jubah Bawaan' : ((typeof Sprites !== 'undefined' && Sprites.COS && Sprites.COS[k] && Sprites.COS[k].n) || k);
-      return `<button ${hc===k?'class=go':''} style="padding:3px 7px;font-size:11px" onclick="setWardrobe('heroCos','${k}')">${label}</button>`;
-    }).join('');
-    tabBody = `
-      <div style="display:flex;gap:12px;align-items:center;padding:4px 0 8px;border-bottom:1px solid rgba(244,214,75,0.22)">
-        <div style="position:relative;width:74px;height:74px;flex-shrink:0;border-radius:8px;background:radial-gradient(circle,#0a2f3a,#020c13);border:1.5px solid #f4d64b;display:flex;align-items:center;justify-content:center">
-          ${previewSvg}
-          <button type="button" id="settings-gender-btn" onclick="setWardrobe('heroGender','${hg==='m'?'f':'m'}')" title="Ganti Gender Arjuna" aria-label="Ganti Gender Arjuna" style="position:absolute;bottom:2px;right:2px;width:24px;height:24px;min-width:0;padding:0;display:grid;place-items:center;border-radius:4px;background:rgba(3,14,22,0.92);border:1px solid ${hg==='f'?'#ff9eb5':'#7ec8e3'};cursor:pointer">${genderSvg}</button>
-        </div>
-        <div style="flex:1;min-width:0;text-align:left">
-          <div style="font-size:12px;color:#f5db67;font-weight:700;margin-bottom:3px">${hatLabels[hh]||hh}</div>
-          <div style="font-size:11px;color:#1fd0c4">${hc==='none'?'Jubah Bawaan':((typeof Sprites!=='undefined'&&Sprites.COS&&Sprites.COS[hc]&&Sprites.COS[hc].n)||hc)}</div>
-        </div>
-      </div>
-      <div style="padding:5px 0;border-bottom:1px solid rgba(244,214,75,0.18)">
-        <div style="font-weight:600;font-size:11.5px;margin-bottom:4px;color:#1fd0c4">Topi</div>
-        <div style="display:flex;gap:4px;flex-wrap:wrap">${hatBtns}</div>
-      </div>
-      <div style="padding:5px 0">
-        <div style="font-weight:600;font-size:11.5px;margin-bottom:4px;color:#1fd0c4">Busana</div>
-        <div style="display:flex;gap:4px;flex-wrap:wrap">${cosBtns}</div>
-      </div>`;
   }
 
   const gearIco = (typeof MathgicIcons !== 'undefined' && MathgicIcons.getGearSVG) ? MathgicIcons.getGearSVG(18) : _ic('gear', 18, '#f4d64b');
@@ -1247,16 +1214,6 @@ function openSettings(tab) {
     </div>
   </div>`);
 }
-function setWardrobe(key, val) {
-  if (!['heroGender', 'heroHat', 'heroCos'].includes(key)) return;
-  SETTINGS[key] = val;
-  saveSettings();
-  if (typeof Sfx !== 'undefined' && Sfx.play) Sfx.play('click');
-  openSettings('wardrobe');
-}
-function openWardrobe() { openSettings('wardrobe'); }
-window.setWardrobe = setWardrobe;
-window.openWardrobe = openWardrobe;
 window.openSettings = openSettings;
 /* ---- Contextual Tips (QoL 9) ---- */
 function tip(id, text) {
@@ -2866,20 +2823,7 @@ for(let i=0;i<5;i++){const p=pk(9);spawnEn(d,P(['G','G','F','B']),p[0]+.5,p[1]+.
 return d}
 function go(t){cl(null,true);DG=newDG(t);K.l=K.r=K.u=K.d=0;scr='dg';setScr('dg');buildH();cardsR();ansR();devr();if(typeof Overlay!=='undefined'&&Overlay.startDungeonExplorationTutorial&&typeof S!=='undefined'&&!S.seenTutDungeon){setTimeout(()=>{if(scr==='dg'&&typeof DG!=='undefined'&&DG&&!DG.over&&!MO)Overlay.startDungeonExplorationTutorial();},250);}}
 const los=(a,b,g)=>{const n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/.4);for(let i=1;i<n;i++)if(blk(g,a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n))return 0;return 1};
-function getMods(){
-  const base=null;
-  const wm=(typeof MCoinWardrobe!=='undefined'&&MCoinWardrobe.getWardrobeModifiers)?MCoinWardrobe.getWardrobeModifiers():null;
-  if(!wm)return base;
-  const m=base?Object.assign({},base):{extraThinkTime:0,noHintBonusMult:0,damageMult:1,moveSpeedMult:1,dashMult:1,regenPer4Sec:false};
-  m.extraThinkTime=(m.extraThinkTime||0)+(wm.timeBonus||0);
-  m.noHintBonusMult=(m.noHintBonusMult||0)+(wm.noHintBonusMult||0);
-  m.damageMult=(m.damageMult||1)*(wm.damageMult||1);
-  m.moveSpeedMult=(m.moveSpeedMult||1)+(wm.moveSpeedMult||0);
-  m.dashMult=(m.dashMult||1)+(wm.dashMult||0);
-  m.ptBonusMult=(m.ptBonusMult||0)+(wm.ptBonusMult||0);
-  m.regenPer6Sec=(m.regenPer6Sec||0)+(wm.regenPer6Sec||0);
-  return m;
-}
+function getMods(){return null;}
 function enemyDelay(d,e){const mods=getMods();return CD.E[e.ty].ai*CD.ta[d.tempo]+(mods?mods.extraThinkTime:0)+(d.timePotionBonus||0)}
 function dmg(d,n,force){if(d.god||d.over)return;if(!force&&d.tm<d.inv)return;const mods=getMods();if(!force&&mods){if(mods.blockChance>0&&_rng()<mods.blockChance){toast('Aegis Sudut Apit menangkis serangan!');return}if(mods.angleShield&&!d.angleShieldUsed){d.angleShieldUsed=1;toast('Jimat Sudut menghalau serangan!');return}if(mods.damageMult<1)n=Math.max(1,Math.round(n*mods.damageMult));}d.hp=Math.max(0,d.hp-n);if(d.hp>0&&d.hp<25&&mods&&mods.healCrystal&&!d.healCrystalUsed){d.healCrystalUsed=1;d.hp=Math.min(100,d.hp+30);if(typeof PixelVFX!=='undefined'&&PixelVFX.spawnHealAura)PixelVFX.spawnHealAura(d.x*TS,d.y*TS);toast('Kristal Pemulih memulihkan +30 HP!');}if(d.hp<30)tip('low_hp','Darah kritis! Cari potion hijau untuk memulihkan HP.');d.taken+=n;shake(force?4:7);fxB(d.x*TS,d.y*TS-10,'#ff5a5a',12,100,.5);d.cp=0;d.ec=0;d.fx=d.tm+.2;if(d.hp<=0)endDG(0)}
 function spawnRand(d){if(d.en.length>=14)return;const t=d.tm,w=t<60?{G:10,F:1}:t<150?{G:6,F:3,B:2}:{G:4,F:3,B:3,C:3},ks=Object.keys(w);let r=_rng()*ks.reduce((a,k)=>a+w[k],0),ty=ks[0];for(const k of ks){if((r-=w[k])<=0){ty=k;break}}

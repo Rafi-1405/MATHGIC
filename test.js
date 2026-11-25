@@ -2240,17 +2240,18 @@ test('87 Phase 3 Unification: Typography, Cutscene Jade Monolith, Map Coastlines
   `, sandbox);
   assert(biomeRes.colors === 5, 'MapTilemap must provide 5 distinct dungeon wall/floor palettes across all continents');
 
-  // 4. Wardrobe state persistence & modal UI
+  // 4. Wardrobe state persistence & modal UI (via MCoinWardrobe)
   const wardRes = vm.runInContext(`
-    openWardrobe();
+    S = fresh(); S.mcoin = 200;
+    MCoinWardrobe.openWardrobe('hats');
     const wardUi = document.getElementById('pn').innerHTML;
-    setWardrobe('heroGender', 'f');
-    setWardrobe('heroHat', 'halo');
-    setWardrobe('heroCos', 'angel');
+    MCoinWardrobe.toggleHeroGender();
+    MCoinWardrobe.buyCosmetic('hat', 'halo');
+    MCoinWardrobe.buyCosmetic('cos', 'angel');
     ({ gender: SETTINGS.heroGender, hat: SETTINGS.heroHat, cos: SETTINGS.heroCos, wardUi });
   `, sandbox);
-  assert(wardRes.wardUi.includes('settings-gender-btn') && !wardRes.wardUi.includes('Wujud Arjuna Aksara') && wardRes.wardUi.includes('Mahkota Hias') && wardRes.wardUi.includes('Jubah Malaikat'), 'Settings wardrobe modal must use simple gender icon toggle plus hat and costume controls');
-  assert(wardRes.gender === 'f' && wardRes.hat === 'halo' && wardRes.cos === 'angel', 'setWardrobe() must update and persist heroGender, heroHat, and heroCos');
+  assert(wardRes.wardUi.includes('wardrobe-gender-btn') && wardRes.wardUi.includes('Halo Kosmik'), 'Wardrobe modal must use gender icon toggle plus hat and costume controls');
+  assert(wardRes.gender === 'f' && wardRes.hat === 'halo' && wardRes.cos === 'angel', 'MCoinWardrobe must update and persist heroGender, heroHat, and heroCos');
 
   // 5. Potion heal aura, RuneCircle enemy highlight & MathgicIcons modal SVGs
   const fxRes = vm.runInContext(`
@@ -2701,18 +2702,16 @@ test('92 M-Coin 1/2/5 monster drops, flushed-out Wardrobe locks/buy/equip/synerg
       genderFlipOk: genderMid === 'f' && genderBack === 'm',
       b1Ok: b1.success, b2Ok: b2.success, remCoins: S.mcoin,
       hatEquipped: SETTINGS.heroHat, cosEquipped: SETTINGS.heroCos,
-      extraTime: mods.extraThinkTime, baseTreeRate, boostedTreeRate,
-      setName: wMods.setName, setBonus: wMods.setBonusMcoin,
-      canClaim1, claimOk: claim1.success, canClaim2,
-      synergyShownWhenActive: wardSynHtml.includes('Set Aktif: Set Bangsawan Merak')
+      modsIsNull: mods === null, baseTreeRate, boostedTreeRate,
+      setBonus: wMods.setBonusMcoin,
+      canClaim1, claimOk: claim1.success, canClaim2
     });
   `, sandbox);
   assert(wardRes.initialLocked && wardRes.equipFail && wardRes.noCoinFail, 'Wardrobe cosmetics must start locked and require M-Coin purchase');
-  assert(wardRes.noSlopBanner && wardRes.hasGenderToggle && wardRes.noSynergyWhenInactive && wardRes.genderFlipOk, 'Wardrobe must hide bloated explainers & inactive Set Synergy, and provide working Gender Icon toggle');
+  assert(wardRes.noSlopBanner && wardRes.hasGenderToggle && wardRes.noSynergyWhenInactive && wardRes.genderFlipOk, 'Wardrobe must hide bloated explainers and provide working Gender Icon toggle');
   assert(wardRes.b1Ok && wardRes.b2Ok && wardRes.remCoins === 3, 'Purchasing hat (15) + cos (20) then Day 1 (+3) must yield exact M-Coin math');
   assert(wardRes.hatEquipped === 'fascinator' && wardRes.cosEquipped === 'peacock', 'Bought cosmetics must equip cleanly');
-  assert(wardRes.extraTime >= 1.0 && wardRes.boostedTreeRate > wardRes.baseTreeRate, 'Wardrobe perks must boost live combat think time & tree rate');
-  assert(wardRes.setName === 'Set Bangsawan Merak' && wardRes.setBonus === 1 && wardRes.synergyShownWhenActive, 'Matching hat+cos must activate Set Harmony +1 M-Coin bonus and show Set Aktif badge only when active');
+  assert(wardRes.modsIsNull && wardRes.boostedTreeRate === wardRes.baseTreeRate && wardRes.setBonus === 0, 'Wardrobe must remain strictly cosmetic with zero combat or tree bonuses');
   assert(wardRes.canClaim1 && wardRes.claimOk && !wardRes.canClaim2, 'Daily Login Reward must claim once per day');
 });
 
@@ -3142,6 +3141,30 @@ test('98 dangling reference scan: removed globals have zero live references', ()
     }
   }
   assert(hits.length === 0, `Dangling references found:\n${hits.slice(0, 20).join('\n')}`);
+});
+
+test('99 wardrobe is cosmetic only with zero combat modifiers', () => {
+  const { sandbox } = createEnv({ liveOrder: true });
+  const res = vm.runInContext(`
+    S = fresh(); S.mcoin = 200;
+    MCoinWardrobe.buyCosmetic('hat', 'halo');
+    MCoinWardrobe.buyCosmetic('cos', 'angel');
+    const mods = getMods();
+    MCoinWardrobe.openWardrobe('hats');
+    const hatHtml = document.getElementById('pn').innerHTML;
+    MCoinWardrobe.openWardrobe('costumes');
+    const cosHtml = document.getElementById('pn').innerHTML;
+    ({
+      modsIsNull: mods === null,
+      hasLegacySetWardrobe: typeof setWardrobe !== 'undefined',
+      noStatStrings: !/[+-]\\d+(%|s| HP)/.test(hatHtml) && !/[+-]\\d+(%|s| HP)/.test(cosHtml),
+      equippedOk: SETTINGS.heroHat === 'halo' && SETTINGS.heroCos === 'angel'
+    });
+  `, sandbox);
+  assert(res.modsIsNull, 'getMods() must return null when Wardrobe is cosmetic only');
+  assert(!res.hasLegacySetWardrobe, 'Legacy un-gated setWardrobe() backdoor must be removed');
+  assert(res.noStatStrings, 'Wardrobe cards must not display combat stat strings');
+  assert(res.equippedOk, 'Bought cosmetic hat and costume must still equip cleanly');
 });
 
 // ------------------- TEST RUNNER -------------------
