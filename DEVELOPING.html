@@ -536,7 +536,6 @@ input[type=text]{border-radius:0;transition:box-shadow .12s}input[type=text]:foc
 <script src="updateJS/53_bonus_cap.js"></script>
 <script src="updateJS/54_quests.js"></script>
 <script src="updateJS/55_affinity.js"></script>
-<script src="updateJS/56_explorer.js"></script>
 <script src="updateJS/59_pixelfx_vfx.js"></script>
 <script src="updateJS/49_bartle_infinite_progression.js"></script>
 <script src="updateJS/61_audio_synth.js"></script>
@@ -2093,14 +2092,7 @@ function drawW(t){
   X.restore();
   const e=near();if(e&&!MO){const spx=px*z,spy=py*z;X.font='bold 12px "Perfect DOS VGA 437",monospace';const s='[E] '+e.n,w=X.measureText(s).width+14;rc(spx-w/2,spy-56,w,19,'rgba(3,17,25,0.92)');rc(spx-w/2,spy-56,w,1,'rgba(244,214,75,0.65)');X.fillStyle='#f4d64b';X.fillText(s,spx,spy-42)}
 }
-function tryInteractDungeon(){
-  const d=DG;if(!d||d.pause||d.fz)return false;
-  const idx=d.items.findIndex(i=>!i.o&&(i.k==='shrine'||i.k==='riddle')&&Math.hypot(i.x+0.5-d.x,i.y+0.5-d.y)<1.05);
-  if(idx<0)return false;
-  if(d.items[idx].k==='shrine')openShrineModal(idx);else openRiddleChestModal(idx);
-  return true;
-}
-function act(){if(scr=='dg'){if(tryInteractDungeon())return;return cyc(1)}if(scr!='world'||MO)return;const e=near();if(!e)return;({pil:()=>pilOpen(1),st:()=>talk(0),pz:()=>openPz(e.i),art:()=>getArt(e),dg:()=>dm(e.i),dock:()=>setScr('map')})[e.t]()}
+function act(){if(scr=='dg')return cyc(1);if(scr!='world'||MO)return;const e=near();if(!e)return;({pil:()=>pilOpen(1),st:()=>talk(0),pz:()=>openPz(e.i),art:()=>getArt(e),dg:()=>dm(e.i),dock:()=>setScr('map')})[e.t]()}
 const KM={w:'u',arrowup:'u',s:'d',arrowdown:'d',a:'l',arrowleft:'l',d:'r',arrowright:'r'};
 window.onkeydown=onkeydown=e=>{
   const k=e.key?e.key.toLowerCase():'';
@@ -2873,60 +2865,11 @@ const c=isRematchSig?a:(EX?EX.c:0),t=isRematchSig?b:(typeof a==='number'?a:0),op
 const m=genDG(),g=m.g,fl=[];g.forEach((r,y)=>r.forEach((v,x)=>{if(!v)fl.push([x,y])}));
 const s=m.Rs[0],ex=m.Rs.reduce((aR,r)=>Math.abs(r.cx-s.cx)+Math.abs(r.cy-s.cy)>Math.abs(aR.cx-s.cx)+Math.abs(aR.cy-s.cy)?r:aR),used=new Set([s.cx+','+s.cy,ex.cx+','+ex.cy]),
 pk=md=>{for(let i=0;i<600;i++){const p=P(fl);if(!used.has(p+'')&&Math.hypot(p[0]-s.cx,p[1]-s.cy)>=md){used.add(p+'');return p}}return P(fl)},items=[];
-if(!opts.rematch){
-  for(let i=0;i<8;i++){const p=pk(6),dd=Math.hypot(p[0]-s.cx,p[1]-s.cy);items.push({k:'ch',x:p[0],y:p[1],v:Math.round((15+dd*2.5)*(.8+_rng()*.4)),o:0})}
-  for(let i=0;i<10;i++){const p=pk(5);items.push({k:'tr',x:p[0],y:p[1],o:0})}for(let i=0;i<4;i++){const p=pk(4);items.push({k:'hp',x:p[0],y:p[1],o:0})}
-  const mods=getMods(),shRate=mods?mods.shrineRate:0.35;
-  if(typeof ExplorerEngine!=='undefined'&&ExplorerEngine.shouldSpawnShrine(()=>_rng(),shRate)){
-    const sp=pk(5);items.push({k:'shrine',x:sp[0],y:sp[1],o:0});
-  }
-  if(typeof getFlag!=='function'||getFlag('riddleChests')){
-    const rp=pk(6);items.push({k:'riddle',x:rp[0],y:rp[1],o:0,pr:mkE(c,t,'C')});
-  }
-}
-const rematchMods=(opts.modifiers||(opts.rematch&&opts.rematch.modifiers))||[];
+for(let i=0;i<8;i++){const p=pk(6),dd=Math.hypot(p[0]-s.cx,p[1]-s.cy);items.push({k:'ch',x:p[0],y:p[1],v:Math.round((15+dd*2.5)*(.8+_rng()*.4)),o:0})}
+for(let i=0;i<10;i++){const p=pk(5);items.push({k:'tr',x:p[0],y:p[1],o:0})}for(let i=0;i<4;i++){const p=pk(4);items.push({k:'hp',x:p[0],y:p[1],o:0})}
 const d={c,t,g,W:m.W,H:m.H,Rs:m.Rs,fls:fl,x:s.cx+.5,y:s.cy+.5,dir:[0,1],hp:100,pts:0,mcoinEarned:0,tm:0,hint:hintOn,tempo,items,ex:{x:ex.cx,y:ex.cy},en:[],nid:1,sp:8,exp:g.map(r=>r.map(()=>0)),dash:0,dashT:0,cp:0,ec:0,shrineHold:0,fx:0,tc:0,lock:0,sel:0,selT:0,ui:0,ua:1,kills:0,ok:0,tot:0,solve:[],taken:0,maxc:0,wrong:[],god:0,pause:0,dv:0,over:0,inv:0,fz:0,fled:0,cam:null,angleShieldUsed:0,cosAutoFixUsed:0,healCrystalUsed:0,trapShieldUsed:0,regenTimer:0,wardrobeRegenTimer:0,timePotionBonus:0};
 for(let i=0;i<5;i++){const p=pk(9);spawnEn(d,P(['G','G','F','B']),p[0]+.5,p[1]+.5)}
 return d}
-function openShrineModal(idx){
-  const d=DG;if(!d||!d.items[idx]||d.items[idx].o)return;
-  d.pause=1;
-  const ic=(nm,col)=>((typeof MathgicIcons!=='undefined'&&MathgicIcons.ico)?MathgicIcons.ico(nm,15,col):'');
-  pn(`<h3 style="display:flex;align-items:center;justify-content:center;gap:7px;color:#5c2f10">${ic('pillar','#5c2f10')} Kuil Trigonometri</h3><p>Altar kuno berkilau dengan rune sudut. Pilih persembahan:</p>
-    <div style="display:grid;gap:6px;margin:8px 0">
-      <button onclick="pickShrineOffer(${idx},'heal_25')" style="display:flex;align-items:center;gap:8px;justify-content:center">${ic('heart','#ffb0b0')} Doa Penyembuhan (+25 HP)</button>
-      <button ${d.hp<=15?'disabled':''} onclick="pickShrineOffer(${idx},'risk_material')" style="display:flex;align-items:center;gap:8px;justify-content:center">${ic('shard','#b8e0c2')} Tumbal Kristal (\u221215 HP \u2192 +1 Serpihan)</button>
-      <button onclick="pickShrineOffer(${idx},'lore_fragment')" style="display:flex;align-items:center;gap:8px;justify-content:center">${ic('map','#ffd84a')} Penerangan Ruang (Ungkap jalur EXIT)</button>
-    </div>
-    <button onclick="DG.pause=0;cl()">Tinggalkan</button>`);
-}
-function pickShrineOffer(idx,offerType){
-  const d=DG;if(!d||!d.items[idx])return;
-  const res=(typeof ExplorerEngine!=='undefined')?ExplorerEngine.resolveShrineOffer(offerType,d):{outcome:'none',hp:d.hp};
-  d.items[idx].o=1;
-  if(offerType==='heal_25'){if(typeof PixelVFX!=='undefined'&&PixelVFX.spawnHealAura)PixelVFX.spawnHealAura(d.x*TS,d.y*TS);toast('+25 HP dipulihkan!');}
-  else if(offerType==='risk_material'&&res.outcome==='gained_material_lost_hp'){toast('\u221215 HP, memperoleh +1 Serpihan!');save();}
-  else if(offerType==='lore_fragment'){for(let y=d.ex.y-4;y<=d.ex.y+4;y++)for(let x=d.ex.x-4;x<=d.ex.x+4;x++)if(d.exp[y]&&d.exp[y][x]!==undefined)d.exp[y][x]=1;toast('Pintu EXIT terungkap di minimap!');}
-  d.pause=0;cl();
-}
-function openRiddleChestModal(idx){
-  const d=DG,it=d&&d.items[idx];if(!it||it.o)return;
-  d.pause=1;
-  const ic=(nm,col)=>((typeof MathgicIcons!=='undefined'&&MathgicIcons.ico)?MathgicIcons.ico(nm,15,col):'');
-  const p=it.pr||mkE(d.c,d.t,'C');it.pr=p;
-  const body=p.k==='ch'
-    ?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0">${p.o.map((o,i)=>`<button onclick="submitRiddleAnswer(${idx},'${String(o).replace(/'/g,"\\'")}')">${o}</button>`).join('')}</div>`
-    :`<div style="display:flex;gap:6px;margin:8px 0"><input id="riddle-inp" type="text" placeholder="Jawabanmu..." style="flex:1;padding:6px 8px;border-radius:3px"><button onclick="submitRiddleAnswer(${idx},document.getElementById('riddle-inp').value)">Buka Peti</button></div>`;
-  pn(`<h3 style="display:flex;align-items:center;justify-content:center;gap:7px;color:#5c2f10">${ic('chest','#5c2f10')} Peti Teka-Teki Kuno</h3><p><small style="color:#234975;font-weight:700">Tanpa batas waktu · Salah menjawab = 0 penalti HP!</small></p>${p.svg||''}<p style="font-weight:700;margin:6px 0;color:#2a180c">${p.q}</p>${body}<button onclick="DG.pause=0;cl()">Tutup</button>`);
-}
-function submitRiddleAnswer(idx,ansStr){
-  const d=DG,it=d&&d.items[idx];if(!it)return;
-  const ok=chk(String(ansStr||''),it.pr);
-  if(typeof ExplorerEngine!=='undefined')ExplorerEngine.resolveRiddleChest(ok,d);
-  it.o=1;d.pause=0;cl();
-  if(ok){d.pts+=25;save();if(typeof PixelVFX!=='undefined'&&PixelVFX.spawnCollectBurst)PixelVFX.spawnCollectBurst((it.x+.5)*TS,(it.y+.5)*TS,'gold');toast('Teka-teki benar! +1 Serpihan & +25 Poin');}
-  else{toast('Kurang tepat (0 kerusakan HP). Tetap aman!');}
-}
 function go(t){cl(null,true);DG=newDG(t);K.l=K.r=K.u=K.d=0;scr='dg';setScr('dg');buildH();cardsR();ansR();devr();if(typeof Overlay!=='undefined'&&Overlay.startDungeonExplorationTutorial&&typeof S!=='undefined'&&!S.seenTutDungeon){setTimeout(()=>{if(scr==='dg'&&typeof DG!=='undefined'&&DG&&!DG.over&&!MO)Overlay.startDungeonExplorationTutorial();},250);}}
 const los=(a,b,g)=>{const n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/.4);for(let i=1;i<n;i++)if(blk(g,a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n))return 0;return 1};
 function getMods(){
@@ -2968,8 +2911,6 @@ if(mods&&mods.regenPer4Sec&&!fz&&d.hp>0&&d.hp<100){d.regenTimer=(d.regenTimer||0
 if(mods&&mods.regenPer6Sec&&!fz&&d.hp>0&&d.hp<100){d.wardrobeRegenTimer=(d.wardrobeRegenTimer||0)+dt;if(d.wardrobeRegenTimer>=6){d.wardrobeRegenTimer-=6;d.hp=Math.min(100,d.hp+mods.regenPer6Sec)}}
 const tx=Math.floor(d.x),ty=Math.floor(d.y);for(let y=ty-7;y<=ty+7;y++)for(let x=tx-7;x<=tx+7;x++)if(d.g[y]&&d.g[y][x]!==undefined&&Math.hypot(x+.5-d.x,y+.5-d.y)<6.5)d.exp[y][x]=1;
 const ch=d.items.find(i=>i.k=='ch'&&!i.o&&Math.hypot(i.x+.5-d.x,i.y+.5-d.y)<.7);if(ch&&!fz){d.cp+=dt;tip('chest','Tahan di dekat peti untuk membukanya!');if(d.cp>=1.5){ch.o=1;const chPts=Math.round(ch.v*(mods?mods.chestBonusMult:1));d.pts+=chPts;if(mods&&mods.chestBonusMult>1&&typeof S!=='undefined'){S.mat=(S.mat||0)+1;toast('+'+chPts+' poin · +1 Serpihan')}else toast('+'+chPts+' poin');fxB((ch.x+.5)*TS,(ch.y+.5)*TS,'#ffd84a',22,110,.8);d.cp=0}}else d.cp=0;
-const expIdx=d.items.findIndex(i=>(i.k=='shrine'||i.k=='riddle')&&!i.o&&Math.hypot(i.x+.5-d.x,i.y+.5-d.y)<.85);
-if(expIdx>=0&&!fz){d.shrineHold=(d.shrineHold||0)+dt;tip('explorer','Tekan [E] atau tahan sebentar untuk berinteraksi!');if(d.shrineHold>=0.5){d.shrineHold=0;if(d.items[expIdx].k==='shrine')openShrineModal(expIdx);else openRiddleChestModal(expIdx);return;}}else d.shrineHold=0;
 d.items.forEach(i=>{if(i.o||i.x!=tx||i.y!=ty)return;if(i.k=='tr'){if(mods&&mods.trapImmuneOnce&&!d.trapShieldUsed){d.trapShieldUsed=1;i.o=1;toast('Mahkota Eudoxus menahan jebakan pertama!')}else if(T_>d.tc){d.tc=T_+1;dmg(d,10)}}else if(i.k=='hp'){i.o=1;fxB((i.x+.5)*TS,(i.y+.5)*TS,'#6bcb77',14,80,.7);if(typeof PixelVFX!=='undefined'&&PixelVFX.spawnHealAura)PixelVFX.spawnHealAura(d.x*TS,d.y*TS);Sfx.play('chime');d.hp=Math.min(100,d.hp+25)}});if(d.over)return;
 if(!fz&&Math.hypot(d.ex.x+.5-d.x,d.ex.y+.5-d.y)<.7){tip('exit','Pintu keluar! Tahan di sini untuk kabur dan menyimpan poin.');d.ec+=dt;if(d.ec>=1.5)return endDG(1)}else d.ec=0;
 d.sp-=dt;if(spMul>0&&d.sp<=0){d.sp=(12-9*Math.min(1,T_/300))/(CD.ts[d.tempo]*spMul);spawnRand(d)}
@@ -3219,7 +3160,7 @@ function buildH(){
     : ((typeof UILayoutConfig!=='undefined'&&UILayoutConfig.CONFIG&&UILayoutConfig.CONFIG.ELEMENTS&&UILayoutConfig.CONFIG.ELEMENTS.dungeonHud)?UILayoutConfig.CONFIG.ELEMENTS.dungeonHud.minimapBox:null);
   const mmTop=mmDef&&mmDef.y!=null?mmDef.y:58;
   const mmLeft=mmDef&&mmDef.x!=null?mmDef.x:8;
-  $('#dh').innerHTML=`<header id="dg-top" data-ui-el="dungeonHud.topBar" style="position:absolute;top:6px;left:8px;right:8px;height:48px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:4;gap:8px"><div class="wood vitals" id="vitals" data-ui-el="dungeonHud.vitalsPanel" style="pointer-events:auto"><label>HP</label><div class="bar" data-ui-el="dungeonHud.hpBar" style="height:10px"><i id="hpb" style="width:${d.hp}%;background:#6bcb77"></i></div><b class="num" id="hpTxt"><span id="hpn">${Math.ceil(d.hp)}</span>/100</b><label>DASH</label><div class="bar" data-ui-el="dungeonHud.dashBar" style="height:8px"><i id="dsb" style="width:${100-Math.max(0,d.dash)/3*100}%;background:var(--dash)"></i></div><span style="font-size:10px;color:var(--brass-hi);text-align:right;opacity:0.8">⇧</span></div><div class="sheet hscroll" data-ui-el="dungeonHud.statusBanner" style="height:44px;padding:2px 32px;gap:16px;pointer-events:auto"><div class="stat" data-ui-el="dungeonHud.targetStat"><b class="num"><span id="cpt">${d.pts}</span> <i>/ <span id="goal">${CD.thr[d.t]}</span></i></b><small>Target</small></div><div class="stat" data-ui-el="dungeonHud.timerStat"><b class="num" id="tmv">0:00</b><small>Waktu</small></div><div class="threat" data-ui-el="dungeonHud.threatMeter"><div class="h"><span>Ancaman</span><b id="tempo">${CD.tn[d.tempo]} ${multText}</b></div><div class="bar" style="height:6px"><i id="thb" style="width:0;background:#d9822b"></i></div></div></div><div class="menu" data-ui-el="dungeonHud.actionMenu" style="pointer-events:auto">${hintBtn}<button class="wood" onclick="pause()" style="height:32px;padding:0 10px;font-size:11px;font-weight:800">Jeda (P)</button><button class="wood" onclick="dgQuit()" style="height:32px;padding:0 10px;font-size:11px;font-weight:800">Keluar</button></div></header><div id="dg-hint-banner" data-ui-el="dungeonHud.hintBanner" style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:#f3e5c8;border:2px solid #3b2313;color:#5c2f10;padding:4px 12px;border-radius:0;box-shadow:3px 3px 0 #160b04;font-size:10px;font-weight:700;pointer-events:none;z-index:4;max-width:calc(100% - 24px);text-align:center">Kalahkan musuh &amp; menuju portal EXIT sebelum HP habis! | [E] Kuil/Peti | [F] Kabur</div><div id="dg-mm-box" data-ui-el="dungeonHud.minimapBox" class="wood" style="position:absolute;top:${mmTop}px;left:${mmLeft}px;padding:3px;border-radius:0;box-shadow:3px 3px 0 #160b04;z-index:4;pointer-events:auto;display:${mmDisp}"><canvas id=mm data-ui-el="dungeonHud.minimapCanvas" width=120 height=90 style="width:120px;height:90px;background:#031119;border:2px solid #8b5e3c;border-radius:0;display:block"></canvas></div><div id="dg-combat" data-ui-el="dungeonHud.combatPanel" class="sheet" style="position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:min(720px,calc(100% - 16px));max-height:calc(100% - 66px);overflow-y:auto;overflow-x:hidden;z-index:10;padding:8px 12px 6px;box-sizing:border-box;border-radius:0;box-shadow:4px 4px 0 #160b04;display:none;background:var(--sheet);border:2px solid #3b2313"><div id="cards" style="margin-bottom:6px"></div><div id="ans"></div></div><div id=cx data-ui-el="dungeonHud.codexDrawer" class="sheet vscroll" style="display:none;position:absolute;right:8px;left:auto;top:58px;width:min(264px,calc(100% - 16px));box-sizing:border-box;max-height:calc(100% - 70px);overflow-y:auto;z-index:16;padding:12px 12px 18px"></div>`;
+  $('#dh').innerHTML=`<header id="dg-top" data-ui-el="dungeonHud.topBar" style="position:absolute;top:6px;left:8px;right:8px;height:48px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:4;gap:8px"><div class="wood vitals" id="vitals" data-ui-el="dungeonHud.vitalsPanel" style="pointer-events:auto"><label>HP</label><div class="bar" data-ui-el="dungeonHud.hpBar" style="height:10px"><i id="hpb" style="width:${d.hp}%;background:#6bcb77"></i></div><b class="num" id="hpTxt"><span id="hpn">${Math.ceil(d.hp)}</span>/100</b><label>DASH</label><div class="bar" data-ui-el="dungeonHud.dashBar" style="height:8px"><i id="dsb" style="width:${100-Math.max(0,d.dash)/3*100}%;background:var(--dash)"></i></div><span style="font-size:10px;color:var(--brass-hi);text-align:right;opacity:0.8">⇧</span></div><div class="sheet hscroll" data-ui-el="dungeonHud.statusBanner" style="height:44px;padding:2px 32px;gap:16px;pointer-events:auto"><div class="stat" data-ui-el="dungeonHud.targetStat"><b class="num"><span id="cpt">${d.pts}</span> <i>/ <span id="goal">${CD.thr[d.t]}</span></i></b><small>Target</small></div><div class="stat" data-ui-el="dungeonHud.timerStat"><b class="num" id="tmv">0:00</b><small>Waktu</small></div><div class="threat" data-ui-el="dungeonHud.threatMeter"><div class="h"><span>Ancaman</span><b id="tempo">${CD.tn[d.tempo]} ${multText}</b></div><div class="bar" style="height:6px"><i id="thb" style="width:0;background:#d9822b"></i></div></div></div><div class="menu" data-ui-el="dungeonHud.actionMenu" style="pointer-events:auto">${hintBtn}<button class="wood" onclick="pause()" style="height:32px;padding:0 10px;font-size:11px;font-weight:800">Jeda (P)</button><button class="wood" onclick="dgQuit()" style="height:32px;padding:0 10px;font-size:11px;font-weight:800">Keluar</button></div></header><div id="dg-hint-banner" data-ui-el="dungeonHud.hintBanner" style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:#f3e5c8;border:2px solid #3b2313;color:#5c2f10;padding:4px 12px;border-radius:0;box-shadow:3px 3px 0 #160b04;font-size:10px;font-weight:700;pointer-events:none;z-index:4;max-width:calc(100% - 24px);text-align:center">Kalahkan musuh &amp; menuju portal EXIT sebelum HP habis! | [F] Kabur</div><div id="dg-mm-box" data-ui-el="dungeonHud.minimapBox" class="wood" style="position:absolute;top:${mmTop}px;left:${mmLeft}px;padding:3px;border-radius:0;box-shadow:3px 3px 0 #160b04;z-index:4;pointer-events:auto;display:${mmDisp}"><canvas id=mm data-ui-el="dungeonHud.minimapCanvas" width=120 height=90 style="width:120px;height:90px;background:#031119;border:2px solid #8b5e3c;border-radius:0;display:block"></canvas></div><div id="dg-combat" data-ui-el="dungeonHud.combatPanel" class="sheet" style="position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:min(720px,calc(100% - 16px));max-height:calc(100% - 66px);overflow-y:auto;overflow-x:hidden;z-index:10;padding:8px 12px 6px;box-sizing:border-box;border-radius:0;box-shadow:4px 4px 0 #160b04;display:none;background:var(--sheet);border:2px solid #3b2313"><div id="cards" style="margin-bottom:6px"></div><div id="ans"></div></div><div id=cx data-ui-el="dungeonHud.codexDrawer" class="sheet vscroll" style="display:none;position:absolute;right:8px;left:auto;top:58px;width:min(264px,calc(100% - 16px));box-sizing:border-box;max-height:calc(100% - 70px);overflow-y:auto;z-index:16;padding:12px 12px 18px"></div>`;
   if(typeof UILayoutConfig!=='undefined'&&UILayoutConfig.applyElements)UILayoutConfig.applyElements(document.getElementById('dh'));
 }
 function cdxD(forceOpen){
@@ -3234,7 +3175,7 @@ function cdxD(forceOpen){
 function drawD(t){const d=DG,cx=Math.max(0,Math.min(d.W*TS-VW,d.x*TS-VW/2)),cy=Math.max(0,Math.min(d.H*TS-VH,d.y*TS-VH/2)),x0=Math.floor(cx/TS),y0=Math.floor(cy/TS),vs=(x,y)=>Math.hypot(x-d.x,y-d.y)<6.5;d.cam=[cx,cy];const dBiome=(typeof MapTilemap!=='undefined'&&MapTilemap.getDungeonBiome)?MapTilemap.getDungeonBiome(d.c):{voidBg:'#07040f',wallBody:'#4a3a5c',wallTop:'#6a5a7c',wallMortar:'#382a48',wallBase:'#2c2038',floorA:'#2e2540',floorB:'#2a213a',mmWall:'#4a3a5c',mmFloor:'#6a5a8a'};X.fillStyle=dBiome.voidBg;X.fillRect(0,0,VW,VH);X.textAlign='center';
 const sec=(t>=100?t/1000:(t||0));
 for(let y=y0;y<=y0+12&&y<d.H;y++)for(let x=x0;x<=x0+20&&x<d.W;x++){if(!d.exp[y][x])continue;const sx=x*TS-cx,sy=y*TS-cy;if(typeof MapTilemap!=='undefined'&&MapTilemap.drawDungeonTile){MapTilemap.drawDungeonTile(X,x,y,sx,sy,d.c,!!d.g[y][x],vs(x+.5,y+.5));}else{if(d.g[y][x]){rc(sx,sy,TS,TS,dBiome.wallBody);rc(sx,sy,TS,4,dBiome.wallTop);rc(sx,sy+15,TS,2,dBiome.wallMortar);rc(sx+((y&1)?8:20),sy+4,2,11,dBiome.wallMortar);rc(sx+((y&1)?20:8),sy+17,2,15,dBiome.wallMortar);rc(sx,sy+TS-3,TS,3,dBiome.wallBase)}else{rc(sx,sy,TS,TS,(x+y)%2?dBiome.floorA:dBiome.floorB);const h=(x*73856093^y*19349663)>>>0;if(h%4==0)rc(sx+h%26+2,sy+(h>>6)%26+2,3,2,'rgba(255,255,255,.07)');rc(sx,sy,TS,1,'rgba(0,0,0,.2)');rc(sx,sy,1,TS,'rgba(0,0,0,.2)')}if(!vs(x+.5,y+.5))rc(sx,sy,TS,TS,'rgba(0,0,12,.55)')}}
-d.items.forEach(i=>{if(!d.exp[i.y][i.x]||i.o)return;const sx=i.x*TS-cx,sy=i.y*TS-cy;if(i.k=='ch'){if(typeof MathgicIcons!=='undefined'&&MathgicIcons.drawChest)MathgicIcons.drawChest(X,sx,sy,sec);else{rc(sx+5,sy+10,22,16,'#c8902a');rc(sx+5,sy+10,22,5,'#e8b040');rc(sx+14,sy+16,4,5,'#442')}}else if(i.k=='shrine'){if(typeof MathgicIcons!=='undefined'&&MathgicIcons.drawShrine)MathgicIcons.drawShrine(X,sx,sy,sec);else{const p=Math.sin(sec*4)*2;rc(sx+6,sy+14,20,14,'#4c5e56');rc(sx+10,sy+10,12,6,'#738c80');rc(sx+12,sy+3+p,8,9,'#6bcb77');rc(sx+14,sy+5+p,4,5,'#f2ffd8')}}else if(i.k=='riddle'){if(typeof MathgicIcons!=='undefined'&&MathgicIcons.drawRiddleChest)MathgicIcons.drawRiddleChest(X,sx,sy,sec);else{rc(sx+5,sy+10,22,16,'#4b2e83');rc(sx+5,sy+10,22,5,'#d4a017');rc(sx+14,sy+16,4,5,'#ffd84a');X.fillStyle='#ffd84a';X.font='bold 10px monospace';X.fillText('?',sx+16,sy+8)}}else if(i.k=='tr'){if(typeof MathgicIcons!=='undefined'&&MathgicIcons.drawSpikes)MathgicIcons.drawSpikes(X,sx,sy,sec);else{for(let k=0;k<3;k++){rc(sx+4+k*9,sy+16,6,10,'#bbb');rc(sx+6+k*9,sy+12,2,4,'#ddd')}}}else{if(typeof MathgicIcons!=='undefined'&&MathgicIcons.drawPotion)MathgicIcons.drawPotion(X,sx,sy,sec);else{rc(sx+12,sy+8,8,16,'#38c172');rc(sx+8,sy+12,16,8,'#38c172')}}});
+d.items.forEach(i=>{if(!d.exp[i.y][i.x]||i.o)return;const sx=i.x*TS-cx,sy=i.y*TS-cy;if(i.k=='ch'){if(typeof MathgicIcons!=='undefined'&&MathgicIcons.drawChest)MathgicIcons.drawChest(X,sx,sy,sec);else{rc(sx+5,sy+10,22,16,'#c8902a');rc(sx+5,sy+10,22,5,'#e8b040');rc(sx+14,sy+16,4,5,'#442')}}else if(i.k=='tr'){if(typeof MathgicIcons!=='undefined'&&MathgicIcons.drawSpikes)MathgicIcons.drawSpikes(X,sx,sy,sec);else{for(let k=0;k<3;k++){rc(sx+4+k*9,sy+16,6,10,'#bbb');rc(sx+6+k*9,sy+12,2,4,'#ddd')}}}else{if(typeof MathgicIcons!=='undefined'&&MathgicIcons.drawPotion)MathgicIcons.drawPotion(X,sx,sy,sec);else{rc(sx+12,sy+8,8,16,'#38c172');rc(sx+8,sy+12,16,8,'#38c172')}}});
 const ex=d.ex;if(d.exp[ex.y][ex.x]){const sx=ex.x*TS-cx,sy=ex.y*TS-cy;if(typeof MathgicIcons!=='undefined'&&MathgicIcons.drawExit)MathgicIcons.drawExit(X,sx,sy,sec);else{const p=Math.sin(sec*4)*2;rc(sx+4,sy+4,24,24,'rgba(255,216,74,.35)');rc(sx+8-p/2,sy+8-p/2,16+p,16+p,'#ffd84a');X.fillStyle='#000';X.font='bold 8px "Press Start 2P",monospace';X.fillText('EXIT',sx+16,sy+20)}}
 if(d.exp[d.ex.y][d.ex.x]){
   if(!d.exitSeen){d.exitSeen=1;toast('Pintu EXIT ditemukan!');}
@@ -3255,8 +3196,6 @@ const isMoving=!!((K.l||K.r||K.u||K.d)&&!d.fz);
 const heroDir=(d.dir&&Array.isArray(d.dir))?(d.dir[0]<-0.3?-1:d.dir[0]>0.3?1:1):1;
 if(typeof Sprites!=='undefined')Sprites.drawHero(X,px,py,sec,{...d,mv:isMoving?1:0,dir:heroDir,face:(K.u?'b':(d.face||'f')),dash:d.dashT>0});else hero(px,py,sec,d);X.globalAlpha=1;if(d.fz){X.strokeStyle='#e85d5d';X.lineWidth=2;X.beginPath();X.arc(px,py-6,22,0,6.283);X.stroke()}const pr=Math.max(d.cp,d.ec)/1.5;if(pr>0){rc(px-14,py-32,28,5,'#000');rc(px-14,py-32,28*pr,5,'#6bcb77')}
 if(typeof drawLowHpVignette==='function')drawLowHpVignette(X,d,sec);if(!SETTINGS.reducedMotion&&typeof MapTilemap!=='undefined'&&MapTilemap.drawDungeonAmbience)MapTilemap.drawDungeonAmbience(X,d.c,VW,VH,sec);
-const nearDgItem=d.items.find(i=>!i.o&&(i.k==='shrine'||i.k==='riddle')&&Math.hypot(i.x+0.5-d.x,i.y+0.5-d.y)<1.25);
-if(nearDgItem&&!d.pause){X.save();X.font='bold 12px "Pixellari","Perfect DOS VGA 437",monospace';const lbl=nearDgItem.k==='shrine'?'[E] Interaksi Kuil':'[E] Interaksi Peti';const w=X.measureText(lbl).width+12;rc(px-w/2,py-52,w,17,'rgba(20,10,30,0.88)');X.fillStyle='#ffd84a';X.fillText(lbl,px,py-39);X.restore();}
 if(typeof checkRoomDiscovery==='function')checkRoomDiscovery(d);if(typeof PixelVFX!=='undefined'&&PixelVFX.updateAndDraw)PixelVFX.updateAndDraw(X,0.016,d.cam||[0,0]);if(typeof CombatJuice!=='undefined'&&CombatJuice.updateAndDraw)CombatJuice.updateAndDraw(X,0.016,d.cam||[0,0]);
 const m=$('#mm');if(m){const q=m.getContext('2d');q.fillStyle=dBiome.voidBg||'#0b0618';q.fillRect(0,0,120,90);for(let y=0;y<d.H;y++)for(let x=0;x<d.W;x++)if(d.exp[y][x]){q.fillStyle=d.g[y][x]?(dBiome.mmWall||'#4a3a5c'):(dBiome.mmFloor||'#6a5a8a');q.fillRect(x*3,y*3,3,3)}
 if(d.exp[ex.y][ex.x]){q.fillStyle='#ffd84a';q.fillRect(ex.x*3-1,ex.y*3-1,5,5)}q.fillStyle='#4ff0ff';q.fillRect(d.x*3-1,d.y*3-1,4,4);const a=Math.atan2(ex.y+.5-d.y,ex.x+.5-d.x);q.strokeStyle='#ffd84a';q.beginPath();q.moveTo(d.x*3,d.y*3);q.lineTo(d.x*3+Math.cos(a)*14,d.y*3+Math.sin(a)*14);q.stroke()}

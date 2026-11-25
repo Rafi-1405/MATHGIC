@@ -195,7 +195,7 @@ function createEnv(opts = {}) {
 
   const preLiveModules = [
     '60_prng.js', '50_flags.js', '51_event_log.js', '52_daykey.js', '53_bonus_cap.js',
-    '54_quests.js', '55_affinity.js', '56_explorer.js',
+    '54_quests.js', '55_affinity.js',
     '59_pixelfx_vfx.js', '49_bartle_infinite_progression.js', '61_audio_synth.js',
     '62_combat_juice.js', '63_economy_progression.js',
     '66_mcoin_wardrobe.js', '67_progression_unlocks.js', '68_theta_companion.js', '69_dev_autoplay.js'
@@ -1740,78 +1740,6 @@ test('55 Pillar Affinity and Tier Star Rating', async () => {
   assert(star0 === 0, 'Incomplete run awards 0 stars');
 });
 
-test('56 Explorer Shrines, Riddle Chest, and Archetype Respec', async () => {
-  const { sandbox } = createEnv();
-
-  // 1. Shrine spawn rate: 35% +- 5% over 1,000 simulated uniform rolls
-  let shrineSpawns = 0;
-  for (let i = 0; i < 1000; i++) {
-    const val = (i % 100) / 100;
-    const spawned = vm.runInContext(`ExplorerEngine.shouldSpawnShrine(() => ${val})`, sandbox);
-    if (spawned) shrineSpawns++;
-  }
-  assert(shrineSpawns >= 300 && shrineSpawns <= 400, `Shrine spawn rate must be 35% +- 5% (got ${shrineSpawns}/1000)`);
-
-  // 2. Shrine offers
-  const healRes = vm.runInContext('ExplorerEngine.resolveShrineOffer("heal_25", { hp: 50 })', sandbox);
-  assert(healRes.hp === 75 && healRes.outcome === 'healed_25', 'Heal offer must restore 25 HP');
-
-  const riskRes = vm.runInContext('ExplorerEngine.resolveShrineOffer("risk_material", { hp: 40 })', sandbox);
-  assert(riskRes.hp === 25 && riskRes.outcome === 'gained_material_lost_hp', 'Risk offer must trade 15 HP for material');
-
-  // 3. Riddle chest: Wrong answer NEVER reduces HP
-  const wrongRiddle = vm.runInContext('ExplorerEngine.resolveRiddleChest(false, { hp: 80 })', sandbox);
-  assert(wrongRiddle.hp === 80, 'Wrong riddle chest answer must NEVER reduce HP (0 HP penalty)');
-  assert(wrongRiddle.outcome === 'wrong_zero_penalty', 'Wrong riddle chest outcome must be wrong_zero_penalty');
-
-  const correctRiddle = vm.runInContext('ExplorerEngine.resolveRiddleChest(true, { hp: 80 })', sandbox);
-  assert(correctRiddle.hp === 80 && correctRiddle.outcome === 'correct_reward_codex', 'Correct riddle awards codex/material with 0 damage');
-
-  // 4. Tool Archetypes: requires Tool Lv 3 + 1 free respec per continent
-  vm.runInContext(`
-    S.tools = [3, 1, 0];
-    S.bartle = {};
-  `, sandbox);
-  const branchOk = vm.runInContext('ExplorerEngine.chooseToolBranch(0, "Precision")', sandbox);
-  assert(branchOk === true, 'Choosing branch at Tool Lv 3 must succeed');
-
-  const branchFail = vm.runInContext('ExplorerEngine.chooseToolBranch(1, "Tempo")', sandbox);
-  assert(branchFail === false, 'Choosing branch below Tool Lv 3 must fail');
-
-  const respec1 = vm.runInContext('ExplorerEngine.respecContinentTools(0)', sandbox);
-  assert(respec1 === true, 'First respec on continent 0 must succeed');
-  const respec2 = vm.runInContext('ExplorerEngine.respecContinentTools(0)', sandbox);
-  assert(respec2 === false, 'Second respec on continent 0 must fail (1 free respec per continent)');
-
-  // 5. Live dungeon integration: riddle chests & shrines spawn and resolve cleanly
-  const { sandbox: liveExp } = createEnv({ liveOrder: true });
-  const expCheck = vm.runInContext(`
-    EX = bld(0);
-    let sawShrine = false, sawRiddle = false;
-    for (let k = 0; k < 20; k++) {
-      const d = newDG(0);
-      if (d.items.some(i => i.k === 'shrine')) sawShrine = true;
-      if (d.items.some(i => i.k === 'riddle')) sawRiddle = true;
-      if (sawShrine && sawRiddle) { DG = d; break; }
-    }
-    const rIdx = DG.items.findIndex(i => i.k === 'riddle');
-    DG.hp = 80;
-    const mat0 = S.mat;
-    openRiddleChestModal(rIdx);
-    const riddleModalHasZeroPenalty = document.getElementById('pn').innerHTML.includes('0 penalti');
-    submitRiddleAnswer(rIdx, 'DEFINITELY_WRONG_XYZ');
-    const hpAfterWrong = DG.hp;
-    const sIdx = DG.items.findIndex(i => i.k === 'shrine');
-    if (sIdx >= 0) {
-      pickShrineOffer(sIdx, 'heal_25');
-    }
-    ({ sawShrine, sawRiddle, riddleModalHasZeroPenalty, hpAfterWrong, hpAfterShrine: DG.hp, mat0 });
-  `, liveExp);
-  assert(expCheck.sawShrine && expCheck.sawRiddle, 'live newDG() must spawn both Explorer shrines and riddle chests');
-  assert(expCheck.riddleModalHasZeroPenalty && expCheck.hpAfterWrong === 80, 'Wrong riddle chest answer in live modal must deal 0 HP damage');
-  assert(expCheck.hpAfterShrine === 100, 'Picking heal_25 shrine offer in live dungeon must restore HP');
-});
-
 test('59 PixelFX Procedural Effects Engine', async () => {
   const { sandbox } = createEnv();
 
@@ -3261,7 +3189,7 @@ test('96 Cutscene Player-Controlled Narrative Pacing, Animation Duration Lock, A
 });
 
 // ------------------- STRIP SAFETY TESTS -------------------
-const REMOVED_GLOBALS = ['Hairline', 'SocialEngine', 'SocialGuild', 'KillerEngine', 'BossRematch', 'spawnShatterFatality'];
+const REMOVED_GLOBALS = ['Hairline', 'SocialEngine', 'SocialGuild', 'KillerEngine', 'BossRematch', 'spawnShatterFatality', 'ExplorerEngine'];
 
 test('97 old save with removed keys loads cleanly and preserves core progress', () => {
   const fixturePath = path.resolve(__dirname, 'tests', 'fixtures', 'save_full_v2.json');
