@@ -197,7 +197,7 @@ function createEnv(opts = {}) {
     '60_prng.js', '50_flags.js', '51_event_log.js', '52_daykey.js', '53_bonus_cap.js',
     '54_quests.js', '55_affinity.js',
     '59_pixelfx_vfx.js', '49_bartle_infinite_progression.js', '61_audio_synth.js',
-    '62_combat_juice.js', '63_economy_progression.js',
+    '62_combat_juice.js',
     '66_mcoin_wardrobe.js', '67_progression_unlocks.js', '68_theta_companion.js', '69_dev_autoplay.js'
   ];
   const updateDir = path.resolve(__dirname, 'updateJS');
@@ -1492,24 +1492,12 @@ test('49 Infinite Progression Engine adhering to Bartle Taxonomy and Global Symm
   assert(affObj && affObj.xp === 450 && affObj.level === 4, 'Affinity XP & level must be stored under p0 object');
   assert(affNumeric === undefined, 'Legacy numeric affinity[0] key must not be written');
 
-  // 4. Test Achiever/Explorer: Unified Shop, Bag & Skill Tree modal
-  vm.runInContext('S.mat = 50; InfiniteProgression.buyItem("relic_potion")', sandbox);
-  const potionQty = vm.runInContext('EconomyProgression.getOwnedCount("rel_time_potion")', sandbox);
-  assert(potionQty === 1, 'Purchased potion must be in unified owned schema');
-  assert(vm.runInContext('S.mat', sandbox) === 35, 'Item cost must be correctly deducted');
-
-  vm.runInContext('InfiniteProgression.openShop()', sandbox);
-  const pn = sandbox.document.getElementById('pn');
-  assert(pn.innerHTML.includes('grid-template-columns:1fr 1fr'), 'Shop modal must enforce balanced 2-column grid');
-  assert(pn.innerHTML.includes('Tas & Perlengkapan') && pn.innerHTML.includes('Pohon Keahlian'), 'Unified shop must expose Bag and Skill Tree tabs');
-  vm.runInContext('InfiniteProgression.openShop("skills")', sandbox);
-  assert(pn.innerHTML.includes('Cabang Sinus') && pn.innerHTML.includes('Cabang Cosinus'), 'Skills tab must render 3x3 Skill Tree inside modal');
-
   // 5. Test Explorer: Hero Specialization Archetypes
   vm.runInContext('InfiniteProgression.setArchetype("trigonist")', sandbox);
   assert(vm.runInContext('InfiniteProgression.ensureState().archetype', sandbox) === 'trigonist', 'Archetype must update to trigonist');
 
   vm.runInContext('InfiniteProgression.openArchetypes()', sandbox);
+  const pn = sandbox.document.getElementById('pn');
   assert(pn.innerHTML.includes('grid-template-columns:1fr 1fr 1fr'), 'Archetypes must enforce balanced 3-column grid');
 
   // 8. Test Full-Screen Peta Dunia & Compass Pause Progression Navigation
@@ -1881,96 +1869,6 @@ test('79 CombatJuice: hit-stop micro-freeze and floating text rendering', () => 
   liveSb.PixelVFX.spawnCollectBurst(480, 320, 'gold');
   liveSb.PixelVFX.updateAndDraw(pxCtx, 0.016, [320, 160]);
   assert(pixelRects.length > 0 && pixelRects.every(r => Math.abs(r.x - 160) < 30 && Math.abs(r.y - 160) < 30), 'PixelVFX must subtract cam once during draw');
-});
-
-// 80: EconomyProgression - Buy/Sell Shop, Equipment Slots, and Skill Tree
-test('80 EconomyProgression: buy/sell relics, equipment slots, and skill tree', () => {
-  const { sandbox } = createEnv();
-  assert(typeof sandbox.EconomyProgression !== 'undefined', 'EconomyProgression module must be defined');
-
-  vm.runInContext(`
-    S.mat = 150;
-    S.tools = [3, 3, 3, 3, 3];
-    EconomyProgression.ensureEconomyState();
-  `, sandbox);
-
-  const catalog = sandbox.EconomyProgression.getCatalog();
-  assert(catalog.length === 12, 'Catalog must contain 12 distinct relics across tiers');
-
-  // Buy relic
-  const buyRes = vm.runInContext("EconomyProgression.buyRelic('rel_angle_charm')", sandbox);
-  assert(buyRes.success === true, 'buyRelic must succeed when player has sufficient Serpihan');
-  const matAfterBuy = vm.runInContext('S.mat', sandbox);
-  assert(matAfterBuy === 125, 'buyRelic must deduct relic price (150 - 25 = 125)');
-
-  // Equip relic
-  const itemUid = vm.runInContext('S.bartle.owned[0].uid', sandbox);
-  const equipRes = vm.runInContext(`EconomyProgression.equipItem('${itemUid}')`, sandbox);
-  assert(equipRes.success === true, 'equipItem must equip accessory to slot');
-  const accItem = vm.runInContext('S.bartle.equipment.accessory', sandbox);
-  assert(accItem !== null, 'Accessory slot must be occupied');
-
-  // Unequip relic
-  const unequipRes = vm.runInContext("EconomyProgression.unequipItem('accessory')", sandbox);
-  assert(unequipRes.success === true, 'unequipItem must unequip item');
-
-  // Sell item
-  const sellRes = vm.runInContext(`EconomyProgression.sellItem('${itemUid}')`, sandbox);
-  assert(sellRes.success === true, 'sellItem must succeed');
-  const matAfterSell = vm.runInContext('S.mat', sandbox);
-  assert(matAfterSell > 125, 'sellItem must refund Serpihan');
-
-  // Skill tree upgrade
-  const upRes = vm.runInContext("EconomyProgression.upgradeSkill('sinus')", sandbox);
-  assert(upRes.success === true, 'upgradeSkill must succeed');
-  const sinLvl = vm.runInContext('S.bartle.skills.sinus', sandbox);
-  assert(sinLvl === 1, 'Sinus skill level must be 1');
-
-  // Verify live load() migration from legacy object/array S.bartle.inventory + combat bonuses
-  const { sandbox: liveEco } = createEnv({ liveOrder: true });
-  vm.runInContext(`
-    const legacyObjSave = fresh();
-    legacyObjSave.bartle = { inventory: { relic_potion: 2 }, skills: { sinus: 1, cosinus: 0, tangen: 0 } };
-    localStorage.setItem('mathgic3', JSON.stringify(legacyObjSave));
-    const migrated = load();
-    S = migrated;
-    S.mat = 100;
-    const charmBuy = EconomyProgression.buyRelic('rel_angle_charm');
-    EconomyProgression.equipItem(charmBuy.entry.uid);
-  `, liveEco);
-  assert(vm.runInContext('EconomyProgression.getOwnedCount("rel_time_potion")', liveEco) === 2, 'load() must migrate legacy object inventory quantities into owned');
-  assert(vm.runInContext('S.bartle.inventory === undefined', liveEco), 'load() migration must remove deprecated S.bartle.inventory');
-
-  // Verify live combat wiring: enemyDelay +1.5s from Sinus Lv1, Ramuan Waktu +5s, Jimat Sudut shield absorption, & kill shard reward
-  const combatCheck = vm.runInContext(`
-    EX = bld(0);
-    DG = newDG(0);
-    const e0 = DG.en[0];
-    e0.eng = 1;
-    e0.at = 10;
-    const baseDelay = CD.E[e0.ty].ai * CD.ta[DG.tempo];
-    const moddedDelay = enemyDelay(DG, e0);
-    useTimePotion();
-    const afterPotAt = e0.at;
-    const hpBeforeHit = DG.hp;
-    dmg(DG, 20);
-    const hpAfterShield = DG.hp;
-    const matBeforeKill = S.mat;
-    e0.hp = 1;
-    DG.sel = e0.id;
-    fin(e0, true, String(e0.pr.ans || '1'), String(e0.pr.ans || '1'));
-    ({ baseDelay, moddedDelay, afterPotAt, hpBeforeHit, hpAfterShield, matBeforeKill, matAfterKill: S.mat, remPots: EconomyProgression.getOwnedCount('rel_time_potion') });
-  `, liveEco);
-  assert(Math.abs(combatCheck.moddedDelay - (combatCheck.baseDelay + 1.5)) < 0.01, 'Sinus Lv1 must add +1.5s to live enemyDelay');
-  assert(combatCheck.afterPotAt === 15 && combatCheck.remPots === 1, 'useTimePotion must add +5s to engaged enemy timer and decrement potion');
-  assert(combatCheck.hpAfterShield === combatCheck.hpBeforeHit, 'Equipped rel_angle_charm must block 1st enemy hit in dmg()');
-  assert(combatCheck.matAfterKill > combatCheck.matBeforeKill, 'Defeating an enemy in live fin() must award Serpihan via KillerEngine bonus');
-
-  // Respec skills
-  const respecRes = vm.runInContext('EconomyProgression.respecSkills()', sandbox);
-  assert(respecRes.success === true, 'respecSkills must succeed and refund points');
-  const sinLvlAfter = vm.runInContext('S.bartle.skills.sinus', sandbox);
-  assert(sinLvlAfter === 0, 'Skills must be reset to 0');
 });
 
 // 83: User Requested Polish - Audio Drone Removal, Tree Foliage Overhaul, and Map-Scene Interconnection
@@ -2478,7 +2376,7 @@ test('89 Phase 5 QoL HUD, Journal Hub, mission tracking, dev gate, sync go(), co
   assert(navRes.mapOpened, 'Key M in world must open non-destructive Overlay map without leaving world');
   assert(navRes.journalOpened, 'Overlay.openJournalHub() must open unified FieldWindow');
   assert(navRes.hubHtml.includes('field-win-shell'), 'Journal Hub must render inside unified brown-paper FieldWindow chrome');
-  ['Kodeks', 'Revisi', 'Lemari', 'Relik', 'Theta'].forEach(label => {
+  ['Kodeks', 'Revisi', 'Lemari', 'Theta'].forEach(label => {
     assert(navRes.hubHtml.includes(label), `FieldWindow must include tab ${label}`);
   });
   assert(!navRes.hubHtml.includes('Daftar Prestasi'), 'FieldWindow must strictly exclude Compass-only Daftar Prestasi');
@@ -3081,7 +2979,7 @@ test('95 Strict Compass vs Outside-Compass UI Separation, FieldWindow Tabs/Minim
     assert(!res.menuIds.includes(fid), `Compass MENU_ITEMS/PAUSE_ITEMS must not contain Outside-Compass id: ${fid}`);
     assert(!mainMenuSrc.includes(`id: '${fid}'`), `main_menu.js source must not declare ${fid}`);
   });
-  ['codex', 'mistakes', 'wardrobe', 'shop', 'theta'].forEach(tid => {
+  ['codex', 'mistakes', 'wardrobe', 'theta'].forEach(tid => {
     const tc = res.tabChecks[tid];
     assert(tc && tc.hasShell && tc.activeAttr && tc.noCompassPanels && tc.isOpen, `FieldWindow tab "${tid}" must render cleanly inside brown-paper chrome without Compass features`);
   });
@@ -3189,7 +3087,7 @@ test('96 Cutscene Player-Controlled Narrative Pacing, Animation Duration Lock, A
 });
 
 // ------------------- STRIP SAFETY TESTS -------------------
-const REMOVED_GLOBALS = ['Hairline', 'SocialEngine', 'SocialGuild', 'KillerEngine', 'BossRematch', 'spawnShatterFatality', 'ExplorerEngine'];
+const REMOVED_GLOBALS = ['Hairline', 'SocialEngine', 'SocialGuild', 'KillerEngine', 'BossRematch', 'spawnShatterFatality', 'ExplorerEngine', 'EconomyProgression'];
 
 test('97 old save with removed keys loads cleanly and preserves core progress', () => {
   const fixturePath = path.resolve(__dirname, 'tests', 'fixtures', 'save_full_v2.json');

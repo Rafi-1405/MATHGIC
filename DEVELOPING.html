@@ -540,7 +540,6 @@ input[type=text]{border-radius:0;transition:box-shadow .12s}input[type=text]:foc
 <script src="updateJS/49_bartle_infinite_progression.js"></script>
 <script src="updateJS/61_audio_synth.js"></script>
 <script src="updateJS/62_combat_juice.js"></script>
-<script src="updateJS/63_economy_progression.js"></script>
 <script src="updateJS/66_mcoin_wardrobe.js"></script>
 <script src="updateJS/67_progression_unlocks.js"></script>
 <script src="updateJS/68_theta_companion.js"></script>
@@ -849,7 +848,6 @@ const FieldWindow = (function () {
     { id: 'codex', label: 'Kodeks', title: 'Kodeks Rumus', featId: 'codex', ico: 'book' },
     { id: 'mistakes', label: 'Revisi', title: 'Revisi Kesalahan', featId: null, ico: 'scroll' },
     { id: 'wardrobe', label: 'Lemari', title: 'Lemari Arjuna', featId: 'wardrobe', ico: 'wardrobe' },
-    { id: 'shop', label: 'Relik', title: 'Toko Relik & Bakat', featId: 'relic_shop', ico: 'relic' },
     { id: 'theta', label: 'Theta', title: 'Panduan Theta', featId: null, ico: 'theta' }
   ];
   let _open = false;
@@ -965,7 +963,6 @@ const FieldWindow = (function () {
     if (norm === 'codex' && typeof cdx === 'function') cdx();
     else if (norm === 'mistakes' && typeof reviewBook === 'function') reviewBook();
     else if (norm === 'wardrobe' && typeof MCoinWardrobe !== 'undefined' && MCoinWardrobe.openWardrobe) MCoinWardrobe.openWardrobe();
-    else if (norm === 'shop' && typeof InfiniteProgression !== 'undefined' && InfiniteProgression.openShop) InfiniteProgression.openShop();
     else if (norm === 'theta' && typeof ThetaCompanion !== 'undefined' && ThetaCompanion.openGuide) ThetaCompanion.openGuide(null, { fromFieldWindow: true });
     return true;
   }
@@ -1515,9 +1512,6 @@ function migrateBartleSave(saveObj){
     };
   }else if(!saveObj.bartle.v||saveObj.bartle.v<1){
     saveObj.bartle.v=1;
-  }
-  if(typeof EconomyProgression!=='undefined'&&EconomyProgression.migrateSave){
-    EconomyProgression.migrateSave(saveObj);
   }
   if(typeof MCoinWardrobe!=='undefined'&&MCoinWardrobe.ensureState){
     MCoinWardrobe.ensureState(saveObj);
@@ -2873,7 +2867,7 @@ return d}
 function go(t){cl(null,true);DG=newDG(t);K.l=K.r=K.u=K.d=0;scr='dg';setScr('dg');buildH();cardsR();ansR();devr();if(typeof Overlay!=='undefined'&&Overlay.startDungeonExplorationTutorial&&typeof S!=='undefined'&&!S.seenTutDungeon){setTimeout(()=>{if(scr==='dg'&&typeof DG!=='undefined'&&DG&&!DG.over&&!MO)Overlay.startDungeonExplorationTutorial();},250);}}
 const los=(a,b,g)=>{const n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/.4);for(let i=1;i<n;i++)if(blk(g,a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n))return 0;return 1};
 function getMods(){
-  const base=(typeof EconomyProgression!=='undefined'&&EconomyProgression.getCombatModifiers)?EconomyProgression.getCombatModifiers():null;
+  const base=null;
   const wm=(typeof MCoinWardrobe!=='undefined'&&MCoinWardrobe.getWardrobeModifiers)?MCoinWardrobe.getWardrobeModifiers():null;
   if(!wm)return base;
   const m=base?Object.assign({},base):{extraThinkTime:0,noHintBonusMult:0,damageMult:1,moveSpeedMult:1,dashMult:1,regenPer4Sec:false};
@@ -2887,17 +2881,6 @@ function getMods(){
   return m;
 }
 function enemyDelay(d,e){const mods=getMods();return CD.E[e.ty].ai*CD.ta[d.tempo]+(mods?mods.extraThinkTime:0)+(d.timePotionBonus||0)}
-function useTimePotion(){
-  const d=DG;if(!d||d.pause||d.over)return;
-  if(typeof EconomyProgression==='undefined'||!EconomyProgression.consumeConsumable)return;
-  const res=EconomyProgression.consumeConsumable('rel_time_potion');
-  if(!res.success){toast('Ramuan Waktu habis!');return}
-  d.timePotionBonus=(d.timePotionBonus||0)+5;
-  d.en.forEach(z=>{if(z.eng)z.at+=5});
-  if(typeof Sfx!=='undefined'&&Sfx.play)Sfx.play('correct');
-  toast('Ramuan Waktu: +5s jeda serangan!');
-  cardsR();ansR();
-}
 function dmg(d,n,force){if(d.god||d.over)return;if(!force&&d.tm<d.inv)return;const mods=getMods();if(!force&&mods){if(mods.blockChance>0&&_rng()<mods.blockChance){toast('Aegis Sudut Apit menangkis serangan!');return}if(mods.angleShield&&!d.angleShieldUsed){d.angleShieldUsed=1;toast('Jimat Sudut menghalau serangan!');return}if(mods.damageMult<1)n=Math.max(1,Math.round(n*mods.damageMult));}d.hp=Math.max(0,d.hp-n);if(d.hp>0&&d.hp<25&&mods&&mods.healCrystal&&!d.healCrystalUsed){d.healCrystalUsed=1;d.hp=Math.min(100,d.hp+30);if(typeof PixelVFX!=='undefined'&&PixelVFX.spawnHealAura)PixelVFX.spawnHealAura(d.x*TS,d.y*TS);toast('Kristal Pemulih memulihkan +30 HP!');}if(d.hp<30)tip('low_hp','Darah kritis! Cari potion hijau untuk memulihkan HP.');d.taken+=n;shake(force?4:7);fxB(d.x*TS,d.y*TS-10,'#ff5a5a',12,100,.5);d.cp=0;d.ec=0;d.fx=d.tm+.2;if(d.hp<=0)endDG(0)}
 function spawnRand(d){if(d.en.length>=14)return;const t=d.tm,w=t<60?{G:10,F:1}:t<150?{G:6,F:3,B:2}:{G:4,F:3,B:3,C:3},ks=Object.keys(w);let r=_rng()*ks.reduce((a,k)=>a+w[k],0),ty=ks[0];for(const k of ks){if((r-=w[k])<=0){ty=k;break}}
 for(let i=0;i<60;i++){const p=P(d.fls),x=p[0]+.5,y=p[1]+.5;if(Math.hypot(x-d.x,y-d.y)>=8&&(Math.abs(x-d.x)>10.5||Math.abs(y-d.y)>6.3)){spawnEn(d,ty,x,y);return}}}
@@ -3005,7 +2988,7 @@ function ansR(){
   const isWarn=rem<2;
   const ic=(nm,col)=>((typeof MathgicIcons!=='undefined'&&MathgicIcons.ico)?MathgicIcons.ico(nm,12,col):'');
   const cosLensCue=(mods&&mods.showSideHints&&['ratio','d3','sp'].includes(p.y))?`<div style="font-size:9px;color:#1e6b2c;background:#e8f5e9;border:1px solid #81c784;border-radius:3px;padding:1px 5px;margin-top:2px;font-weight:700">Sisi: sin=de/mi · cos=sa/mi · tan=de/sa</div>`:'';
-  const timePotBtn=(mods&&mods.timePotions>0)?`<button class="wood" style="height:24px;width:100%;padding:0 6px;font-size:10px;font-weight:700;margin-top:4px;border:2px solid #8b5e3c;background:#3b2415;color:#ffd84a;display:flex;align-items:center;justify-content:center;gap:4px" onclick="useTimePotion()">${ic('clock','#ffd84a')} Ramuan Waktu (+5s) [x${mods.timePotions}]</button>`:'';
+  const timePotBtn="";
   const hintText=ch?'Pilih salah satu jawaban (tombol 1-6)':p.k=='set'?'Tulis semua akar dipisah koma, mis. 30, 150':'Jawab angka (2 desimal) atau pecahan/akar, mis. √3/2';
   const symRow=(!ch)?`<div style="display:flex;gap:3px;margin:2px 0">${['√','π','/','°','(',')'].map(k=>`<button class="wood fn kp-b" style="flex:1;height:24px;font-size:11px;padding:0" onclick="kp('${k}')">${k}</button>`).join('')}</div>`:'';
   const numKeypad=['7','8','9','4','5','6','1','2','3','0','.','-'].map(k=>`<button class="wood kp-b" style="height:25px;font-size:13px;font-weight:700;padding:0" onclick="kp('${k}')">${k}</button>`).join('');
@@ -3613,8 +3596,7 @@ function devr(){
   <button onclick="if(typeof ThetaCompanion!=='undefined'){ThetaCompanion.setEmote('!',3);}">Theta Emote (!)</button>
   <button onclick="if(typeof InfiniteProgression!=='undefined')InfiniteProgression.openDailyQuests()">Daily &amp; Misi</button>
   <button onclick="openAchievements()">Prestasi</button>
-  <button onclick="if(typeof InfiniteProgression!=='undefined')InfiniteProgression.openShop()">Toko Relik</button>
-</div>
+  </div>
 <div class="dev-sec">
   <div class="dev-hdr">Cutscenes Jump Auto-Play</div>
   ${[0,1,2,3,4,5,6,7,8].map(ai=>`<button onclick="if(typeof DevAutoPlay!=='undefined')DevAutoPlay.startCutsceneTour(${ai})">Act ${ai+1}</button>`).join('')}

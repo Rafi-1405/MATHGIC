@@ -111,9 +111,7 @@
         st.lastDay = todayKey;
       } else if (diffDays === 2) {
         // 1 missed day -> check grace (+1 automatic grace day from Kodeks Al-Khwarizmi if equipped)
-        const extraGrace = (typeof EconomyProgression !== 'undefined' && EconomyProgression.getCombatModifiers)
-          ? EconomyProgression.getCombatModifiers().extraGraceDay
-          : 0;
+        const extraGrace = 0;
         if (st.graceUsed < (2 + extraGrace)) {
           st.graceUsed++;
           st.days++;

@@ -318,9 +318,7 @@ const InfiniteProgression = (() => {
         return false;
       }
 
-      const rewardMult = (typeof EconomyProgression !== 'undefined' && EconomyProgression.getCombatModifiers)
-        ? EconomyProgression.getCombatModifiers().questRewardMult
-        : 1;
+      const rewardMult = 1;
       const finalReward = Math.round(q.reward * rewardMult);
       const mcoinGain = Math.max(1, Math.round((q.mcoinReward || 5) * rewardMult));
       S.bartle.questsDone[q.id] = true;
@@ -506,233 +504,6 @@ const InfiniteProgression = (() => {
     _pnShow(html);
   }
 
-  // ------------------- ACHIEVER / EXPLORER: UNIFIED SHOP, BAG & SKILL TREE -------------------
-  let activeShopTab = 'shop';
-  let activeShopPage = 0;
-  let activeBagPage = 0;
-
-  function buyItem(id, opts) {
-    ensureState();
-    if (typeof EconomyProgression !== 'undefined' && EconomyProgression.buyRelic) {
-      const res = EconomyProgression.buyRelic(id, opts);
-      if (res.success) {
-        if (typeof toast === 'function') toast(`Membeli ${res.relic.name}!`);
-        if (typeof Sfx !== 'undefined' && Sfx.play) Sfx.play('correct');
-      } else {
-        if (typeof toast === 'function') toast(`${res.reason || 'Gagal membeli item'}`);
-      }
-      openShop(activeShopTab);
-      return res;
-    }
-    return { success: false, reason: 'Modul ekonomi belum siap' };
-  }
-
-  const PAPER_CARD = 'background:#f6ead0;border:2px solid #8b5e3c;border-radius:0;color:#2a180c;';
-
-  function renderShopCatalogTab() {
-    const catalog = (typeof EconomyProgression !== 'undefined' && EconomyProgression.getCatalog)
-      ? EconomyProgression.getCatalog()
-      : [];
-    const slotLabels = (typeof EconomyProgression !== 'undefined' && EconomyProgression.CONFIG.SLOT_LABELS)
-      ? EconomyProgression.CONFIG.SLOT_LABELS
-      : { consumable: 'Konsumsi', head: 'Kepala', body: 'Tubuh', accessory: 'Aksesori' };
-    const coinIco = (typeof MathgicIcons !== 'undefined' && MathgicIcons.getMCoinSVG) ? MathgicIcons.getMCoinSVG(12) : _ic('mcoin', 12, '#7a4f0d');
-    const perPage = 4;
-    const totalPages = Math.max(1, Math.ceil(catalog.length / perPage));
-    activeShopPage = Math.max(0, Math.min(totalPages - 1, activeShopPage || 0));
-    const slice = catalog.slice(activeShopPage * perPage, (activeShopPage + 1) * perPage);
-
-    const sc = CONFIG.shop;
-    const scPx = Number(sc.cardPaddingX != null ? sc.cardPaddingX : 9);
-    const scPy = Number(sc.cardPaddingY != null ? sc.cardPaddingY : 7);
-    const cards = slice.map(item => {
-      const qty = (typeof EconomyProgression !== 'undefined' && EconomyProgression.getOwnedCount)
-        ? EconomyProgression.getOwnedCount(item.id, true)
-        : 0;
-      const mcPrice = item.mcoinPrice || Math.max(4, Math.ceil(item.price / 3));
-      const canBuy = (S.mcoin || 0) >= mcPrice;
-      return `
-        <div class="card" style="margin:0;padding:${scPy}px ${scPx}px;${PAPER_CARD}display:flex;flex-direction:column;justify-content:space-between;text-align:left">
-          <div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
-              <span style="font-size:9.5px;background:#e6d2aa;border:1px solid #234975;color:#234975;padding:1px 5px;border-radius:0;font-weight:bold">${slotLabels[item.slot] || item.slot} · T${item.tier || 1}</span>
-              <span style="font-size:9.5px;background:#e6f0df;border:1px solid #2d633b;color:#2d633b;padding:1px 5px;border-radius:0;font-weight:bold">Miliki: ${qty}</span>
-            </div>
-            <b style="font-size:11.5px;color:#2a180c;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.name}</b>
-            <div style="font-size:10px;color:#634328;margin:2px 0 5px;line-height:1.3">${item.desc}</div>
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;padding-top:5px;border-top:1px dashed #b99968">
-            <span style="font-size:11px;font-weight:bold;color:#7a4f0d;display:inline-flex;align-items:center;gap:4px">${coinIco} ${mcPrice} M-Coin</span>
-            <button class="wood" ${canBuy ? '' : 'disabled'} onclick="InfiniteProgression.buyItem('${item.id}',{currency:'mcoin'})" style="font-size:10.5px;padding:2px 9px;${canBuy ? 'background:#2d633b!important;border-color:#1e4528!important;color:#fff7de!important;' : ''}">Beli</button>
-          </div>
-        </div>
-      `;
-    }).join('');
-
-    return {
-      body: `<div data-ui-el="shop.catalogGrid" style="display:grid;grid-template-columns:${_gridCols(sc.gridCols || 2)};gap:${Number(sc.gridGapPx != null ? sc.gridGapPx : 7)}px">${cards}</div>`,
-      pager: totalPages > 1
-        ? `<span class="ui-pager" data-ui-el="shop.pager"><button class="wood" ${activeShopPage <= 0 ? 'disabled' : ''} onclick="InfiniteProgression.openShop('shop',${activeShopPage - 1})" style="padding:3px 8px">&lt;</button><span>${activeShopPage + 1}/${totalPages}</span><button class="wood" ${activeShopPage >= totalPages - 1 ? 'disabled' : ''} onclick="InfiniteProgression.openShop('shop',${activeShopPage + 1})" style="padding:3px 8px">&gt;</button></span>`
-        : ''
-    };
-  }
-
-  function renderBagEquipmentTab() {
-    const b = (typeof EconomyProgression !== 'undefined') ? EconomyProgression.ensureEconomyState() : (S.bartle || {});
-    const eq = b.equipment || { head: null, body: null, accessory: null };
-    const owned = Array.isArray(b.owned) ? b.owned : [];
-    const slotMeta = [
-      { key: 'head', label: 'Slot Kepala' },
-      { key: 'body', label: 'Slot Tubuh' },
-      { key: 'accessory', label: 'Slot Aksesori' }
-    ];
-    const coinIco = (typeof MathgicIcons !== 'undefined' && MathgicIcons.getMCoinSVG) ? MathgicIcons.getMCoinSVG(11) : _ic('mcoin', 11, '#7a4f0d');
-
-    const slotCards = slotMeta.map(s => {
-      const item = eq[s.key];
-      return `
-        <div class="card" style="margin:0;padding:6px 8px;${PAPER_CARD}border-color:${item ? '#2d633b' : '#8b5e3c'};text-align:left;display:flex;justify-content:space-between;align-items:center;gap:4px">
-          <div style="min-width:0;flex:1">
-            <div style="font-size:9.5px;color:#5c2f10;font-weight:bold">${s.label}</div>
-            <div style="font-size:11px;font-weight:bold;color:#2a180c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item ? item.name : '<span style="color:#634328">Kosong</span>'}</div>
-          </div>
-          ${item ? `<button class="wood" onclick="EconomyProgression.unequipItem('${s.key}');InfiniteProgression.openShop('bag')" style="font-size:9.5px;padding:2px 6px;flex-shrink:0">Lepas</button>` : ''}
-        </div>
-      `;
-    }).join('');
-
-    const catList = (typeof EconomyProgression !== 'undefined' && EconomyProgression.getCatalog) ? EconomyProgression.getCatalog() : [];
-    const perPage = 4;
-    const totalPages = Math.max(1, Math.ceil(owned.length / perPage));
-    activeBagPage = Math.max(0, Math.min(totalPages - 1, activeBagPage || 0));
-    const slice = owned.slice(activeBagPage * perPage, (activeBagPage + 1) * perPage);
-    const bagCards = owned.length ? slice.map(item => {
-      const cat = catList.find(c => c.id === item.id);
-      const mcSell = cat ? (cat.mcoinSell || Math.max(2, Math.floor((cat.mcoinPrice || 6) * 0.6))) : 3;
-      return `
-      <div class="card" style="margin:0;padding:6px 8px;${PAPER_CARD}text-align:left;display:flex;justify-content:space-between;align-items:center;gap:5px">
-        <div style="min-width:0;flex:1">
-          <b style="font-size:11px;color:#2a180c;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.name}${item.qty > 1 ? ` ×${item.qty}` : ''}</b>
-          <div style="font-size:9.5px;color:#7a4f0d;display:flex;align-items:center;gap:3px;font-weight:700">+${mcSell} ${coinIco} M-Coin</div>
-        </div>
-        <div style="display:flex;gap:4px;flex-shrink:0">
-          ${['head', 'body', 'accessory'].includes(item.slot) ? `<button class="wood" onclick="EconomyProgression.equipItem('${item.uid}');InfiniteProgression.openShop('bag')" style="font-size:9.5px;padding:2px 7px;background:#234975!important;border-color:#152c47!important;color:#fff7de!important">Pakai</button>` : ''}
-          <button class="wood" onclick="EconomyProgression.sellItem('${item.uid}',{currency:'mcoin'});InfiniteProgression.openShop('bag')" style="font-size:9.5px;padding:2px 7px">Jual</button>
-        </div>
-      </div>
-    `;}).join('') : '<div style="grid-column:1/-1;padding:18px;font-size:11px;color:#634328">Tas masih kosong. Beli relik pada tab Toko dengan M-Coin.</div>';
-
-    const sc = CONFIG.shop;
-    const scGap = Number(sc.gridGapPx != null ? sc.gridGapPx : 7);
-    return {
-      body: `
-        <div data-ui-el="shop.slotGrid" style="display:grid;grid-template-columns:${_gridCols(sc.slotCols || 3)};gap:${Math.max(4, scGap - 1)}px;margin-bottom:7px">${slotCards}</div>
-        <div data-ui-el="shop.bagGrid" style="display:grid;grid-template-columns:${_gridCols(sc.gridCols || 2)};gap:${Math.max(4, scGap - 1)}px">${bagCards}</div>
-      `,
-      pager: totalPages > 1
-        ? `<span class="ui-pager" data-ui-el="shop.pager"><button class="wood" ${activeBagPage <= 0 ? 'disabled' : ''} onclick="InfiniteProgression.openShop('bag',${activeBagPage - 1})" style="padding:3px 8px">&lt;</button><span>${activeBagPage + 1}/${totalPages}</span><button class="wood" ${activeBagPage >= totalPages - 1 ? 'disabled' : ''} onclick="InfiniteProgression.openShop('bag',${activeBagPage + 1})" style="padding:3px 8px">&gt;</button></span>`
-        : ''
-    };
-  }
-
-  function renderSkillTreeTab() {
-    const branches = (typeof EconomyProgression !== 'undefined') ? EconomyProgression.getSkillTree() : {};
-    const skillLevels = (S.bartle && S.bartle.skills) || { sinus: 0, cosinus: 0, tangen: 0 };
-    const mcoinCosts = (typeof EconomyProgression !== 'undefined' && EconomyProgression.CONFIG.SKILL_MCOIN_COSTS)
-      ? EconomyProgression.CONFIG.SKILL_MCOIN_COSTS : [8, 16, 28];
-    const coinIco = (typeof MathgicIcons !== 'undefined' && MathgicIcons.getMCoinSVG) ? MathgicIcons.getMCoinSVG(11) : _ic('mcoin', 11, '#ffd84a');
-
-    const branchHtml = Object.keys(branches).map(bKey => {
-      const b = branches[bKey];
-      const curLvl = skillLevels[bKey] || 0;
-      const nextNode = b.nodes[curLvl];
-      const cost = nextNode ? mcoinCosts[curLvl] : 0;
-      const canAfford = (S.mcoin || 0) >= cost;
-
-      return `
-        <div style="${PAPER_CARD}padding:7px 8px;text-align:left;display:flex;flex-direction:column;justify-content:space-between">
-          <div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
-              <b style="font-size:10.5px;color:#5c2f10">${b.name}</b>
-              <span style="font-size:9.5px;font-weight:bold;color:#234975">${curLvl}/3</span>
-            </div>
-            ${b.nodes.map((node, i) => `
-              <div style="font-size:9.5px;padding:1.5px 0;color:${i < curLvl ? '#2d633b' : '#634328'};line-height:1.25">
-                ${i < curLvl ? _ic('check',9,'#2d633b') : '○'} <b>${node.name}</b>: ${node.desc}
-              </div>
-            `).join('')}
-          </div>
-          <div style="margin-top:5px;text-align:right">
-            ${curLvl < 3
-              ? `<button class="wood" ${canAfford ? '' : 'disabled'} onclick="if(typeof EconomyProgression!=='undefined')EconomyProgression.upgradeSkill('${bKey}',{currency:'mcoin'});InfiniteProgression.openShop('skills')" style="font-size:9.5px;padding:2px 7px;${canAfford ? 'background:#2d633b!important;border-color:#1e4528!important;color:#fff7de!important;' : ''}">Naik (${cost} ${coinIco})</button>`
-              : '<span style="font-size:9.5px;font-weight:bold;color:#2d633b">MAKSIMAL</span>'}
-          </div>
-        </div>
-      `;
-    }).join('');
-
-    const sc = CONFIG.shop;
-    return {
-      body: `<div class="bartle-grid-3" data-ui-el="shop.skillGrid" style="display:grid;grid-template-columns:${_gridCols(sc.skillCols || 3)};gap:${Number(sc.gridGapPx != null ? sc.gridGapPx : 7)}px">${branchHtml}</div>`,
-      extraFooter: `<button class="wood" data-ui-el="shop.resetSkillBtn" onclick="if(typeof EconomyProgression!=='undefined')EconomyProgression.respecSkills({currency:'mcoin'});InfiniteProgression.openShop('skills')" style="font-size:10.5px;padding:4px 10px">Reset Keahlian</button>`
-    };
-  }
-
-  function openShop(tab, page) {
-    ensureState();
-    if (tab && ['shop', 'bag', 'skills'].includes(tab)) {
-      activeShopTab = tab;
-    }
-    if (typeof page === 'number') {
-      if (activeShopTab === 'bag') activeBagPage = page;
-      else activeShopPage = page;
-    }
-    const tabs = [
-      { id: 'shop', label: 'Toko Relik' },
-      { id: 'bag', label: 'Tas & Perlengkapan' },
-      { id: 'skills', label: 'Pohon Keahlian' }
-    ];
-    const tabBtns = tabs.map(t => `
-      <button class="wood" onclick="InfiniteProgression.openShop('${t.id}',0)" style="font-size:10.5px;padding:4px 9px;${activeShopTab === t.id ? 'background:#234975!important;border:2px solid #152c47!important;color:#fff7de!important;font-weight:bold;' : 'opacity:0.86;'}">${t.label}</button>
-    `).join('');
-    const coinIco = (typeof MathgicIcons !== 'undefined' && MathgicIcons.getMCoinSVG) ? MathgicIcons.getMCoinSVG(13) : _ic('mcoin', 13, '#ffd84a');
-
-    const tabRes = activeShopTab === 'bag'
-      ? renderBagEquipmentTab()
-      : (activeShopTab === 'skills' ? renderSkillTreeTab() : renderShopCatalogTab());
-
-    const backHtml = _tagBackBtn((typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBackButtonHtml)
-      ? ProgressionSystem.getBackButtonHtml() : '', 'shop');
-    const shopStyle = _panelStyle('shop');
-
-    let html = `
-      <div class="ui-fixed-panel" data-ui-el="shop.panel"${shopStyle ? ` style="${shopStyle}"` : ''}>
-        <div style="flex-shrink:0;margin-bottom:6px">
-          <h3 class="ui-panel-title" data-ui-el="shop.title" style="margin:0 0 5px;display:inline-flex;align-items:center;justify-content:center;gap:7px;color:#5c2f10">${_ic('relic',16,'#5c2f10')} Toko Relik &amp; Bakat</h3>
-          <div style="display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:nowrap">
-            <div data-ui-el="shop.mcoinBadge" style="font-size:11px;font-weight:bold;color:#ffd84a;background:#3b2415;border:2px solid #8b5e3c;padding:3px 8px;border-radius:0;display:inline-flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums">
-              ${coinIco} ${S.mcoin || 0}M
-            </div>
-            <div data-ui-el="shop.shardBadge" style="font-size:10.5px;font-weight:bold;color:#2d633b;background:#e6d2aa;border:2px solid #8b5e3c;padding:3px 8px;border-radius:0;display:inline-flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums">
-              ${_ic('shard',11,'#2d633b')} ${S.mat || 0}
-            </div>
-            <div data-ui-el="shop.tabBar" style="display:inline-flex;align-items:center;gap:6px">${tabBtns}</div>
-          </div>
-        </div>
-        <div class="ui-fixed-body" style="justify-content:flex-start">
-          ${tabRes.body}
-        </div>
-        <div class="ui-fixed-footer">${tabRes.pager || ''}${tabRes.extraFooter || ''}${backHtml}<button class="wood" data-ui-el="shop.closeBtn" onclick="cl()">Tutup</button></div>
-      </div>
-    `;
-
-    if (typeof FieldWindow !== 'undefined' && FieldWindow.shouldWrap && FieldWindow.shouldWrap('shop')) {
-      html = FieldWindow.wrapHtml('shop', html);
-    }
-
-    _pnShow(html);
-  }
-
   // ------------------- EXPLORER: HERO ARCHETYPES & PILLAR HUB -------------------
   const ARCHETYPES = [
     { id: 'geometer', name: 'Ahli Geometri', desc: 'Pertahanan: +1 jimat perlindungan bawaan.', iconKey: 'triangleRuler' },
@@ -823,9 +594,6 @@ const InfiniteProgression = (() => {
   }
 
   // ------------------- KILLER: COMBAT STREAK & SPECIAL MENTIONS -------------------
-  function openSkillTree() {
-    openShop('skills');
-  }
 
   return {
     CONFIG,
@@ -838,11 +606,8 @@ const InfiniteProgression = (() => {
     openPillarAffinity,
     openPillarHub,
     addAffinityXp,
-    openShop,
-    buyItem,
     openArchetypes,
-    setArchetype,
-    openSkillTree
+    setArchetype
   };
 })();
 
