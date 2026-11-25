@@ -1702,8 +1702,6 @@ const GC=[['ratio','pyth','elev','rad'],['eq','sp'],['sine','cosr','rule','d3']]
 function mk(c,t){let tt=t+1,pool;if(c>2){pool=[].concat(...GC);tt=Math.max(tt,3)}else{pool=GC[c];if(tt==5&&c>0)pool=[].concat(...GC.slice(0,c+1))}return G[P(pool)](tt)}
 function chk(v,p){if(p.k=='n'){const u=num(v);if(!isFinite(u))return false;const target=p.exact!=null?p.exact:p.ans;if(Math.abs(u-target)<=Math.max(.05,.005*Math.abs(target)))return true;if(p.y==='rad'&&p.coef!=null&&Math.abs(u-p.coef)<=Math.max(.02,.005*Math.abs(p.coef)))return true;return false}if(p.k=='ch')return v==p.ans;if(p.k=='set'){const a=String(v).split(/[,;\s]+/).filter(Boolean).map(num).map(r2).sort((x,y)=>x-y);return a.length==p.ans.length&&a.every((x,i)=>Math.abs(x-p.ans[i])<.011)}const w=String(v).toLowerCase();return p.ans=='cosinus'?/cos/.test(w):/sin/.test(w)&&!/cos/.test(w)}
 /* ---------- Alat / pilar ---------- */
-function calc(){const L=S.tools,o=i=>L[i]>0,g=o(2)?1.5+.05*(L[2]-1):1,Rg=o(0)?.5*L[0]*g:0,Rog=(o(1)?1+.1*L[1]:1)*g,outs=[Rg,Rog,o(2)?g:0].sort((a,b)=>b-a),fus=o(3)?.05*L[3]*outs[0]*outs[1]:0,n=L.filter(x=>x>0).length,pr=o(4)?1+.1*n:1,wm=(typeof MCoinWardrobe!=='undefined'&&MCoinWardrobe.getWardrobeModifiers)?MCoinWardrobe.getWardrobeModifiers():null,wMult=wm&&wm.treeRateBonus?(1+wm.treeRateBonus):1;return{Rg,Rog,g,fus,pr,n,tot:(Rg*Rog+fus)*pr*wMult}}
-function lv(){let b=-1;S.tools.forEach((l,i)=>{if(l>0&&(b<0||l<S.tools[b]))b=i});if(b>=0)S.tools[b]++}
 let LT=performance.now();/* delta time; one tick credits at most 10 s (no real offline progress) */
 function getActiveMission(c){
   const C=S.c[c];if(!C)return{title:'Jelajahi Benua',badge:'Quest',kind:'talk'};
@@ -1743,8 +1741,7 @@ let _lastHudShard = -1, _lastHudMCoin = -1;
 const _hudCache = { goalDisp: null, title: null, badge: null, hv: null, hr: null, hm: null, hmc: null, pct: null };
 function tick(){
   const now=performance.now(),dt=Math.min(10,(now-LT)/1000);LT=now;
-  const c=S.cur,C=S.c[c],k=calc();
-  if(!C.act)C.cnt+=k.tot*dt*ts;
+  const c=S.cur,C=S.c[c];
   const gEl=$('#goal'),wantGoalDisp=(scr=='world')?'flex':'none';
   if(gEl){
     if(_hudCache.goalDisp!==wantGoalDisp){gEl.style.display=wantGoalDisp;_hudCache.goalDisp=wantGoalDisp;}
@@ -1756,7 +1753,7 @@ function tick(){
       }else if(_hudCache.title!==m.title){gEl.textContent=m.title;_hudCache.title=m.title;}
     }
   }
-  const v=fmt(C.cnt)+' / '+fmt(CF.target[c]),hrText='+'+fmt(k.tot*ts)+'/dtk';
+  const v=fmt(C.cnt)+' / '+fmt(CF.target[c]),hrText='';
   const pctStr=Math.min(100,Math.max(0,(C.cnt/CF.target[c])*100)).toFixed(1)+'%';
   const a=$('#hv');
   if(a){
@@ -3086,7 +3083,7 @@ if(!d.rematch){
   if(!C.hist)C.hist=[[],[],[],[],[]];if(!C.hist[t])C.hist[t]=[];
   C.hist[t].unshift({pts:ban,clear,tm:Math.round(d.tm)});if(C.hist[t].length>3)C.hist[t].length=3;
   if(C.fr[t]&&C.er[t]>=CF.cap*C.fr[t]){r=0;m=T.limit}else{if(clear&&!C.fr[t])C.fr[t]=r;C.er[t]+=r;C.cnt+=r;}
-  if(clear&&!C.cl[t]){C.cl[t]=1;S.mat++;if(C.cl.every(x=>x===1))unlockAch('ach_a2');if(t==CF.tt[c]&&!S.tools[c]){S.tools[c]=1;m+=' + '+T.tools[c][0]+'!'}}
+  if(clear&&!C.cl[t]){C.cl[t]=1;S.mat++;if(C.cl.every(x=>x===1))unlockAch('ach_a2');}
 }
 if(clear){
   const wm=(typeof MCoinWardrobe!=='undefined'&&MCoinWardrobe.getWardrobeModifiers)?MCoinWardrobe.getWardrobeModifiers():null;
@@ -3337,9 +3334,7 @@ function actP(c){
   if(scr==='pil')setScr('pil');
   else{setScr(wl?'world':'map');pn(`<h3 class=go>${T.done}</h3><p>${ST[c].a}</p><button onclick="cl()">OK</button>`);}
 }
-function toolUpgradeCost(i){const lvNow=S.tools[i]||0;return Math.max(1,lvNow)}
-function upgradeTool(i){const lvNow=S.tools[i]||0;if(lvNow<=0){toast('Buka alat ini terlebih dahulu melalui Dungeon!');return false}const cost=toolUpgradeCost(i);if((S.mat||0)<cost){toast(`Serpihan kurang! Butuh ${cost} Serpihan`);return false}S.mat-=cost;S.tools[i]=lvNow+1;save();if(typeof Sfx!=='undefined'&&Sfx.play)Sfx.play('correct');toast(`${T.tools[i][0]} naik ke Lv.${S.tools[i]}!`);if(scr==='pil')setScr('pil');return true}
-function pilUI(){const c=S.cur,C=S.c[c],k=calc(),p=Math.min(1,C.cnt/CF.target[c]),pct=Math.round(p*100),L=S.tools,csub=(T.cnSub&&T.cnSub[c])||'',ln=[`Resonator: ${fmt(k.Rg)}/s`,`Rotor: x${r2(k.Rog)}`,`Phase Gear: x${r2(k.g)} (Resonator & Rotor)`,`Fusion Core: +${fmt(k.fus)}/s`,`Prism Lens: x${r2(k.pr)}`];
+function pilUI(){const c=S.cur,C=S.c[c],p=Math.min(1,C.cnt/CF.target[c]),pct=Math.round(p*100),csub=(T.cnSub&&T.cnSub[c])||'';
 const ic=(nm,col)=>((typeof MathgicIcons!=='undefined'&&MathgicIcons.ico)?MathgicIcons.ico(nm,14,col):'');
 const sapRing=`<svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="rgba(21,55,13,0.75)" stroke="#728E6D" stroke-width="1.5" stroke-dasharray="3 2"/><path d="M24 38 V20 M24 26 L16 18 M24 24 L32 16 M24 38 L17 42 M24 38 L31 42" stroke="#E5CD82" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="24" cy="14" r="5" fill="#728E6D" opacity="0.85"/><circle cx="16" cy="18" r="3" fill="#E5CD82" opacity="0.75"/><circle cx="32" cy="16" r="3" fill="#E5CD82" opacity="0.75"/></svg>`;
 const cmCfg=(typeof UILayoutConfig!=='undefined'&&UILayoutConfig.CONFIG&&UILayoutConfig.CONFIG.coreModals)?UILayoutConfig.CONFIG.coreModals:{};
@@ -3353,35 +3348,25 @@ return`<div data-ui-el="coreModals.pillarAltarCard" style="max-width:${altMaxW}p
       ${sapRing}
       <div>
         <div style="font-family:var(--f-vhs);font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:#B8CFAF">Jantung Kanopi Yggdrasil · Vitalitas ${pct}%</div>
-        <h2 style="margin:2px 0 0;color:#E5CD82;font-family:var(--f-title);letter-spacing:0.06em;font-size:20px">${T.pil} \u2014 ${T.cn[c]}</h2>
+        <h2 style="margin:2px 0 0;color:#E5CD82;font-family:var(--f-title);letter-spacing:0.06em;font-size:20px">${T.pil} — ${T.cn[c]}</h2>
         ${csub?`<small style="color:#D8E4D1;opacity:0.85">${csub}</small>`:''}
       </div>
     </div>
     <button onclick="setScr(wl?'world':'map')" style="background:#28301C;border:2px solid #E5CD82;color:#E5CD82;padding:6px 14px;border-radius:0;font-family:var(--f-title)">${T.back}</button>
   </div>
   <div data-ui-el="coreModals.pillarAltarWave" style="margin-top:12px;padding:14px 16px;background:rgba(16,38,20,0.8);border:2px solid rgba(229,205,130,0.36);border-radius:0;text-align:center">
-    <div style="font-family:var(--f-vhs);font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:#B8CFAF;margin-bottom:4px">Aliran Getah Energi Akar</div>
+    <div style="font-family:var(--f-vhs);font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:#B8CFAF;margin-bottom:4px">Energi Pemulihan Pohon Hayat</div>
     ${wave(p,C.act,c)}
     <h3 id=pc style="margin:6px 0 4px;color:#F5F0E6;font-family:var(--f-math)">${fmt(C.cnt)} / ${fmt(CF.target[c])}</h3>
     <div style="display:flex;align-items:center;justify-content:center;gap:10px;font-size:12.5px;color:#D8E4D1;flex-wrap:wrap">
-      <span>Laju Akar: <b style="color:#E5CD82;font-family:var(--f-math)">${fmt(k.tot)}/dtk</b></span>
-      <span style="opacity:0.45">·</span>
       <span style="display:inline-flex;align-items:center;gap:5px">${ic('shard','#E5CD82')} Serpihan: <b style="color:#FFF2B4;font-family:var(--f-math)">${S.mat||0}</b></span>
     </div>
     <div style="margin-top:10px">
       ${C.act?`<span style="display:inline-block;padding:5px 14px;background:rgba(114,142,109,0.28);border:2px solid #E5CD82;border-radius:0;color:#E5CD82;font-family:var(--f-arcade);font-size:10px">${T.done}</span>`:`<button style="background:#2F5E38;border:2px solid #E5CD82;color:#FFF2B4;padding:8px 20px;border-radius:0;font-family:var(--f-title);font-weight:700" ${C.cnt>=CF.target[c]?'':'disabled'} onclick="actP(${c})">${T.act}</button>`}
     </div>
   </div>
-  <div data-ui-el="coreModals.pillarAltarTools" style="margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:10px">
-    ${T.tools.map((t,i)=>{const cost=toolUpgradeCost(i),owned=L[i]>0;return`<div style="padding:12px;background:${owned?'rgba(30,59,47,0.82)':'rgba(24,34,20,0.65)'};border:2px solid ${owned?'#728E6D':'rgba(114,142,109,0.3)'};border-left:4px solid ${owned?'#E5CD82':'#4F634B'};border-radius:0;opacity:${owned?1:0.74}">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><b style="color:#E5CD82;font-family:var(--f-title)">${t[0]}</b><span style="font-family:var(--f-math);font-size:11px;padding:2px 7px;background:rgba(21,55,13,0.8);border:2px solid rgba(229,205,130,0.35);border-radius:0;color:#F5F0E6">Lv.${L[i]}</span></div>
-      <div style="font-size:11.5px;color:#D8E4D1;margin-bottom:6px">${t[1]}</div>
-      ${owned?`<div style="font-size:11.5px;color:#B8E0C2;margin-bottom:8px">${ln[i]}</div><button onclick="upgradeTool(${i})" ${(S.mat||0)>=cost?'':'disabled'} style="width:100%;display:inline-flex;align-items:center;justify-content:center;gap:5px;background:#28301C;border:1px solid #E5CD82;color:#FFF2B4;border-radius:5px;padding:5px 10px;font-size:12px">${ic('bolt','#E5CD82')} Tingkatkan Alat (${cost} Serpihan)</button>`:`<div style="font-size:11px;color:#B8CFAF;margin-top:6px;display:flex;align-items:center;gap:5px">${ic('lock','#B8CFAF')} Buka di ${T.cn[i]} Tier ${CF.tt[i]+1}</div>`}
-    </div>`}).join('')}
-  </div>
-  <p style="margin:10px 0 0;font-size:11.5px;text-align:center;color:#B8CFAF">Harmoni Getah = (Resonator x Rotor + Fusion) x Prism = <b style="color:#E5CD82">${fmt(k.tot)}/s</b></p>
-  <div data-ui-el="coreModals.pillarAltarNote" style="margin-top:8px;padding:7px 10px;background:rgba(10,24,18,0.68);border-left:3px solid #E5CD82;border-radius:0 4px 4px 0;font-size:11px;color:#D8E4D1;text-align:left">
-    <b>Catatan Ekonomi:</b> <b>Energi Pohon</b> (Aliran Getah) &amp; <b>Serpihan</b> di altar ini khusus memulihkan Pohon Hayat Yggdrasil. Untuk membeli Kostum &amp; Relik, gunakan <b>M-Coin</b> dari monster dungeon!
+  <div data-ui-el="coreModals.pillarAltarNote" style="margin-top:10px;padding:8px 10px;background:rgba(10,24,18,0.68);border-left:3px solid #E5CD82;border-radius:0 4px 4px 0;font-size:11px;color:#D8E4D1;text-align:left">
+    <b>Alur Pemulihan:</b> Selesaikan dungeon benua untuk mengisi <b>Energi Pohon</b> dan mengaktifkan Pilar. <b>Serpihan</b> membuka Tier Dungeon baru, dan <b>M-Coin</b> membuka kostum kosmetik di Lemari Arjuna.
   </div>
 </div>`}
 function setScr(s){
@@ -3474,7 +3459,7 @@ function devr(){
 </div>
 <div class="dev-sec">
   <div class="dev-hdr">World, Dungeon &amp; Save Tools</div>
-  <button onclick="devSkip()">${T.skip}</button><button onclick="dv(()=>{S.unl=1})">Buka semua</button><button onclick="dv(()=>S.mat+=10)">+Serpihan</button><button onclick="dv(()=>{const C=S.c[S.cur];C.cnt=Math.max(C.cnt,1)*10})">Energi x10</button><button onclick="dv(()=>{const C=S.c[S.cur];C.cnt=Math.max(C.cnt,1)*1000})">x1000</button><button onclick="dv(()=>S.tools=[10,10,10,10,10])">Alat Lv10</button><button onclick="dv(()=>{S.tools=[0,0,0,0,0]})" style="border-color:#ff7a7a;color:#ffb0b0">Remove All Tools</button><button onclick="dv(()=>{const C=S.c[S.cur];C.cnt=CF.target[S.cur];C.act=1})">Pohon selesai</button><br>
+  <button onclick="devSkip()">${T.skip}</button><button onclick="dv(()=>{S.unl=1})">Buka semua</button><button onclick="dv(()=>S.mat+=10)">+Serpihan</button><button onclick="dv(()=>{const C=S.c[S.cur];C.cnt=Math.max(C.cnt,1)*10})">Energi x10</button><button onclick="dv(()=>{const C=S.c[S.cur];C.cnt=Math.max(C.cnt,1)*1000})">x1000</button><button onclick="dv(()=>{const C=S.c[S.cur];C.cnt=CF.target[S.cur];C.act=1})">Pohon selesai</button><br>
   Lompat: ${[0,1,2,3,4].map(i=>`<button onclick="enter(${i})">${i+1}</button>`).join('')}${dgDevH()}<br><button onclick="devRmArt()" style="border-color:#ff7a7a;color:#ffb0b0">Remove All Artifacts</button> <small id=dvm></small><br>Waktu: <button onclick="ts=1">x1</button><button onclick="ts=10">x10</button> <button onclick="csv()">CSV</button><button onclick="executeResetProgress()">Reset</button>
 </div>
 <div class="dev-sec">

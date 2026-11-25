@@ -1865,30 +1865,6 @@ test('85 Hero circle cutout removes obstructing foreground objects cleanly', asy
 test('86 Phase 2 Step 3: Manual tool upgrades, enemy class identity, unified audio, and radian pi/2 input', () => {
   const { sandbox } = createEnv({ liveOrder: true });
 
-  // 1. Manual tool upgrade via upgradeTool() & no auto-lv() in endDG()
-  const toolRes = vm.runInContext(`
-    S.tools = [1, 0, 0, 0, 0];
-    S.mat = 4;
-    const baseRate = calc().tot;
-    DG = newDG(0);
-    DG.pts = CD.thr[0] + 10;
-    endDG(1);
-    const levelAfterClear = S.tools[0];
-    const matBeforeUpgrade = S.mat;
-    setScr('pil');
-    const pilHtml = document.getElementById('ov').innerHTML;
-    const upgOk = upgradeTool(0);
-    const levelAfterManual = S.tools[0];
-    const matAfterManual = S.mat;
-    const lockedFail = upgradeTool(1);
-    const newRate = calc().tot;
-    ({ baseRate, levelAfterClear, matBeforeUpgrade, hasUpgBtn: pilHtml.includes('Tingkatkan Alat'), upgOk, levelAfterManual, matAfterManual, lockedFail, newRate });
-  `, sandbox);
-  assert(toolRes.levelAfterClear === 1, 'endDG clear must NOT auto-upgrade tools');
-  assert(toolRes.hasUpgBtn && toolRes.upgOk, 'pilUI must render Tingkatkan Alat button and upgradeTool(0) must succeed');
-  assert(toolRes.levelAfterManual === 2 && toolRes.matAfterManual === toolRes.matBeforeUpgrade - 1, 'Manual upgrade must increment tool level and spend Serpihan');
-  assert(!toolRes.lockedFail && toolRes.newRate > toolRes.baseRate, 'Locked tools cannot upgrade and upgrading must boost passive rate');
-
   // 2. Enemy class mechanics (F dash, B enrage, C caster pulse) in upd()
   const enemyRes = vm.runInContext(`
     MO = 0; scr = 'dg';
@@ -2445,13 +2421,10 @@ test('92 M-Coin 1/2/5 monster drops, flushed-out Wardrobe locks/buy/equip/synerg
     MCoinWardrobe.toggleHeroGender();
     const genderBack = SETTINGS.heroGender;
     S.mcoin = 35;
-    S.tools = [2, 1, 0, 0, 0];
-    const baseTreeRate = calc().tot;
     const b1 = MCoinWardrobe.buyCosmetic('hat', 'fascinator');
     const b2 = MCoinWardrobe.buyCosmetic('cos', 'peacock');
     const mods = getMods();
     const wMods = MCoinWardrobe.getWardrobeModifiers();
-    const boostedTreeRate = calc().tot;
     MCoinWardrobe.openWardrobe();
     const wardSynHtml = document.getElementById('pn').innerHTML;
     ({
@@ -2462,7 +2435,7 @@ test('92 M-Coin 1/2/5 monster drops, flushed-out Wardrobe locks/buy/equip/synerg
       genderFlipOk: genderMid === 'f' && genderBack === 'm',
       b1Ok: b1.success, b2Ok: b2.success, remCoins: S.mcoin,
       hatEquipped: SETTINGS.heroHat, cosEquipped: SETTINGS.heroCos,
-      modsIsNull: mods === null, baseTreeRate, boostedTreeRate,
+      modsIsNull: mods === null,
       setBonus: wMods.setBonusMcoin
     });
   `, sandbox);
@@ -2470,7 +2443,7 @@ test('92 M-Coin 1/2/5 monster drops, flushed-out Wardrobe locks/buy/equip/synerg
   assert(wardRes.noSlopBanner && wardRes.hasGenderToggle && wardRes.noSynergyWhenInactive && wardRes.genderFlipOk, 'Wardrobe must hide bloated explainers and provide working Gender Icon toggle');
   assert(wardRes.b1Ok && wardRes.b2Ok && wardRes.remCoins === 0, 'Purchasing hat (15) + cos (20) from 35 M-Coin must leave 0 M-Coin');
   assert(wardRes.hatEquipped === 'fascinator' && wardRes.cosEquipped === 'peacock', 'Bought cosmetics must equip cleanly');
-  assert(wardRes.modsIsNull && wardRes.boostedTreeRate === wardRes.baseTreeRate && wardRes.setBonus === 0, 'Wardrobe must remain strictly cosmetic with zero combat or tree bonuses');
+  assert(wardRes.modsIsNull && wardRes.setBonus === 0, 'Wardrobe must remain strictly cosmetic with zero combat or tree bonuses');
 });
 
 test('94 Theta Topics Menu-Only, Greyed & Sorted Pause Items, Quick Settings + Dev AutoPlay', () => {
@@ -2808,6 +2781,27 @@ test('99 wardrobe is cosmetic only with zero combat modifiers', () => {
   assert(!res.hasLegacySetWardrobe, 'Legacy un-gated setWardrobe() backdoor must be removed');
   assert(res.noStatStrings, 'Wardrobe cards must not display combat stat strings');
   assert(res.equippedOk, 'Bought cosmetic hat and costume must still equip cleanly');
+});
+
+test('100 pillar altar renders vitality and activation without idle tools', () => {
+  const { sandbox } = createEnv({ liveOrder: true });
+  const res = vm.runInContext(`
+    S = fresh(); S.cur = 0; S.c[0].cnt = 30000;
+    const html = pilUI();
+    const beforeCnt = S.c[0].cnt;
+    LT = performance.now() - 5000;
+    tick();
+    const afterCnt = S.c[0].cnt;
+    ({
+      hasUpgradeTool: typeof upgradeTool !== 'undefined' || html.includes('upgradeTool'),
+      hasCalc: typeof calc !== 'undefined',
+      hasResonator: html.includes('Resonator'),
+      hasActivate: html.includes('actP(0)'),
+      noPassiveDrift: afterCnt === beforeCnt
+    });
+  `, sandbox);
+  assert(!res.hasUpgradeTool && !res.hasCalc && !res.hasResonator, 'Altar must have no idle tools or upgradeTool logic');
+  assert(res.hasActivate && res.noPassiveDrift, 'Altar must keep Pillar activation and add zero passive idle energy');
 });
 
 // ------------------- TEST RUNNER -------------------
