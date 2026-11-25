@@ -194,9 +194,8 @@ function createEnv(opts = {}) {
   });
 
   const preLiveModules = [
-    '60_prng.js', '50_flags.js', '51_event_log.js', '52_daykey.js', '53_bonus_cap.js',
-    '54_quests.js', '55_affinity.js',
-    '59_pixelfx_vfx.js', '49_bartle_infinite_progression.js', '61_audio_synth.js',
+    '60_prng.js', '51_event_log.js',
+    '59_pixelfx_vfx.js', '61_audio_synth.js',
     '62_combat_juice.js',
     '66_mcoin_wardrobe.js', '68_theta_companion.js', '69_dev_autoplay.js'
   ];
@@ -1441,103 +1440,6 @@ test('48 Animated Moving SVG Cutscene Story Engine', async () => {
   assert(ov.style.display === 'none', 'Cutscenes overlay must hide on finish');
 });
 
-test('49 Infinite Progression Engine adhering to Bartle Taxonomy and Global Symmetry Law', async () => {
-  const { sandbox } = createEnv();
-
-  // 1. Verify InfiniteProgression module exists
-  const hasProg = vm.runInContext('typeof InfiniteProgression !== "undefined"', sandbox);
-  assert(hasProg, 'InfiniteProgression module must exist in sandbox');
-
-  // 2. Test Achiever: Daily Quests and 7-Day Streak (progress required before claim)
-  const quests = vm.runInContext('InfiniteProgression.getDailyQuests()', sandbox);
-  assert(Array.isArray(quests) && quests.length === 3, 'getDailyQuests must return 3 daily quests');
-  assert(quests[0].reward > 0, 'Quest reward must be greater than zero');
-
-  // Unready quest claim must fail and UI Klaim button must be disabled
-  const initialShards = vm.runInContext('S.mat || 0', sandbox);
-  vm.runInContext('InfiniteProgression.openDailyQuests()', sandbox);
-  const pnQuests = sandbox.document.getElementById('pn');
-  assert(pnQuests.innerHTML.includes('disabled'), 'Unready daily quest must disable Klaim button');
-  const prematureClaim = vm.runInContext('InfiniteProgression.completeDailyQuest(0)', sandbox);
-  assert(prematureClaim === false && vm.runInContext('S.mat || 0', sandbox) === initialShards, 'Completing quest before target progress must NOT award shards');
-
-  // Record progress up to target, then claim must succeed
-  vm.runInContext(`for (let i = 0; i < ${quests[0].target}; i++) InfiniteProgression.recordQuestProgress("answer_correct", { hintUsed: false });`, sandbox);
-  const validClaim = vm.runInContext('InfiniteProgression.completeDailyQuest(0)', sandbox);
-  const updatedShards = vm.runInContext('S.mat', sandbox);
-  assert(validClaim === true && updatedShards === initialShards + quests[0].reward, 'Completing daily quest after meeting target must award exact shard rewards');
-
-  // Verify live DEVELOPING.html fin() and endDG() increment questProgress
-  const { sandbox: liveSb } = createEnv({ liveOrder: true });
-  const liveQuests = vm.runInContext('InfiniteProgression.getDailyQuests()', liveSb);
-  const mockE = { id: 1, eng: 1, ty: 'G', hp: 2, mx: 2, x: 5, y: 5, at: 20, pr: { q: 'sin 30', x: '0.5', y: 'ratio', ans: 0.5 } };
-  liveSb._qDG = { c: 0, t: 0, tm: 5, selT: 4, tempo: 0, tot: 0, ok: 0, solve: [], kills: 0, pts: 0, wrong: [], en: [mockE], sel: 1, pause: 0, hint: 0, cam: [0, 0] };
-  vm.runInContext('DG = _qDG;', liveSb);
-  liveSb.fin(mockE, true, '0.5', '0');
-  const q0Prog = vm.runInContext(`InfiniteProgression.getQuestProgress(${JSON.stringify(liveQuests[0])})`, liveSb);
-  assert(q0Prog === 1, 'live fin() must increment questProgress for correct answer quest');
-  const clearQuest = liveQuests.find(q => q.type === 'clear');
-  if (clearQuest) {
-    liveSb._clearDG = { c: clearQuest.continent, t: clearQuest.tier - 1, tm: 10, hp: 50, pts: 9999, tot: 1, ok: 1, solve: [1000], wrong: [], taken: 0, maxc: 1, tempo: 0, kills: 1, fled: 0, hint: 0, en: [], over: 0 };
-    vm.runInContext('DG = _clearDG;', liveSb);
-    liveSb.endDG(1);
-    const qcProg = vm.runInContext(`InfiniteProgression.getQuestProgress(${JSON.stringify(clearQuest)})`, liveSb);
-    assert(qcProg === 1, 'live endDG() clear must increment questProgress for clear quest');
-  }
-
-  // 3. Test Achiever: Pillar Affinity XP & Levels
-  vm.runInContext('InfiniteProgression.addAffinityXp(0, 450)', sandbox);
-  const affObj = vm.runInContext('InfiniteProgression.ensureState().affinity.p0', sandbox);
-  const affNumeric = vm.runInContext('InfiniteProgression.ensureState().affinity[0]', sandbox);
-  assert(affObj && affObj.xp === 450 && affObj.level === 4, 'Affinity XP & level must be stored under p0 object');
-  assert(affNumeric === undefined, 'Legacy numeric affinity[0] key must not be written');
-
-  // 5. Test Explorer: Hero Specialization Archetypes
-  vm.runInContext('InfiniteProgression.setArchetype("trigonist")', sandbox);
-  assert(vm.runInContext('InfiniteProgression.ensureState().archetype', sandbox) === 'trigonist', 'Archetype must update to trigonist');
-
-  vm.runInContext('InfiniteProgression.openArchetypes()', sandbox);
-  const pn = sandbox.document.getElementById('pn');
-  assert(pn.innerHTML.includes('grid-template-columns:1fr 1fr 1fr'), 'Archetypes must enforce balanced 3-column grid');
-
-  // 8. Test Full-Screen Peta Dunia & Compass Pause Progression Navigation
-  vm.runInContext('scr = "map"; mapUI();', sandbox);
-  const mapHtml = vm.runInContext('mapUI()', sandbox);
-  assert(mapHtml.includes('wm-fullscreen-shell') && !mapHtml.includes('Misi Harian'), 'Map UI must render clean full-screen Peta Dunia without bottom clutter buttons');
-  const mainMenuSrc = fs.readFileSync(path.join(__dirname, 'main_menu.js'), 'utf8');
-  assert(mainMenuSrc.includes('Misi & Hadiah Harian') && mainMenuSrc.includes('Pilar & Profesi') && !mainMenuSrc.includes("id: 'relic_shop'"), 'Compass pause menu must host Compass progression items without Outside-Compass relic shop');
-});
-
-test('50 Research Feature Flags and Presets', async () => {
-  const { sandbox } = createEnv();
-
-  // 1. Check Flags object existence and FLAG_KEYS count
-  const hasFlags = vm.runInContext('typeof Flags !== "undefined"', sandbox);
-  assert(hasFlags, 'Flags module must be loaded');
-  const flagKeys = vm.runInContext('Flags.FLAG_KEYS', sandbox);
-  assert(Array.isArray(flagKeys) && flagKeys.length === 13, 'Flags must define exactly 13 feature flags');
-
-  // 2. Preset 'core' turns all flags false
-  vm.runInContext('Flags.setPreset("core")', sandbox);
-  assert(vm.runInContext('Flags.getActivePreset()', sandbox) === 'core', 'Active preset must be core');
-  for (const k of flagKeys) {
-    const val = vm.runInContext(`Flags.getFlag("${k}")`, sandbox);
-    assert(val === false, `Flag ${k} must be false under core preset`);
-  }
-
-  // 3. Preset 'full' turns all flags true
-  vm.runInContext('Flags.setPreset("full")', sandbox);
-  assert(vm.runInContext('Flags.getActivePreset()', sandbox) === 'full', 'Active preset must be full');
-  for (const k of flagKeys) {
-    const val = vm.runInContext(`Flags.getFlag("${k}")`, sandbox);
-    assert(val === true, `Flag ${k} must be true under full preset`);
-  }
-
-  // 4. Custom preset detection
-  vm.runInContext('CONFIG.flags.cutscenes = false', sandbox);
-  assert(vm.runInContext('Flags.getActivePreset()', sandbox) === 'custom', 'Mixed flags must return custom preset');
-});
-
 test('51 Research Event Logger and Active-Time Tracking', async () => {
   const { sandbox } = createEnv();
 
@@ -1590,142 +1492,6 @@ test('51 Research Event Logger and Active-Time Tracking', async () => {
   vm.runInContext('EventLogger.markExported()', sandbox);
   assert(vm.runInContext(`EventLogger.isWeeklyExportReminderDue(${now + 6 * 86400000})`, sandbox) === false, 'Export reminder should not trigger at 6 days');
   assert(vm.runInContext(`EventLogger.isWeeklyExportReminderDue(${now + 8 * 86400000})`, sandbox) === true, 'Export reminder must trigger after 7+ days');
-});
-
-test('52 DayKey Rollover and Backwards Clock Jump', async () => {
-  const { sandbox } = createEnv();
-
-  // 1. DayKey rollover at 04:00 AM local time
-  const pre4am = new Date(2026, 10, 10, 3, 59, 59);
-  const post4am = new Date(2026, 10, 10, 4, 0, 0);
-  const evening = new Date(2026, 10, 10, 23, 59, 59);
-
-  const keyPre = vm.runInContext(`dayKey(new Date(${pre4am.getTime()}))`, sandbox);
-  const keyPost = vm.runInContext(`dayKey(new Date(${post4am.getTime()}))`, sandbox);
-  const keyEve = vm.runInContext(`dayKey(new Date(${evening.getTime()}))`, sandbox);
-
-  assert(keyPre === '2026-11-09', '03:59 AM must rollover to previous day 2026-11-09');
-  assert(keyPost === '2026-11-10', '04:00 AM must belong to current day 2026-11-10');
-  assert(keyEve === '2026-11-10', '23:59 PM must belong to current day 2026-11-10');
-
-  // 2. Backwards clock jump detection (> 60s backwards)
-  const baseTs = 1762780000000;
-  vm.runInContext(`DayKeyUtil.setLastObservedTime(${baseTs})`, sandbox);
-  vm.runInContext(`dayKey(${baseTs - 120000})`, sandbox);
-
-  const events = vm.runInContext('EventLogger.getStoredEvents()', sandbox);
-  const jumpEvt = events.find(e => e.type === 'clock_jump');
-  assert(jumpEvt !== undefined, 'Backwards clock jump must trigger clock_jump log event');
-  assert(jumpEvt.diff_ms >= 120000, 'clock_jump event must report diff_ms');
-});
-
-test('53 Global Multiplier Bonus Cap (+60%)', async () => {
-  const { sandbox } = createEnv();
-
-  // 1. Normal bonus within limit: 10% + 20% = 30% -> base 100 becomes 130
-  const normal = vm.runInContext('applyBonuses(100, [0.10, 0.20])', sandbox);
-  assert(normal === 130, 'Normal bonus below cap must compute correctly (130)');
-
-  // 2. Stacked bonus exceeding cap: 30% streak + 40% kill streak + 20% relics = 90% -> capped at 60%
-  const capped = vm.runInContext('applyBonuses(100, [0.30, 0.40, 0.20])', sandbox);
-  assert(capped === 160, 'Bonuses exceeding +60% must be strictly capped at +60% (160)');
-
-  // 3. Object bonuses format
-  const objCapped = vm.runInContext('applyBonuses(200, { streak: 0.30, kill: 0.35, relic: 0.15 })', sandbox);
-  assert(objCapped === 320, 'Object bonuses format must also respect +60% cap (200 * 1.6 = 320)');
-
-  // 4. getCappedBonus utility
-  const bonusRate = vm.runInContext('BonusCap.getCappedBonus([0.30, 0.40, 0.10])', sandbox);
-  assert(bonusRate === 0.60, 'getCappedBonus must return exactly 0.60 when sum >= 0.60');
-});
-
-test('54 Seeded Daily Quests and Grace Day Streak', async () => {
-  const { sandbox } = createEnv();
-
-  // 1. Deterministic generation: same seed = same quests
-  const d1 = new Date(2026, 10, 10, 10, 0, 0);
-  const qA = vm.runInContext(`QuestsEngine.getDailyQuests(new Date(${d1.getTime()}), "PID_STUDENT_01")`, sandbox);
-  const qB = vm.runInContext(`QuestsEngine.getDailyQuests(new Date(${d1.getTime()}), "PID_STUDENT_01")`, sandbox);
-  assert(JSON.stringify(qA) === JSON.stringify(qB), 'Identical date and PID must generate identical daily quests');
-
-  const qC = vm.runInContext(`QuestsEngine.getDailyQuests(new Date(${d1.getTime()}), "PID_STUDENT_02")`, sandbox);
-  assert(qA[0].target !== undefined && qC[0].target !== undefined, 'Quests must have valid target values');
-
-  // 2. Streak progression with 2 grace days in 30-day window
-  let day = new Date(2026, 10, 1, 10, 0, 0);
-  vm.runInContext(`
-    S.bartle = { streak: { days: 0, lastDay: '', graceUsed: 0, windowStart: '' } };
-    QuestsEngine.updateStreakOnQuestComplete(new Date(${day.getTime()}));
-  `, sandbox);
-  let st = vm.runInContext('S.bartle.streak', sandbox);
-  assert(st.days === 1 && st.graceUsed === 0, 'Day 1 completion sets streak to 1');
-
-  // Day 2 (Consecutive)
-  day = new Date(2026, 10, 2, 10, 0, 0);
-  vm.runInContext(`QuestsEngine.updateStreakOnQuestComplete(new Date(${day.getTime()}))`, sandbox);
-  st = vm.runInContext('S.bartle.streak', sandbox);
-  assert(st.days === 2 && st.graceUsed === 0, 'Consecutive day advances streak to 2');
-
-  // Day 4 (Missed Day 3 -> 1 grace day used)
-  day = new Date(2026, 10, 4, 10, 0, 0);
-  vm.runInContext(`QuestsEngine.updateStreakOnQuestComplete(new Date(${day.getTime()}))`, sandbox);
-  st = vm.runInContext('S.bartle.streak', sandbox);
-  assert(st.days === 3 && st.graceUsed === 1, '1 missed day consumes grace day 1 and preserves streak');
-
-  // Day 6 (Missed Day 5 -> 2nd grace day used)
-  day = new Date(2026, 10, 6, 10, 0, 0);
-  vm.runInContext(`QuestsEngine.updateStreakOnQuestComplete(new Date(${day.getTime()}))`, sandbox);
-  st = vm.runInContext('S.bartle.streak', sandbox);
-  assert(st.days === 4 && st.graceUsed === 2, '2nd missed day consumes grace day 2 and preserves streak');
-
-  // Day 8 (Missed Day 7 -> 0 grace days left -> streak resets to 1)
-  day = new Date(2026, 10, 8, 10, 0, 0);
-  vm.runInContext(`QuestsEngine.updateStreakOnQuestComplete(new Date(${day.getTime()}))`, sandbox);
-  st = vm.runInContext('S.bartle.streak', sandbox);
-  assert(st.days === 1, '3rd missed day with 0 grace remaining must reset streak to 1');
-
-  // 3. Streak bonus multiplier (+5%/day capped at +30% from day 6)
-  assert(vm.runInContext('QuestsEngine.getStreakBonusMultiplier(1)', sandbox) === 0, 'Day 1 streak bonus is 0%');
-  assert(vm.runInContext('QuestsEngine.getStreakBonusMultiplier(2)', sandbox) === 0.05, 'Day 2 streak bonus is +5%');
-  assert(vm.runInContext('QuestsEngine.getStreakBonusMultiplier(7)', sandbox) === 0.30, 'Day 7 streak bonus is capped at +30%');
-  assert(vm.runInContext('QuestsEngine.getStreakBonusMultiplier(20)', sandbox) === 0.30, 'Day 20 streak bonus is capped at +30%');
-});
-
-test('55 Pillar Affinity and Tier Star Rating', async () => {
-  const { sandbox } = createEnv();
-
-  // 1. XP threshold formula: 100 * 1.5^(n-1)
-  const thresh1 = vm.runInContext('AffinityStars.getLevelThreshold(1)', sandbox);
-  const thresh2 = vm.runInContext('AffinityStars.getLevelThreshold(2)', sandbox);
-  const thresh3 = vm.runInContext('AffinityStars.getLevelThreshold(3)', sandbox);
-  const thresh10 = vm.runInContext('AffinityStars.getLevelThreshold(10)', sandbox);
-
-  assert(thresh1 === 0, 'Level 1 threshold is 0');
-  assert(thresh2 === 150, 'Level 2 threshold is 150 XP (100 * 1.5^1)');
-  assert(thresh3 === 225, 'Level 3 threshold is 225 XP (100 * 1.5^2)');
-  assert(thresh10 === 3844, 'Level 10 threshold is 3844 XP (100 * 1.5^9)');
-
-  // 2. Add XP and unlock Relic Bonuses (Lv 3 -> +5%)
-  vm.runInContext('AffinityStars.addPillarXp(0, 250)', sandbox);
-  const b3 = vm.runInContext('AffinityStars.getPillarRelicBonus(0)', sandbox);
-  assert(b3 >= 0.05, 'Level 3 pillar unlocks at least +5% relic bonus');
-
-  // 3. Tier Star Rating:
-  // 1 star for clear
-  const star1 = vm.runInContext('AffinityStars.calculateTierStars({ clear: true, totalQuestions: 10, correctQuestions: 6, hintUsed: false, escaped: true })', sandbox);
-  assert(star1 === 1, 'Clear with <80% accuracy awards 1 star');
-
-  // 2 stars for clear >= 80% with hint
-  const star2 = vm.runInContext('AffinityStars.calculateTierStars({ clear: true, totalQuestions: 10, correctQuestions: 9, hintUsed: true, escaped: true })', sandbox);
-  assert(star2 === 2, 'Clear with >=80% accuracy but hint used awards 2 stars');
-
-  // 3 stars for clear >= 80% without hint and escaped alive
-  const star3 = vm.runInContext('AffinityStars.calculateTierStars({ clear: true, totalQuestions: 10, correctQuestions: 9, hintUsed: false, escaped: true })', sandbox);
-  assert(star3 === 3, 'Clear with >=80% accuracy, no hint used, and escaped alive awards 3 stars');
-
-  // 0 stars for failed run
-  const star0 = vm.runInContext('AffinityStars.calculateTierStars({ clear: false, totalQuestions: 10, correctQuestions: 9, hintUsed: false, escaped: false })', sandbox);
-  assert(star0 === 0, 'Incomplete run awards 0 stars');
 });
 
 test('59 PixelFX Procedural Effects Engine', async () => {
@@ -2311,8 +2077,6 @@ test('88 Phase 4: Lore voice, discreet research PID, reactive talk(), and Act IX
   const enemyNames = vm.runInContext('[CD.E.G.n, CD.E.F.n, CD.E.B.n, CD.E.C.n].join("|")', sandbox);
   assert(enemyNames === 'Kurcaci Siku|Siluman Radian|Golem Hipotenusa|Penyihir Kosinus', 'CD.E must use epistemic bestiary sprite names');
   assert(vm.runInContext('T.hint', sandbox) === 'Bisikan Kodeks', 'T.hint must use Bisikan Kodeks terminology');
-  const qStr = vm.runInContext('QuestsEngine.getDailyQuests(new Date(2026, 0, 10), "PID_P4").map(q => q.desc).join(" | ")', sandbox);
-  assert(!qStr.includes('Contekan'), 'Daily quests must not contain Contekan');
 
   // 3. Reactive talk() reflects progression stages
   const talkRes = vm.runInContext(`
@@ -2609,11 +2373,10 @@ test('91 Unified borderless cascade navigation, < back-tracing, pushed-back pare
     MainMenu.closeSubMenu();
 
     // 6. Pause compass inline view: Tutup (cl) reduces depth by 1 and forgets inline HTML
-    S.unlocks.pillar_affinity = Date.now();
     setScr('world');
     MainMenu.openPauseCompass();
-    MainMenu.handleAction('codex');
-    MainMenu.handleSubAction('pillar_hub');
+    MainMenu.handleAction('journal');
+    MainMenu.handleSubAction('achievements');
     const pausePanel = document.getElementById('mmp-sub-panel');
     const pauseHasNoNext = Boolean(pausePanel && !pausePanel.innerHTML.includes('data-mm="sub-next"'));
     cl();
@@ -2640,7 +2403,7 @@ test('91 Unified borderless cascade navigation, < back-tracing, pushed-back pare
   assert(res.back1Id === 'nav_audio_branch' && res.back1Trail.endsWith('Audio & Musik') && res.ghostAtDepth2, 'Clicking < must trace back 1 depth cleanly to Audio & Musik and push Audio & Display behind');
   assert(res.forgottenAfterBack, 'Stepping back 1 depth must forget transient deeper traversed nodes');
   assert(res.afterGhostClickId === 'nav_audio_display', 'Clicking pushed-back parent ghost column must step back 1 depth');
-  assert(res.pauseHasNoNext && res.afterTutupPauseOpen && res.afterTutupSubOpen && res.afterTutupDepth === 1 && res.afterTutupId === 'codex', 'Tutup (cl) must trace back 1 depth cleanly inside pause submenu');
+  assert(res.pauseHasNoNext && res.afterTutupPauseOpen && res.afterTutupSubOpen && res.afterTutupDepth === 1 && res.afterTutupId === 'journal', 'Tutup (cl) must trace back 1 depth cleanly inside pause submenu');
 });
 
 test('92 M-Coin 1/2/5 monster drops, flushed-out Wardrobe locks/buy/equip/synergy & 7-Day Daily Rewards', () => {
@@ -2689,9 +2452,6 @@ test('92 M-Coin 1/2/5 monster drops, flushed-out Wardrobe locks/buy/equip/synerg
     const mods = getMods();
     const wMods = MCoinWardrobe.getWardrobeModifiers();
     const boostedTreeRate = calc().tot;
-    const canClaim1 = MCoinWardrobe.canClaimDailyReward();
-    const claim1 = MCoinWardrobe.claimDailyReward();
-    const canClaim2 = MCoinWardrobe.canClaimDailyReward();
     MCoinWardrobe.openWardrobe();
     const wardSynHtml = document.getElementById('pn').innerHTML;
     ({
@@ -2703,16 +2463,14 @@ test('92 M-Coin 1/2/5 monster drops, flushed-out Wardrobe locks/buy/equip/synerg
       b1Ok: b1.success, b2Ok: b2.success, remCoins: S.mcoin,
       hatEquipped: SETTINGS.heroHat, cosEquipped: SETTINGS.heroCos,
       modsIsNull: mods === null, baseTreeRate, boostedTreeRate,
-      setBonus: wMods.setBonusMcoin,
-      canClaim1, claimOk: claim1.success, canClaim2
+      setBonus: wMods.setBonusMcoin
     });
   `, sandbox);
   assert(wardRes.initialLocked && wardRes.equipFail && wardRes.noCoinFail, 'Wardrobe cosmetics must start locked and require M-Coin purchase');
   assert(wardRes.noSlopBanner && wardRes.hasGenderToggle && wardRes.noSynergyWhenInactive && wardRes.genderFlipOk, 'Wardrobe must hide bloated explainers and provide working Gender Icon toggle');
-  assert(wardRes.b1Ok && wardRes.b2Ok && wardRes.remCoins === 3, 'Purchasing hat (15) + cos (20) then Day 1 (+3) must yield exact M-Coin math');
+  assert(wardRes.b1Ok && wardRes.b2Ok && wardRes.remCoins === 0, 'Purchasing hat (15) + cos (20) from 35 M-Coin must leave 0 M-Coin');
   assert(wardRes.hatEquipped === 'fascinator' && wardRes.cosEquipped === 'peacock', 'Bought cosmetics must equip cleanly');
   assert(wardRes.modsIsNull && wardRes.boostedTreeRate === wardRes.baseTreeRate && wardRes.setBonus === 0, 'Wardrobe must remain strictly cosmetic with zero combat or tree bonuses');
-  assert(wardRes.canClaim1 && wardRes.claimOk && !wardRes.canClaim2, 'Daily Login Reward must claim once per day');
 });
 
 test('94 Theta Topics Menu-Only, Greyed & Sorted Pause Items, Quick Settings + Dev AutoPlay', () => {
@@ -2971,7 +2729,7 @@ test('96 Cutscene Player-Controlled Narrative Pacing, Animation Duration Lock, A
 });
 
 // ------------------- STRIP SAFETY TESTS -------------------
-const REMOVED_GLOBALS = ['Hairline', 'SocialEngine', 'SocialGuild', 'KillerEngine', 'BossRematch', 'spawnShatterFatality', 'ExplorerEngine', 'EconomyProgression', 'ProgressionSystem'];
+const REMOVED_GLOBALS = ['Hairline', 'SocialEngine', 'SocialGuild', 'KillerEngine', 'BossRematch', 'spawnShatterFatality', 'ExplorerEngine', 'EconomyProgression', 'ProgressionSystem', 'InfiniteProgression', 'QuestsEngine', 'AffinityStars', 'BonusCap', 'applyBonuses', 'dayKey', 'DayKey', 'getFlag', 'Flags'];
 
 test('97 old save with removed keys loads cleanly and preserves core progress', () => {
   const fixturePath = path.resolve(__dirname, 'tests', 'fixtures', 'save_full_v2.json');

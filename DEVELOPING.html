@@ -530,14 +530,8 @@ input[type=text]{border-radius:0;transition:box-shadow .12s}input[type=text]:foc
 <script src="overlay.js"></script>
 <script src="main_menu.js"></script>
 <script src="updateJS/60_prng.js"></script>
-<script src="updateJS/50_flags.js"></script>
 <script src="updateJS/51_event_log.js"></script>
-<script src="updateJS/52_daykey.js"></script>
-<script src="updateJS/53_bonus_cap.js"></script>
-<script src="updateJS/54_quests.js"></script>
-<script src="updateJS/55_affinity.js"></script>
 <script src="updateJS/59_pixelfx_vfx.js"></script>
-<script src="updateJS/49_bartle_infinite_progression.js"></script>
 <script src="updateJS/61_audio_synth.js"></script>
 <script src="updateJS/62_combat_juice.js"></script>
 <script src="updateJS/66_mcoin_wardrobe.js"></script>
@@ -1434,7 +1428,7 @@ function migrateBartleSave(saveObj){
   if(!saveObj.bartle||typeof saveObj.bartle!=='object'){
     saveObj.bartle={
       v:1,
-      flags:(typeof Flags!=='undefined'&&Flags.CONFIG)?Object.assign({},Flags.CONFIG.flags):{},
+      flags:{},
       quests:{day:'',items:[]},
       streak:{days:0,lastDay:'',graceUsed:0,windowStart:''},
       affinity:{p0:{xp:0,level:1},p1:{xp:0,level:1},p2:{xp:0,level:1},p3:{xp:0,level:1},p4:{xp:0,level:1}},
@@ -1556,9 +1550,7 @@ function startG(){
   try { localStorage.setItem('mathgic3pid', v); } catch(e) {}
   if(typeof logEvent==='function'){
     try{
-      const preset=(typeof Flags!=='undefined'&&Flags.getActivePreset)?Flags.getActivePreset():'custom';
-      const flags=(typeof Flags!=='undefined'&&Flags.CONFIG)?Flags.CONFIG.flags:{};
-      logEvent('session_start',{build:'v4.0-infinite',preset,flags});
+      logEvent('session_start',{build:'v4.0-core',preset:'core',flags:{}});
     }catch(e){}
   }
   if(typeof EventLogger!=='undefined'&&EventLogger.isWeeklyExportReminderDue&&EventLogger.isWeeklyExportReminderDue()){
@@ -2816,7 +2808,7 @@ function dismissWrongExp(){if(typeof DG!=='undefined'&&DG){DG.wrongExp=null;DG.l
 function sub(bypass){const d=DG,e=cur();if(!d||!e||d.pause)return;if(!bypass&&d.tm<d.lock){toast('Terkunci sebentar…');return}if(e.pr.k!='ch'&&!e.dr)return;const ok=chk(e.dr,e.pr);const inp=$('#inp');if(inp&&e.pr.k!='ch'){inp.style.transition='all .2s';if(ok){inp.style.borderColor='#2e7d32';inp.style.background='#e8f5e9';inp.style.color='#1b5e20'}else{inp.style.borderColor='#c62828';inp.style.background='#ffebee';inp.style.color='#b71c1c'}}fin(e,ok,e.dr,0)}
 function fin(e,ok,v,dv){const d=DG,p=e.pr,ms=(d.tm-d.selT)*1000,eg=d.en.filter(z=>z.eng).length,mods=getMods();d.tot++;lg(d.c,d.t,p.y,ok,d.hint,1,Math.round(ms),dv,v,p.q);Object.assign(LOG[LOG.length-1],{enemyType:CD.E[e.ty].n,concurrent:eg,tempo:CD.tn[d.tempo]});saveLog();
 if(!ok&&mods&&mods.cosAutoFix&&!d.cosAutoFixUsed){d.cosAutoFixUsed=1;ok=1;toast('Benteng Proyeksi mengoreksi jawaban!')}
-if(ok){d.lastWrong=null;d.stepHintText=null;let ptGain=CD.E[e.ty].pt;if(mods){if(mods.ptBonusMult>0)ptGain=Math.round(ptGain*(1+mods.ptBonusMult));if(mods.pythBonus>1&&p.y==='ratio')ptGain=Math.round(ptGain*mods.pythBonus);if(!d.hint&&mods.noHintBonusMult>0)ptGain=Math.round(ptGain*(1+mods.noHintBonusMult));}Sfx.play('correct');if(typeof MathgicAudio!=='undefined')MathgicAudio.playBladeClank();toast('Benar! +'+ptGain+' Poin');if(typeof CombatJuice!=='undefined'){CombatJuice.triggerHitStop();CombatJuice.spawnFloatingText(e.x*TS,e.y*TS-15,'+'+ptGain+' Poin','#6bcb77',true);CombatJuice.spawnImpactSparks(e.x*TS,e.y*TS,0,'#ffd84a');}if(typeof PixelVFX!=='undefined'&&PixelVFX.spawnCollectBurst)PixelVFX.spawnCollectBurst(e.x*TS,e.y*TS,'gold');if(typeof InfiniteProgression!=='undefined'&&InfiniteProgression.recordQuestProgress)InfiniteProgression.recordQuestProgress('answer_correct',{hintUsed:!!d.hint});d.ok++;d.solve.push(ms);e.hp--;if(mods&&mods.splashOnCorrect){const splashTarget=d.en.find(z=>z!==e&&z.eng&&z.hp>1);if(splashTarget)splashTarget.hp--;}if(e.hp<=0){fxB(e.x*TS,e.y*TS,CD.E[e.ty].c,18,120,.7);shake(3);d.pts+=ptGain;d.kills++;if(typeof S!=='undefined'){let shardGain=e.ty==='B'?3:1;if(mods&&e.ty==='B'&&mods.bossShardMult>1)shardGain*=mods.bossShardMult;if(mods&&mods.radianShardBonus&&p.y==='rad')shardGain+=1;S.mat=(S.mat||0)+shardGain;if(typeof MCoinWardrobe!=='undefined'&&MCoinWardrobe.awardMonsterKill){MCoinWardrobe.awardMonsterKill(e.ty,{x:e.x*TS,y:e.y*TS-30,isBoss:false});}else{const mc=(CD.E[e.ty]&&CD.E[e.ty].mcoin)||1;S.mcoin=(S.mcoin||0)+mc;S.mcoinTotal=(S.mcoinTotal||0)+mc;d.mcoinEarned=(d.mcoinEarned||0)+mc;if(typeof CombatJuice!=='undefined')CombatJuice.spawnFloatingText(e.x*TS,e.y*TS-30,'+'+mc+' M-Coin','#ffd84a',true);}unlockAch('ach_mc1');}d.en=d.en.filter(z=>z!==e);d.sel=0}else{if(e.ty==='C')e.castCd=3.2;e.pr=np(d,e);fxB(e.x*TS,e.y*TS,'#fff',6,70,.35)}}
+if(ok){d.lastWrong=null;d.stepHintText=null;let ptGain=CD.E[e.ty].pt;if(mods){if(mods.ptBonusMult>0)ptGain=Math.round(ptGain*(1+mods.ptBonusMult));if(mods.pythBonus>1&&p.y==='ratio')ptGain=Math.round(ptGain*mods.pythBonus);if(!d.hint&&mods.noHintBonusMult>0)ptGain=Math.round(ptGain*(1+mods.noHintBonusMult));}Sfx.play('correct');if(typeof MathgicAudio!=='undefined')MathgicAudio.playBladeClank();toast('Benar! +'+ptGain+' Poin');if(typeof CombatJuice!=='undefined'){CombatJuice.triggerHitStop();CombatJuice.spawnFloatingText(e.x*TS,e.y*TS-15,'+'+ptGain+' Poin','#6bcb77',true);CombatJuice.spawnImpactSparks(e.x*TS,e.y*TS,0,'#ffd84a');}if(typeof PixelVFX!=='undefined'&&PixelVFX.spawnCollectBurst)PixelVFX.spawnCollectBurst(e.x*TS,e.y*TS,'gold');d.ok++;d.solve.push(ms);e.hp--;if(mods&&mods.splashOnCorrect){const splashTarget=d.en.find(z=>z!==e&&z.eng&&z.hp>1);if(splashTarget)splashTarget.hp--;}if(e.hp<=0){fxB(e.x*TS,e.y*TS,CD.E[e.ty].c,18,120,.7);shake(3);d.pts+=ptGain;d.kills++;if(typeof S!=='undefined'){let shardGain=e.ty==='B'?3:1;if(mods&&e.ty==='B'&&mods.bossShardMult>1)shardGain*=mods.bossShardMult;if(mods&&mods.radianShardBonus&&p.y==='rad')shardGain+=1;S.mat=(S.mat||0)+shardGain;if(typeof MCoinWardrobe!=='undefined'&&MCoinWardrobe.awardMonsterKill){MCoinWardrobe.awardMonsterKill(e.ty,{x:e.x*TS,y:e.y*TS-30,isBoss:false});}else{const mc=(CD.E[e.ty]&&CD.E[e.ty].mcoin)||1;S.mcoin=(S.mcoin||0)+mc;S.mcoinTotal=(S.mcoinTotal||0)+mc;d.mcoinEarned=(d.mcoinEarned||0)+mc;if(typeof CombatJuice!=='undefined')CombatJuice.spawnFloatingText(e.x*TS,e.y*TS-30,'+'+mc+' M-Coin','#ffd84a',true);}unlockAch('ach_mc1');}d.en=d.en.filter(z=>z!==e);d.sel=0}else{if(e.ty==='C')e.castCd=3.2;e.pr=np(d,e);fxB(e.x*TS,e.y*TS,'#fff',6,70,.35)}}
 else{Sfx.play('wrong');toast('Belum Tepat!');if(typeof CombatJuice!=='undefined')CombatJuice.spawnFloatingText(e.x*TS,e.y*TS-15,'Meleset','#ff5a5a',false);if(!S.review)S.review=[];const badge=(typeof num==='function'&&p.ans!=null&&Math.abs(num(v)-num(p.ans))<=1)?'Salah Hitung Akhir':'Salah Konsep/Rumus';S.review.unshift({q:p.q,x:p.x,ans:p.ans,c:d.c,t:d.t,y:p.y,dr:v,badge,ts:Date.now()});if(S.review.length>30)S.review.length=30;d.lock=d.tm+.8;shake(2);d.wrong.push({q:p.q,x:p.x,ans:p.ans,dr:v,badge,c:d.c,t:d.t,y:p.y});if(typeof SETTINGS!=='undefined'&&SETTINGS.directExp!==0&&p.x){d.wrongExp={q:p.q,x:p.x,t:d.tm+6,expires:Date.now()+6000};if(d.expTimer)clearTimeout(d.expTimer);d.expTimer=setTimeout(()=>{if(typeof DG!=='undefined'&&DG&&DG.wrongExp){DG.wrongExp=null;if(typeof ansR==='function')ansR()}},6000)}d.lastWrong={e,pr:p,dr:v,ty:e.ty};e.pr=np(d,e);}e.dr='';d.ua=1;d.selT=d.tm}
 function kp(k){if(typeof triggerHaptic==='function')triggerHaptic();const e=cur();if(!e||DG.pause||e.pr.k=='ch')return;if(k=='\u21B5')return sub();if(k=='\u232B')e.dr=e.dr.slice(0,-1);else if(e.dr.length<24)e.dr+=k;const s=$('#dr');if(s)s.textContent=e.dr;const prev=$('#dr-prev');if(prev)prev.innerHTML=getDraftPreview(e)}
 function kc(o,i){if(typeof triggerHaptic==='function')triggerHaptic();const e=cur();if(!e||DG.pause)return;if(DG.tm<DG.lock){toast('Terkunci sebentar…');return}const ok=chk(o,e.pr);const btn=(i!==undefined)?$(`#dg-opt-${i}`):null;if(btn){const all=document.querySelectorAll('.dg-choice-btn');all.forEach(b=>b.disabled=true);const bIc=(typeof MathgicIcons!=='undefined'&&MathgicIcons.ico)?MathgicIcons.ico(ok?'check':'close',12,'#fff'):'';if(ok){btn.style.setProperty('background','#2e7d32','important');btn.style.setProperty('border-color','#4caf50','important');btn.style.setProperty('color','#fff','important');btn.innerHTML=`<span style="margin-right:4px;display:inline-flex">${bIc}</span> <b>${o}</b> <span style="font-size:9px;color:#a5d6a7;margin-left:auto">(BENAR!)</span>`}else{btn.style.setProperty('background','#c62828','important');btn.style.setProperty('border-color','#ef5350','important');btn.style.setProperty('color','#fff','important');btn.innerHTML=`<span style="margin-right:4px;display:inline-flex">${bIc}</span> <b>${o}</b> <span style="font-size:9px;color:#ffcdd2;margin-left:auto">(SALAH)</span>`}}setTimeout(()=>{if(!cur())return;e.dr=o;sub(1)},200)}
@@ -3088,7 +3080,7 @@ if(typeof checkRoomDiscovery==='function')checkRoomDiscovery(d);if(typeof PixelV
 const m=$('#mm');if(m){const q=m.getContext('2d');q.fillStyle=dBiome.voidBg||'#0b0618';q.fillRect(0,0,120,90);for(let y=0;y<d.H;y++)for(let x=0;x<d.W;x++)if(d.exp[y][x]){q.fillStyle=d.g[y][x]?(dBiome.mmWall||'#4a3a5c'):(dBiome.mmFloor||'#6a5a8a');q.fillRect(x*3,y*3,3,3)}
 if(d.exp[ex.y][ex.x]){q.fillStyle='#ffd84a';q.fillRect(ex.x*3-1,ex.y*3-1,5,5)}q.fillStyle='#4ff0ff';q.fillRect(d.x*3-1,d.y*3-1,4,4);const a=Math.atan2(ex.y+.5-d.y,ex.x+.5-d.x);q.strokeStyle='#ffd84a';q.beginPath();q.moveTo(d.x*3,d.y*3);q.lineTo(d.x*3+Math.cos(a)*14,d.y*3+Math.sin(a)*14);q.stroke()}
 const g_=id=>$('#'+id);if(g_('hpn')){g_('hpn').textContent=Math.ceil(d.hp);g_('hpb').style.width=d.hp+'%';g_('hpb').style.background=d.hp>50?'#6bcb77':d.hp>25?'#e8a03c':'#d9483f';const clearTh=d.pts>=CD.thr[d.t];const cptEl=g_('cpt');if(cptEl){cptEl.innerHTML=clearTh?d.pts+' <span style="color:#1fd0c4">[OK]</span>':d.pts;cptEl.style.color=clearTh?'#1fd0c4':'';};const thrb=g_('thrb');if(thrb)thrb.style.width=Math.min(100,(d.pts/CD.thr[d.t])*100)+'%';if(g_('tmv')){if(d.rematch&&d.rematchLimit>0){g_('tmv').textContent=fmtT(Math.max(0,d.rematchLimit-d.tm));}else{g_('tmv').textContent=fmtT(d.tm);}}if(g_('thb'))g_('thb').style.width=Math.min(100,d.tm/3)+'%';if(g_('dsb'))g_('dsb').style.width=(100-Math.max(0,d.dash)/3*100)+'%';const vitalsEl=g_('vitals');if(vitalsEl)vitalsEl.classList.toggle('low',d.hp<30);const curE=cur();if(curE){const pcdEl=g_('pcd'),pbarEl=g_('pbar');if(pcdEl&&pbarEl){const rem=Math.max(0,curE.at-d.tm),iv=enemyDelay(d,curE);pcdEl.textContent=rem.toFixed(1)+'s';pcdEl.style.color=rem<2?'var(--crimson-hi)':'var(--ink)';pbarEl.style.width=Math.max(0,100*rem/iv)+'%';pbarEl.style.background=rem<2?'var(--crimson-hi)':'#d9822b'}}}}
-function endDG(esc){const d=DG;if(!d||d.over)return;d.over=1;const{c,t}=d,C=S.c[c],ban=esc?d.pts:Math.floor(d.pts*CD.keep),clear=esc&&ban>=CD.thr[t];let r=d.rematch?0:Math.round(ban*CF.tm[t]*(d.hint?1:2)*CF.chal[c]*CD.sc),m='';if(r>0&&typeof applyBonuses==='function'&&typeof QuestsEngine!=='undefined'&&S&&S.bartle&&S.bartle.streak&&S.bartle.streak.days>0){r=applyBonuses(r,[QuestsEngine.getStreakBonusMultiplier(S.bartle.streak.days)]);}
+function endDG(esc){const d=DG;if(!d||d.over)return;d.over=1;const{c,t}=d,C=S.c[c],ban=esc?d.pts:Math.floor(d.pts*CD.keep),clear=esc&&ban>=CD.thr[t];let r=d.rematch?0:Math.round(ban*CF.tm[t]*(d.hint?1:2)*CF.chal[c]*CD.sc),m='';
 if(!d.rematch){
   if(!C.best)C.best=[0,0,0,0,0];if(ban>C.best[t])C.best[t]=ban;
   if(!C.hist)C.hist=[[],[],[],[],[]];if(!C.hist[t])C.hist[t]=[];
@@ -3107,12 +3099,6 @@ if(clear){
   if(clear&&!d.hint)unlockAch('ach_a3');
   if(clear&&d.hp<20)unlockAch('ach_k2');
   if(d.kills>=5&&d.fled===0)unlockAch('ach_k3');
-  if(typeof InfiniteProgression!=='undefined'&&InfiniteProgression.recordQuestProgress)InfiniteProgression.recordQuestProgress('dungeon_clear',{continent:c,tier:t+1});
-}
-if(typeof InfiniteProgression!=='undefined')InfiniteProgression.addAffinityXp(c, Math.round(ban * 2 + (clear ? 60 : 15)));
-if(typeof AffinityStars!=='undefined'){
-  const earnedStars=AffinityStars.calculateTierStars({clear:!!clear,totalQuestions:d.tot||0,correctQuestions:d.ok||0,hintUsed:!!d.hint,escaped:!!esc});
-  AffinityStars.recordTierStars(c,t,earnedStars);
 }
 if(typeof logEvent==='function'){
   try{
@@ -3480,7 +3466,6 @@ function devr(){
   <button onclick="if(typeof MCoinWardrobe!=='undefined'){MCoinWardrobe.resetWardrobe();toast('Kostum di-reset');}" style="border-color:#ff7a7a;color:#ffb0b0">Reset Kostum</button><br>
   <button onclick="if(typeof ThetaCompanion!=='undefined')ThetaCompanion.openGuide()">Panduan Theta</button>
   <button onclick="if(typeof ThetaCompanion!=='undefined'){ThetaCompanion.setEmote('!',3);}">Theta Emote (!)</button>
-  <button onclick="if(typeof InfiniteProgression!=='undefined')InfiniteProgression.openDailyQuests()">Daily &amp; Misi</button>
   <button onclick="openAchievements()">Prestasi</button>
   </div>
 <div class="dev-sec">

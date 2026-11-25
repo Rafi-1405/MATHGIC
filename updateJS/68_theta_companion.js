@@ -286,7 +286,7 @@ const ThetaCompanion = (() => {
         shortTip: `Pohon Aktif: ${activeTrees}/5 · Upgrade Relik dengan M-Coin.`,
         dialogue: 'Selesaikan dungeon di benua baru dan pasang relik dari Toko Relik & Bakat agar waktu jawab serta pertahanan naik.',
         ctaLabel: 'Buka Balai Relik',
-        ctaAction: () => { if (typeof InfiniteProgression !== 'undefined') InfiniteProgression.openShop(); }
+        ctaAction: () => { if (typeof FieldWindow !== 'undefined') FieldWindow.open('wardrobe'); }
       };
     }
 

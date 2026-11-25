@@ -255,7 +255,7 @@ const DevAutoPlay = (() => {
             setTimeout(() => {
               if (!running) return;
               MainMenu.closePauseCompass();
-              if (typeof InfiniteProgression !== 'undefined') InfiniteProgression.openDailyQuests();
+              if (typeof openAchievements === 'function') openAchievements();
             }, 1600);
           } else if (typeof openAchievements === 'function') {
             openAchievements();
@@ -267,7 +267,7 @@ const DevAutoPlay = (() => {
         desc: 'Melihat Toko Relik dengan M-Coin lalu memeriksa Jalur Progresi 8 Fitur.',
         ms: 4000,
         run() {
-          if (typeof InfiniteProgression !== 'undefined') InfiniteProgression.openShop('shop');
+          if (typeof FieldWindow !== 'undefined') FieldWindow.open('wardrobe');
           setTimeout(() => {
             if (!running) return;
           }, 1900);
@@ -301,21 +301,9 @@ const DevAutoPlay = (() => {
   function triggerTier2DemoState() {
     if (typeof S === 'undefined' || !S) return;
     if (typeof MCoinWardrobe !== 'undefined') MCoinWardrobe.ensureState(S);
-    S.unlocks.daily_quests = Date.now();
-    S.unlocks.achievements = Date.now();
-    if (S.dailyReward) S.dailyReward.lastClaimDay = '';
     if (!S.ach) S.ach = {};
     S.ach.ach_a1 = Date.now();
     if (S.achClaimed) delete S.achClaimed.ach_a1;
-    if (typeof InfiniteProgression !== 'undefined' && InfiniteProgression.getDailyQuests) {
-      const qs = InfiniteProgression.getDailyQuests();
-      if (qs[0]) {
-        if (!S.bartle) S.bartle = {};
-        if (!S.bartle.questProgress) S.bartle.questProgress = {};
-        if (S.bartle.questsDone) delete S.bartle.questsDone[qs[0].id];
-        S.bartle.questProgress[qs[0].id] = qs[0].target;
-      }
-    }
     if (typeof save === 'function') save();
     if (typeof toast === 'function') toast('Tier-2 Aktif: Cek angka notifikasi di ikon Kompas HUD!');
   }

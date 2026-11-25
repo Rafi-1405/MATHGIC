@@ -127,8 +127,8 @@
 
   function exportEventLogJson() {
     const events = getStoredEvents();
-    const preset = (typeof Flags !== 'undefined' && Flags.getActivePreset) ? Flags.getActivePreset() : 'custom';
-    const flags = (typeof Flags !== 'undefined' && Flags.CONFIG) ? Flags.CONFIG.flags : {};
+    const preset = 'core';
+    const flags = {};
     
     markExported();
 

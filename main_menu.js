@@ -306,7 +306,6 @@ const MainMenu = (() => {
       anchorY: -0.06,
       subPos: { left: 62, top: 50, align: 'left' },
       subs: [
-        { id: 'daily_quests', label: 'Misi & Hadiah Harian', priority: 1 },
         { id: 'achievements', label: 'Daftar Prestasi', priority: 2 },
       ],
     },
@@ -321,7 +320,6 @@ const MainMenu = (() => {
       anchorY: -0.06,
       subPos: { left: 62, top: 52, align: 'left' },
       subs: [
-        { id: 'pillar_hub', label: 'Pilar & Profesi', priority: 1 },
       ],
     },
     {
@@ -479,11 +477,7 @@ const MainMenu = (() => {
         <p style="margin:0;font-size:11px;color:#7EC8E3">Archive Manifest \u00b7 Audio Score: Nihilore (nihilore.com) \u2014 CC BY 4.0</p>
       </div>
     `,
-    daily_quests: () => { if (typeof InfiniteProgression !== 'undefined') InfiniteProgression.openDailyQuests(); },
-    pillar_hub: () => { if (typeof InfiniteProgression !== 'undefined') InfiniteProgression.openPillarHub('affinity'); },
-    pillar_affinity: () => { if (typeof InfiniteProgression !== 'undefined') InfiniteProgression.openPillarAffinity(); },
     achievements: () => { if (typeof openAchievements === 'function') openAchievements(); },
-    archetypes: () => { if (typeof InfiniteProgression !== 'undefined') InfiniteProgression.openArchetypes(); },
     expedition_records: () => buildExpeditionRecordsHtml(),
   };
 

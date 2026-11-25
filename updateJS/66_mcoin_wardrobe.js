@@ -210,16 +210,6 @@ const MCoinWardrobe = (() => {
 
   let activeWardrobeTab = 'hats';
 
-  function getTodayKey() {
-    if (typeof dayKey === 'function') {
-      return dayKey(new Date());
-    }
-    if (typeof DayKey !== 'undefined' && DayKey.getDayKey) {
-      return DayKey.getDayKey(new Date());
-    }
-    return new Date().toISOString().slice(0, 10);
-  }
-
   function ensureState(saveObj) {
     const target = saveObj || (typeof S !== 'undefined' ? S : null);
     if (!target || typeof target !== 'object') return null;
@@ -415,73 +405,6 @@ const MCoinWardrobe = (() => {
     };
   }
 
-  // ------------------- 7-DAY DAILY REWARDS -------------------
-  function canClaimDailyReward() {
-    const s = ensureState();
-    if (!s || !s.dailyReward) return false;
-    return s.dailyReward.lastClaimDay !== getTodayKey();
-  }
-
-  function claimDailyReward() {
-    const s = ensureState();
-    if (!s) return { success: false, reason: 'Save belum siap' };
-    if (!canClaimDailyReward()) {
-      if (typeof toast === 'function') toast('Hadiah Harian hari ini sudah diklaim! Kembali besok.');
-      return { success: false, reason: 'Sudah diklaim hari ini' };
-    }
-    const idx = Math.max(0, (s.dailyReward.dayIndex || 0) % CONFIG.dailyRewards.length);
-    const rew = CONFIG.dailyRewards[idx];
-    s.dailyReward.lastClaimDay = getTodayKey();
-    s.dailyReward.dayIndex = (idx + 1) % CONFIG.dailyRewards.length;
-    s.dailyReward.claimedCount = (s.dailyReward.claimedCount || 0) + 1;
-
-    if (rew.mat > 0) s.mat = (s.mat || 0) + rew.mat;
-    awardMCoin(rew.mcoin, `daily_login_day_${rew.day}`);
-
-    if (typeof Sfx !== 'undefined' && Sfx.play) Sfx.play('victory');
-    const bonusText = rew.mat > 0 ? ` + ${rew.mat} Serpihan` : '';
-    if (typeof toast === 'function') toast(`Hadiah Login ${rew.label}: +${rew.mcoin} M-Coin${bonusText}!`);
-    notifySystemsAfterEconomyChange(0);
-    return { success: true, reward: rew };
-  }
-
-  function getDailyRewardStripHtml() {
-    const s = ensureState();
-    const canClaim = canClaimDailyReward();
-    const curIdx = s && s.dailyReward ? (s.dailyReward.dayIndex || 0) % CONFIG.dailyRewards.length : 0;
-    const coinIco = (typeof MathgicIcons !== 'undefined' && MathgicIcons.getMCoinSVG)
-      ? MathgicIcons.getMCoinSVG(13) : '';
-    const giftIco = (typeof ico === 'function') ? ico('gift', 16, '#f4d64b') : '';
-
-    const cells = CONFIG.dailyRewards.map((r, i) => {
-      const done = (!canClaim && i < curIdx) || (canClaim && i < curIdx) || (s && s.dailyReward.claimedCount > 0 && !canClaim && curIdx === 0);
-      const isCurrent = canClaim && i === curIdx;
-      const border = isCurrent ? '2px solid #ffd84a' : (done ? '1px solid #1fd0c4' : '1px solid rgba(244,214,75,0.24)');
-      const bg = isCurrent ? 'rgba(244,214,75,0.18)' : (done ? 'rgba(31,208,196,0.14)' : 'rgba(255,255,255,0.03)');
-      return `<div style="padding:4px 2px;background:${bg};border:${border};border-radius:4px;text-align:center">
-        <div style="font-size:8.5px;font-weight:700;color:${isCurrent ? '#ffd84a' : (done ? '#1fd0c4' : '#9eb4b8')}">${done ? 'DIKLAIM' : `H-${r.day}`}</div>
-        <div style="margin:1px 0;font-size:11px;font-weight:800;color:#fff2b4;display:inline-flex;align-items:center;gap:2px">${coinIco}+${r.mcoin}</div>
-        ${r.mat > 0 ? `<div style="font-size:8.5px;color:#6bcb77;font-weight:700">+${r.mat} Kristal</div>` : ''}
-      </div>`;
-    }).join('');
-
-    const u = CONFIG.ui || {};
-    const stripCols = Math.max(1, Math.round(u.loginStripCols || 7));
-    const stripGap = Math.max(2, Math.round((u.gridGapPx != null ? u.gridGapPx : 6) * 0.65));
-    const curReward = CONFIG.dailyRewards[curIdx];
-    return `<div data-ui-el="wardrobe.dailyStripBox" style="background:rgba(4,16,24,0.92);border:1.5px solid ${canClaim ? '#f4d64b' : 'rgba(31,208,196,0.35)'};border-radius:6px;padding:6px 9px;margin-bottom:5px;text-align:left">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px">
-        <div data-ui-el="wardrobe.dailyStripHeader">
-          <b style="color:#f4d64b;font-size:12px;display:inline-flex;align-items:center;gap:5px">${giftIco} Login Harian (Hari 7: +25M &amp; +3 Serpihan)</b>
-        </div>
-        ${canClaim
-          ? `<button class="wood" data-ui-el="wardrobe.dailyStripClaimBtn" onclick="MCoinWardrobe.claimDailyReward();if(typeof InfiniteProgression!=='undefined')InfiniteProgression.openDailyQuests()" style="padding:3px 10px;font-size:10.5px;font-weight:700;background:linear-gradient(135deg,#f4d64b,#c89c28);color:#031119;border-color:#f4d64b">Klaim H-${curReward.day} (+${curReward.mcoin}M)</button>`
-          : `<span data-ui-el="wardrobe.dailyStripClaimBtn" style="font-size:10.5px;color:#1fd0c4;font-weight:700">Diklaim Hari Ini</span>`}
-      </div>
-      <div data-ui-el="wardrobe.dailyStripCells" style="display:grid;grid-template-columns:repeat(${stripCols},minmax(0,1fr));gap:${stripGap}px">${cells}</div>
-    </div>`;
-  }
-
   function toggleHeroGender() {
     if (typeof SETTINGS !== 'undefined' && SETTINGS) {
       SETTINGS.heroGender = SETTINGS.heroGender === 'f' ? 'm' : 'f';
@@ -648,9 +571,6 @@ const MCoinWardrobe = (() => {
     resetWardrobe,
     getWardrobeModifiers,
     toggleHeroGender,
-    canClaimDailyReward,
-    claimDailyReward,
-    getDailyRewardStripHtml,
     openWardrobe
   };
 })();
