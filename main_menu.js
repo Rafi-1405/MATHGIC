@@ -292,7 +292,6 @@ const MainMenu = (() => {
       subPos: { left: 50, top: 38, align: 'center' },
       subs: [
         { id: 'open_full_map', label: 'Peta Dunia' },
-        { id: 'progression_route', label: 'Jalur Progresi' },
         { id: 'return_island', label: 'Lanjut Bermain' },
       ],
     },
@@ -480,7 +479,6 @@ const MainMenu = (() => {
         <p style="margin:0;font-size:11px;color:#7EC8E3">Archive Manifest \u00b7 Audio Score: Nihilore (nihilore.com) \u2014 CC BY 4.0</p>
       </div>
     `,
-    progression_route: () => { if (typeof ProgressionSystem !== 'undefined') ProgressionSystem.openRouteMap(); },
     daily_quests: () => { if (typeof InfiniteProgression !== 'undefined') InfiniteProgression.openDailyQuests(); },
     pillar_hub: () => { if (typeof InfiniteProgression !== 'undefined') InfiniteProgression.openPillarHub('affinity'); },
     pillar_affinity: () => { if (typeof InfiniteProgression !== 'undefined') InfiniteProgression.openPillarAffinity(); },
@@ -490,12 +488,6 @@ const MainMenu = (() => {
   };
 
   function runInlineOpener(id) {
-    if (pauseOpen && typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getFeatureIdForMenu) {
-      const featId = ProgressionSystem.getFeatureIdForMenu(id);
-      if (featId && ProgressionSystem.isFeatureUnlocked && !ProgressionSystem.isFeatureUnlocked(featId)) {
-        return ProgressionSystem.renderLockedPreviewHtml(featId);
-      }
-    }
     const fn = INLINE_OPENERS[id];
     return typeof fn === 'function' ? fn() : undefined;
   }
@@ -2699,13 +2691,6 @@ const MainMenu = (() => {
     if (subId === 'export_save') return 'Unduh cadangan progres';
     if (subId === 'wipe_local') return 'Hapus data di perangkat';
     if (subId === 'open_full_map') return `${activeTrees}/5 benua pulih`;
-    if (subId === 'progression_route') {
-      if (typeof ProgressionSystem !== 'undefined' && ProgressionSystem.ROUTE) {
-        const cnt = ProgressionSystem.ROUTE.filter(r => ProgressionSystem.isFeatureUnlocked(r.id)).length;
-        return `${cnt}/${ProgressionSystem.ROUTE.length} fitur terbuka`;
-      }
-      return '8 tahap ekspedisi';
-    }
     if (subId === 'return_island') return `Tutup kompas ke ${cname}`;
     if (subId === 'daily_quests') {
       const done = (typeof S !== 'undefined' && S && S.bartle && S.bartle.questsDone) ? Object.keys(S.bartle.questsDone).length : 0;
@@ -2762,30 +2747,12 @@ const MainMenu = (() => {
     let bodyHtml = '';
     if (top.type === 'menu') {
       const prog = hasProgress();
-      const bd = (pauseOpen && typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBadgeBreakdown)
-        ? ProgressionSystem.getBadgeBreakdown() : { dailyReward: 0, dailyQuests: 0, achievements: 0 };
+      const bd = { dailyReward: 0, dailyQuests: 0, achievements: (typeof getUnclaimedAchCount === 'function' ? getUnclaimedAchCount() : 0) };
       const lockSvg = (typeof ico === 'function') ? ico('lock', 11, 'currentColor') : '';
       const itemsToRender = [...(top.items || [])];
-      if (pauseOpen && selectedItem && !['system', 'map'].includes(selectedItem.id)) {
-        itemsToRender.sort((a, b) => {
-          const fa = (typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getFeatureIdForMenu) ? ProgressionSystem.getFeatureIdForMenu(a.id) : null;
-          const fb = (typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getFeatureIdForMenu) ? ProgressionSystem.getFeatureIdForMenu(b.id) : null;
-          const la = Boolean(fa && typeof ProgressionSystem !== 'undefined' && ProgressionSystem.isFeatureUnlocked && !ProgressionSystem.isFeatureUnlocked(fa));
-          const lb = Boolean(fb && typeof ProgressionSystem !== 'undefined' && ProgressionSystem.isFeatureUnlocked && !ProgressionSystem.isFeatureUnlocked(fb));
-          if (la !== lb) return la ? 1 : -1;
-          const oa = (fa && typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getFeatureSpec && ProgressionSystem.getFeatureSpec(fa))
-            ? ProgressionSystem.getFeatureSpec(fa).order : (a.priority || 99);
-          const ob = (fb && typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getFeatureSpec && ProgressionSystem.getFeatureSpec(fb))
-            ? ProgressionSystem.getFeatureSpec(fb).order : (b.priority || 99);
-          if (oa !== ob) return oa - ob;
-          return (a.priority || 99) - (b.priority || 99);
-        });
-      }
       bodyHtml = `<div class="sub-btn-list" data-ui-el="mainMenu.subBtnList" style="display:flex;flex-direction:column;gap:0.9cqh;width:100%">` + itemsToRender.map((sub, idx) => {
         const disabled = sub.requiresProg && !prog ? 'disabled' : '';
-        const featId = (pauseOpen && typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getFeatureIdForMenu)
-          ? ProgressionSystem.getFeatureIdForMenu(sub.id) : null;
-        const isLocked = Boolean(featId && typeof ProgressionSystem !== 'undefined' && ProgressionSystem.isFeatureUnlocked && !ProgressionSystem.isFeatureUnlocked(featId));
+        const isLocked = false;
         let itemCount = 0;
         if (pauseOpen && !isLocked) {
           if (sub.id === 'daily_quests') itemCount = (bd.dailyReward || 0) + (bd.dailyQuests || 0);
@@ -2796,9 +2763,7 @@ const MainMenu = (() => {
           : (itemCount > 0 ? `<span class="sub-btn-pill sub-btn-pill--new">+${itemCount}</span>` : '');
         const chev = sub.hasChildren ? `<span class="sub-btn-chev" aria-hidden="true">&gt;</span>` : '';
         const metaHtml = (pill || chev) ? `<span class="sub-btn-meta">${pill}${chev}</span>` : '';
-        const summary = isLocked && typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getLockedReason
-          ? ProgressionSystem.getLockedReason(featId)
-          : getSubItemSummary(sub.id);
+        const summary = getSubItemSummary(sub.id);
         const descHtml = summary ? `<small class="sub-btn-desc">${summary}</small>` : '';
         return `<button type="button" class="sub-btn${isLocked ? ' sub-btn--locked' : ''}" style="--i:${idx}" data-sub="${sub.id}" ${disabled}><span class="sub-btn-copy"><span class="sub-btn-title">${sub.label}</span>${descHtml}</span>${metaHtml}</button>`;
       }).join('') + `</div>`;
@@ -3298,9 +3263,8 @@ const MainMenu = (() => {
     const ov = document.getElementById('mm-pause-overlay');
     if (!ov) return;
 
-    const bd = (typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBadgeBreakdown)
-      ? ProgressionSystem.getBadgeBreakdown()
-      : { dailyReward: 0, dailyQuests: 0, achievements: 0, bySector: {} };
+    const achCnt = (typeof getUnclaimedAchCount === 'function' ? getUnclaimedAchCount() : 0);
+    const bd = { dailyReward: 0, dailyQuests: 0, achievements: achCnt, bySector: achCnt > 0 ? { journal: achCnt } : {} };
 
     ov.querySelectorAll('[data-mm="radial-menu"] .menu-node').forEach(btn => {
       const id = btn.dataset && btn.dataset.id;
@@ -3327,9 +3291,7 @@ const MainMenu = (() => {
       subPanel.querySelectorAll('.sub-btn').forEach(btn => {
         const subId = btn.dataset && btn.dataset.sub;
         if (!subId) return;
-        const featId = (typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getFeatureIdForMenu)
-          ? ProgressionSystem.getFeatureIdForMenu(subId) : null;
-        const isLocked = Boolean(featId && typeof ProgressionSystem !== 'undefined' && ProgressionSystem.isFeatureUnlocked && !ProgressionSystem.isFeatureUnlocked(featId));
+        const isLocked = false;
         if (!isLocked && btn.classList.contains('sub-btn--locked')) {
           btn.classList.remove('sub-btn--locked');
           const lp = btn.querySelector('.sub-btn-pill--lock');
@@ -3422,8 +3384,8 @@ const MainMenu = (() => {
     const dialSvg = buildDialSvg();
     const starSvg = buildConstellationSvg();
     const idAttr = (id) => ` id="${isPause ? 'mmp-' : 'mm-'}${id}"`;
-    const bd = (isPause && typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBadgeBreakdown)
-      ? ProgressionSystem.getBadgeBreakdown() : { bySector: {} };
+    const achCnt = (isPause && typeof getUnclaimedAchCount === 'function' ? getUnclaimedAchCount() : 0);
+    const bd = { bySector: achCnt > 0 ? { journal: achCnt } : {} };
     const nodesHtml = items.map(item => {
       const secCnt = (bd.bySector && bd.bySector[item.id]) || 0;
       const badge = secCnt > 0 ? `<span data-ui-el="mainMenu.sectorBadge_${item.id}" class="mm-node-badge">${secCnt}</span>` : '';
@@ -3542,7 +3504,6 @@ const MainMenu = (() => {
 
   function openPauseCompass() {
     if (typeof document === 'undefined') return;
-    if (typeof ProgressionSystem !== 'undefined' && ProgressionSystem.pauseActiveSpotlight) ProgressionSystem.pauseActiveSpotlight();
     injectStyles();
     bindGlobalPointer();
     pauseOpen = true;
@@ -3598,13 +3559,6 @@ const MainMenu = (() => {
       if (ov) {
         ov.style.display = 'none';
         ov.innerHTML = '';
-      }
-    }
-    if (typeof ProgressionSystem !== 'undefined') {
-      if (ProgressionSystem.clearBackHandler) ProgressionSystem.clearBackHandler();
-      if (ProgressionSystem.refreshHudBadge) ProgressionSystem.refreshHudBadge();
-      if (ProgressionSystem.flushSpotlights && (typeof scr === 'undefined' || scr === 'world') && (typeof MO === 'undefined' || !MO)) {
-        ProgressionSystem.flushSpotlights();
       }
     }
     if (typeof devr === 'function') devr();

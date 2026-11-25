@@ -296,9 +296,6 @@ const InfiniteProgression = (() => {
       }
     });
     if (changed && typeof save === 'function') save();
-    if (changed && typeof ProgressionSystem !== 'undefined' && ProgressionSystem.refreshHudBadge) {
-      ProgressionSystem.refreshHudBadge();
-    }
   }
 
   function completeDailyQuest(idx) {
@@ -344,9 +341,6 @@ const InfiniteProgression = (() => {
       if (typeof toast === 'function') toast(`Misi Selesai: +${mcoinGain} M-Coin & +${finalReward} Serpihan!`);
       if (typeof Sfx !== 'undefined' && Sfx.play) Sfx.play('correct');
       if (typeof save === 'function') save();
-      if (typeof ProgressionSystem !== 'undefined' && ProgressionSystem.refreshHudBadge) {
-        ProgressionSystem.refreshHudBadge();
-      }
       return true;
     }
     return false;
@@ -405,8 +399,7 @@ const InfiniteProgression = (() => {
       return `<div style="flex:1;text-align:center;padding:2px 1px;background:${active ? 'rgba(244,214,75,0.22)' : 'rgba(255,255,255,0.04)'};color:${active ? '#f4d64b' : '#7b8a8d'};border-radius:3px;font-weight:bold;font-size:9.5px;border:1px solid ${active ? '#f4d64b' : 'rgba(244,214,75,0.2)'}">H-${day}</div>`;
     }).join('');
 
-    const backHtml = _tagBackBtn((typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBackButtonHtml)
-      ? ProgressionSystem.getBackButtonHtml() : '', 'dailyQuests');
+    const backHtml = '';
 
     const html = `
       <div class="ui-fixed-panel compass-themed-panel" data-ui-el="dailyQuests.panel"${dqStyle ? ` style="${dqStyle}"` : ''}>
@@ -487,8 +480,7 @@ const InfiniteProgression = (() => {
     }
     ensureState();
     lastPillarMode = 'standalone';
-    const backHtml = _tagBackBtn((typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBackButtonHtml)
-      ? ProgressionSystem.getBackButtonHtml() : '', 'pillarHub');
+    const backHtml = '';
     const phStyle = _panelStyle('pillarHub');
 
     const html = `
@@ -547,8 +539,7 @@ const InfiniteProgression = (() => {
   function openArchetypes() {
     ensureState();
     lastPillarMode = 'standalone';
-    const backHtml = _tagBackBtn((typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBackButtonHtml)
-      ? ProgressionSystem.getBackButtonHtml() : '', 'pillarHub');
+    const backHtml = '';
     const phStyle = _panelStyle('pillarHub');
 
     const html = `
@@ -576,8 +567,7 @@ const InfiniteProgression = (() => {
       <button class="wood" onclick="InfiniteProgression.openPillarHub('${t.id}')" style="font-size:11px;padding:4px 12px;${activePillarHubTab === t.id ? 'border:1.5px solid #f4d64b;color:#f4d64b;font-weight:bold;' : 'opacity:0.78;'}">${t.label}</button>
     `).join('');
     const bodyHtml = activePillarHubTab === 'archetypes' ? renderArchetypesBody() : renderPillarAffinityBody();
-    const backHtml = _tagBackBtn((typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBackButtonHtml)
-      ? ProgressionSystem.getBackButtonHtml() : '', 'pillarHub');
+    const backHtml = '';
     const phStyle = _panelStyle('pillarHub');
 
     const html = `

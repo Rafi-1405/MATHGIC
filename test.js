@@ -198,7 +198,7 @@ function createEnv(opts = {}) {
     '54_quests.js', '55_affinity.js',
     '59_pixelfx_vfx.js', '49_bartle_infinite_progression.js', '61_audio_synth.js',
     '62_combat_juice.js',
-    '66_mcoin_wardrobe.js', '67_progression_unlocks.js', '68_theta_companion.js', '69_dev_autoplay.js'
+    '66_mcoin_wardrobe.js', '68_theta_companion.js', '69_dev_autoplay.js'
   ];
   const updateDir = path.resolve(__dirname, 'updateJS');
 
@@ -2460,7 +2460,7 @@ test('90 Compass Overhaul: Zero emojis, HUD declutter, Esc compass pause, dock s
   const checkFiles = [
     'DEVELOPING.html', 'main_menu.js', 'overlay.js', 'cutsceenes.js',
     'mathgic_ui_icons.js', 'mathgic_map_tilemap.js', 'mathgic_character_sprite.js',
-    'updateJS/66_mcoin_wardrobe.js', 'updateJS/67_progression_unlocks.js',
+    'updateJS/66_mcoin_wardrobe.js',
     'updateJS/68_theta_companion.js', 'updateJS/69_dev_autoplay.js'
   ];
   for (const f of checkFiles) {
@@ -2715,118 +2715,6 @@ test('92 M-Coin 1/2/5 monster drops, flushed-out Wardrobe locks/buy/equip/synerg
   assert(wardRes.canClaim1 && wardRes.claimOk && !wardRes.canClaim2, 'Daily Login Reward must claim once per day');
 });
 
-test('93 Clear Progression Route, Tier 1 Unlock, Tier 2 Badge Clear & Route Back Navigation', () => {
-  const { sandbox } = createEnv({ liveOrder: true });
-  ['main_menu.js', 'overlay.js'].forEach(f => {
-    const p = path.join(__dirname, f);
-    if (fs.existsSync(p)) vm.runInContext(fs.readFileSync(p, 'utf8'), sandbox);
-  });
-
-  const tierRes = vm.runInContext(`
-    S = fresh(); EX = bld(0); S.c[0].seen = 1; enter(0);
-    const startLocked = ProgressionSystem.ROUTE.every(r => !ProgressionSystem.isFeatureUnlocked(r.id));
-    S.c[0].pz.push(0);
-    MCoinWardrobe.awardMCoin(1, 'test');
-    const newly = ProgressionSystem.checkUnlocks();
-    const toastStack = document.getElementById('unlock-toast-stack');
-    const spotEl = document.getElementById('feature-spotlight');
-    const spotActive1 = ProgressionSystem.isSpotlightActive();
-    ProgressionSystem.acceptAndOpenSpotlight();
-    cl(null, true);
-    const secondSpotActive = ProgressionSystem.isSpotlightActive();
-    if (secondSpotActive) {
-      ProgressionSystem.acceptAndOpenSpotlight();
-      cl(null, true);
-    }
-    const spotAfterClose = ProgressionSystem.isSpotlightActive();
-
-    // Verify locked achievements do NOT emit phantom Tier 2 counts
-    delete S.unlocks.achievements;
-    unlockAch('ach_a1');
-    const achLockedCount = ProgressionSystem.getBadgeBreakdown().achievements;
-
-    // Now unlock achievements & set all 3 Tier 2 claimable items
-    S.unlocks.daily_quests = Date.now();
-    S.unlocks.achievements = Date.now();
-    S.dailyReward.lastClaimDay = '';
-    const q0 = InfiniteProgression.getDailyQuests()[0];
-    S.bartle.questProgress = S.bartle.questProgress || {};
-    S.bartle.questProgress[q0.id] = q0.target;
-    ProgressionSystem.refreshHudBadge();
-    const spotOnTier2 = ProgressionSystem.isSpotlightActive();
-    const bdBefore = ProgressionSystem.getBadgeBreakdown();
-    const hudBadgeText = document.getElementById('hud-compass-badge').textContent;
-    const hudBadgeDisp = document.getElementById('hud-compass-badge').style.display;
-
-    // Open Pause Compass and verify live sector badge before claim -> clears immediately after claim
-    MainMenu.openPauseCompass();
-    const pauseOv = document.getElementById('mm-pause-overlay');
-    const pauseOvHtmlBefore = pauseOv.innerHTML || '';
-    MCoinWardrobe.claimDailyReward();
-    InfiniteProgression.completeDailyQuest(0);
-    claimAchievement('ach_a1');
-    const bdAfter = ProgressionSystem.getBadgeBreakdown();
-    const hudBadgeAfterDisp = document.getElementById('hud-compass-badge').style.display;
-    MainMenu.closePauseCompass();
-    MainMenu.openPauseCompass();
-    const pauseOvHtmlAfterReopen = pauseOv.innerHTML || '';
-    MainMenu.closePauseCompass();
-
-    // Standalone Route -> Feature -> Kembali navigation
-    ProgressionSystem.openRouteMap();
-    const routeHtml = document.getElementById('pn').innerHTML;
-    ProgressionSystem.openFeatureById('boss_rematch', { fromRoute: true });
-    const lockedChildHtml = document.getElementById('pn').innerHTML;
-    const backOkStandalone = ProgressionSystem.goBack() && document.getElementById('pn').innerHTML.includes('Jalur Progresi');
-    cl(null, true);
-
-    // Pause Compass Route -> Compass Feature -> Kembali navigation, and Outside Feature routes to FieldWindow
-    S.unlocks.pillar_affinity = Date.now();
-    MainMenu.openPauseCompass();
-    MainMenu.handleAction('map');
-    MainMenu.handleSubAction('progression_route');
-    ProgressionSystem.openFeatureById('pillar_affinity', { fromRoute: true });
-    const pauseChildTitle = MainMenu.getActiveNavNode().title;
-    const pauseChildHtml = document.getElementById('mm-inline-host').innerHTML;
-    const backOkPause = ProgressionSystem.goBack() && MainMenu.getActiveNavNode().id === 'progression_route';
-    ProgressionSystem.openFeatureById('wardrobe', { fromRoute: true });
-    const wardrobeClosedPause = !MainMenu.isPauseOpen() && FieldWindow.isOpen() && FieldWindow.getActiveTab() === 'wardrobe';
-    FieldWindow.close();
-
-    ({
-      startLocked,
-      unlockedCount: newly.length,
-      hasBottomRightToast: Boolean(toastStack && toastStack.innerHTML.includes('unlock-ach-toast')),
-      spotActive1,
-      hasSpotModal: Boolean(spotEl && spotEl.innerHTML.includes('Theta')),
-      spotAfterClose,
-      achLockedCount,
-      spotOnTier2,
-      bdBeforeTotal: bdBefore.total,
-      hudBadgeText,
-      hudBadgeDisp,
-      pauseBadgeBeforeOk: pauseOvHtmlBefore.includes('class="mm-node-badge">3</span>'),
-      bdAfterTotal: bdAfter.total,
-      hudBadgeAfterDisp,
-      pauseBadgeCleared: !pauseOvHtmlAfterReopen.includes('mm-node-badge'),
-      routeHasEntries: routeHtml.includes('Jalur Progresi') && routeHtml.includes('Arena Rematch'),
-      hasBackBtnStandalone: lockedChildHtml.includes('ProgressionSystem.goBack()') && !lockedChildHtml.includes('Lihat Jalur Progresi'),
-      backOkStandalone,
-      hasBackBtnPause: pauseChildTitle.includes('Afinitas Pilar') && pauseChildHtml.includes('ProgressionSystem.goBack()'),
-      backOkPause,
-      wardrobeClosedPause
-    });
-  `, sandbox);
-
-  assert(tierRes.startLocked, 'All 8 Progression Route features must start locked on fresh save');
-  assert(tierRes.hasBottomRightToast && tierRes.spotActive1 && tierRes.hasSpotModal, 'Tier 1 feature unlock must display bottom-right banner and force Theta spotlight');
-  assert(!tierRes.spotAfterClose, 'Spotlight must dismiss cleanly after accepting/viewing');
-  assert(tierRes.achLockedCount === 0, 'Locked Achievements feature must not emit phantom Tier 2 notification counts');
-  assert(!tierRes.spotOnTier2 && tierRes.bdBeforeTotal >= 3 && Number(tierRes.hudBadgeText) >= 3 && tierRes.hudBadgeDisp !== 'none' && tierRes.pauseBadgeBeforeOk, 'Tier 2 unlocks must light up #hud-compass-badge and Pause Compass node badge');
-  assert(tierRes.bdAfterTotal === 0 && tierRes.hudBadgeAfterDisp === 'none' && tierRes.pauseBadgeCleared, 'Claiming rewards must clear BOTH #hud-compass-badge and Pause Compass .mm-node-badge immediately');
-  assert(tierRes.routeHasEntries && tierRes.hasBackBtnStandalone && tierRes.backOkStandalone && tierRes.hasBackBtnPause && tierRes.backOkPause && tierRes.wardrobeClosedPause, 'Clicking item in Jalur Progresi must allow navigating back for Compass features and route Field features into FieldWindow');
-});
-
 test('94 Theta Topics Menu-Only, Greyed & Sorted Pause Items, Quick Settings + Dev AutoPlay', () => {
   const { sandbox } = createEnv({ liveOrder: true });
   ['main_menu.js', 'overlay.js'].forEach(f => {
@@ -2864,8 +2752,6 @@ test('94 Theta Topics Menu-Only, Greyed & Sorted Pause Items, Quick Settings + D
     const menuGuideHtml = document.getElementById('pn').innerHTML;
 
     // Pause Compass quick settings, greyed locked buttons & unlock-order sorting
-    S.unlocks.achievements = Date.now();
-    delete S.unlocks.daily_quests;
     MainMenu.openPauseCompass();
     const pauseOvHtml = document.getElementById('mm-pause-overlay').innerHTML || '';
     const hasQuickBar = pauseOvHtml.includes('id="mm-quick-sfx"') && pauseOvHtml.includes('id="mm-quick-bgm"') && pauseOvHtml.includes('id="mm-quick-keys"');
@@ -2898,9 +2784,9 @@ test('94 Theta Topics Menu-Only, Greyed & Sorted Pause Items, Quick Settings + D
       worldHidesTopics: !worldGuideHtml.includes('Tanya Theta Tentang Sistem Permainan'),
       guideHasTheta: menuGuideHtml.includes('M-Coin vs Energi Pohon') && menuGuideHtml.includes('Tanya Theta Tentang Sistem Permainan'),
       hasQuickBar,
-      journalOrderOk: journalBtns.length === 2 && journalBtns[0].id === 'achievements' && !journalBtns[0].locked && journalBtns[1].id === 'daily_quests' && journalBtns[1].locked,
+      journalOrderOk: journalBtns.length >= 1 && journalBtns.every(b => !b.locked),
       quickAudioOk: quickAudioHtml.includes('Efek Suara (SFX)') && quickAudioHtml.includes('Musik Latar (BGM)'),
-      devHasControls: devHtml.includes('Auto-Play Semua Fitur Baru') && devHtml.includes('+10 M-Coin') && devHtml.includes('Jalur Progresi'),
+      devHasControls: devHtml.includes('Auto-Play Semua Fitur Baru') && devHtml.includes('+10 M-Coin'),
       apRunning,
       apTotal,
       apStopped
@@ -2927,7 +2813,6 @@ test('95 Strict Compass vs Outside-Compass UI Separation, FieldWindow Tabs/Minim
   const res = vm.runInContext(`
     S = fresh(); S.c[0].seen = 1; S.c[0].talked = 1; S.c[0].art = [0]; S.c[0].pz = [0, 1];
     MCoinWardrobe.awardMCoin(10, 'test');
-    ProgressionSystem.ROUTE.forEach(r => { S.unlocks[r.id] = Date.now(); });
     enter(0);
 
     const collectIds = (items) => {
@@ -3086,7 +2971,7 @@ test('96 Cutscene Player-Controlled Narrative Pacing, Animation Duration Lock, A
 });
 
 // ------------------- STRIP SAFETY TESTS -------------------
-const REMOVED_GLOBALS = ['Hairline', 'SocialEngine', 'SocialGuild', 'KillerEngine', 'BossRematch', 'spawnShatterFatality', 'ExplorerEngine', 'EconomyProgression'];
+const REMOVED_GLOBALS = ['Hairline', 'SocialEngine', 'SocialGuild', 'KillerEngine', 'BossRematch', 'spawnShatterFatality', 'ExplorerEngine', 'EconomyProgression', 'ProgressionSystem'];
 
 test('97 old save with removed keys loads cleanly and preserves core progress', () => {
   const fixturePath = path.resolve(__dirname, 'tests', 'fixtures', 'save_full_v2.json');

@@ -515,7 +515,7 @@ input[type=text]{border-radius:0;transition:box-shadow .12s}input[type=text]:foc
 #tst{position:absolute;top:68px;left:50%;transform:translateX(-50%);z-index:45;display:none;pointer-events:none;padding:6px 14px;font-size:12.5px;max-width:min(440px,calc(100% - 24px));text-align:center}
 </style></head><body>
 <div id="st"><canvas id="cv" width="640" height="360"></canvas>
-<div id="hud"><div class="hud-panel hud-energy" data-ui-el="overworldHud.energyPanel" title="Energi Pohon (Getah Yggdrasil) untuk menghidupkan kembali Pohon benua"><div class="hud-icon-box hud-icon-energy" data-ui-el="overworldHud.energyIcon"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><polygon points="14,2 5,13.5 11,13.5 9,22 19,9.5 13,9.5 15,2" fill="#B8892D" stroke="#2B1A0D" stroke-width="1.3" stroke-linejoin="miter"></polygon></svg></div><div class="hud-col"><div class="hud-row" data-ui-el="overworldHud.energyLabel"><div class="hud-tag-group"><span class="hud-tag">POHON</span><span id="hr" class="hud-rate">+0/dtk</span></div><span id="hv" class="hud-val">0 / 60.00K</span></div><div class="hud-bar-track" data-ui-el="overworldHud.energyBar"><div id="energy-fill" class="hud-bar-fill" style="width:0%"></div><div class="hud-bar-stripes"></div></div></div></div><div class="hud-panel hud-quest" id="goal" data-ui-el="overworldHud.questPanel" onclick="runActiveMission()" style="cursor:pointer" title="Klik untuk melanjutkan misi aktif"><div class="hud-icon-box hud-icon-quest" data-ui-el="overworldHud.questIcon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#1E3B2F" stroke-width="2"></circle><circle cx="12" cy="12" r="4.5" stroke="#8B5E3C" stroke-width="1.8"></circle><circle cx="12" cy="12" r="1.7" fill="#B8892D"></circle></svg></div><div class="hud-col" data-ui-el="overworldHud.questText" style="flex:1;min-width:0"><span class="hud-tag" style="color:#1E3B2F">MISI AKTIF</span><span id="goal-title" class="hud-quest-title">Bicara dengan Penjaga Benua</span></div><div id="goal-badge" data-ui-el="overworldHud.questBadge" class="hud-badge">Mulai Quest</div></div><div class="hud-panel hud-menu" data-ui-el="overworldHud.menuPanel"><div id="hud-mcoin-box" data-ui-el="overworldHud.mcoinBox" class="hud-mcoin-box" onclick="if(typeof ProgressionSystem!=='undefined'&&ProgressionSystem.openFeatureById)ProgressionSystem.openFeatureById('wardrobe');else if(typeof FieldWindow!=='undefined')FieldWindow.open('wardrobe');else if(typeof MCoinWardrobe!=='undefined')MCoinWardrobe.openWardrobe()" title="M-Coin (Mata Uang Belanja Kostum &amp; Relik) — Klik untuk membuka Lemari Arjuna"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#6b440e"/><circle cx="12" cy="12" r="8.2" fill="#d9a521" stroke="#fff3b0" stroke-width="0.9"/><circle cx="12" cy="12" r="6" fill="#ffd84a" stroke="#9e6b12" stroke-width="1"/><path d="M8.5 15.2V8.8l3.5 3.6 3.5-3.6v6.4" fill="none" stroke="#3b2415" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="hmc" class="hud-mcoin-count">0</span></div><div class="hud-shard-box" data-ui-el="overworldHud.shardBox" title="Serpihan Kristal (Alat Yggdrasil &amp; Segel Runtuhan)"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2 21,9 12,22 3,9" fill="#3F7A4A" stroke="#2B1A0D" stroke-width="1.3" stroke-linejoin="miter"></polygon><polygon points="12,2 16,9 8,9" fill="#B8E0C2"></polygon></svg><span id="hm" class="hud-shard-count">0</span></div><button type="button" id="hud-field-btn" data-ui-el="overworldHud.fieldBookBtn" class="hud-btn" onclick="if(typeof FieldWindow!=='undefined')FieldWindow.toggle()" aria-label="Buku Ekspedisi, pintasan B" title="Buka Buku Ekspedisi (Kodeks, Revisi, Lemari, Relik, Theta) [B]"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#E5CD82" stroke-width="1.8" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5a2.5 2.5 0 0 0-2.5 2.5z"></path><path d="M4 5.5V20.5A2.5 2.5 0 0 1 6.5 18H20"></path></svg><span>Buku</span><span class="hud-kb">B</span><span id="hud-field-badge" class="hud-notif-badge" style="display:none">0</span></button><button type="button" id="hud-compass-btn" data-ui-el="overworldHud.compassBtn" class="hud-btn" onclick="if(typeof MainMenu!=='undefined'&&MainMenu.togglePauseCompass)MainMenu.togglePauseCompass();else if(typeof Overlay!=='undefined'&&Overlay.toggleSettings)Overlay.toggleSettings()" aria-label="Menu Kompas Ekspedisi, pintasan Escape" title="Buka Menu Kompas [Esc]"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E5CD82" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polygon points="12,5 14.2,12 12,19 9.8,12" fill="#E5CD82"></polygon></svg><span>Kompas</span><span class="hud-kb">Esc</span><span id="hud-compass-badge" data-ui-el="overworldHud.compassNotifBadge" class="hud-notif-badge" style="display:none">0</span></button><button type="button" id="hud-collapse-btn" data-ui-el="overworldHud.collapseBtn" class="hud-btn hud-btn-icon" onclick="toggleHudCollapse()" aria-label="Perkecil atau Perluas HUD" title="Perkecil / Perluas HUD"><svg id="hud-collapse-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#E5CD82" stroke-width="2.2" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></button></div></div>
+<div id="hud"><div class="hud-panel hud-energy" data-ui-el="overworldHud.energyPanel" title="Energi Pohon (Getah Yggdrasil) untuk menghidupkan kembali Pohon benua"><div class="hud-icon-box hud-icon-energy" data-ui-el="overworldHud.energyIcon"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><polygon points="14,2 5,13.5 11,13.5 9,22 19,9.5 13,9.5 15,2" fill="#B8892D" stroke="#2B1A0D" stroke-width="1.3" stroke-linejoin="miter"></polygon></svg></div><div class="hud-col"><div class="hud-row" data-ui-el="overworldHud.energyLabel"><div class="hud-tag-group"><span class="hud-tag">POHON</span><span id="hr" class="hud-rate">+0/dtk</span></div><span id="hv" class="hud-val">0 / 60.00K</span></div><div class="hud-bar-track" data-ui-el="overworldHud.energyBar"><div id="energy-fill" class="hud-bar-fill" style="width:0%"></div><div class="hud-bar-stripes"></div></div></div></div><div class="hud-panel hud-quest" id="goal" data-ui-el="overworldHud.questPanel" onclick="runActiveMission()" style="cursor:pointer" title="Klik untuk melanjutkan misi aktif"><div class="hud-icon-box hud-icon-quest" data-ui-el="overworldHud.questIcon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#1E3B2F" stroke-width="2"></circle><circle cx="12" cy="12" r="4.5" stroke="#8B5E3C" stroke-width="1.8"></circle><circle cx="12" cy="12" r="1.7" fill="#B8892D"></circle></svg></div><div class="hud-col" data-ui-el="overworldHud.questText" style="flex:1;min-width:0"><span class="hud-tag" style="color:#1E3B2F">MISI AKTIF</span><span id="goal-title" class="hud-quest-title">Bicara dengan Penjaga Benua</span></div><div id="goal-badge" data-ui-el="overworldHud.questBadge" class="hud-badge">Mulai Quest</div></div><div class="hud-panel hud-menu" data-ui-el="overworldHud.menuPanel"><div id="hud-mcoin-box" data-ui-el="overworldHud.mcoinBox" class="hud-mcoin-box" onclick="if(typeof FieldWindow!=='undefined')FieldWindow.open('wardrobe');else if(typeof MCoinWardrobe!=='undefined')MCoinWardrobe.openWardrobe()" title="M-Coin (Mata Uang Belanja Kostum &amp; Relik) — Klik untuk membuka Lemari Arjuna"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#6b440e"/><circle cx="12" cy="12" r="8.2" fill="#d9a521" stroke="#fff3b0" stroke-width="0.9"/><circle cx="12" cy="12" r="6" fill="#ffd84a" stroke="#9e6b12" stroke-width="1"/><path d="M8.5 15.2V8.8l3.5 3.6 3.5-3.6v6.4" fill="none" stroke="#3b2415" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="hmc" class="hud-mcoin-count">0</span></div><div class="hud-shard-box" data-ui-el="overworldHud.shardBox" title="Serpihan Kristal (Alat Yggdrasil &amp; Segel Runtuhan)"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2 21,9 12,22 3,9" fill="#3F7A4A" stroke="#2B1A0D" stroke-width="1.3" stroke-linejoin="miter"></polygon><polygon points="12,2 16,9 8,9" fill="#B8E0C2"></polygon></svg><span id="hm" class="hud-shard-count">0</span></div><button type="button" id="hud-field-btn" data-ui-el="overworldHud.fieldBookBtn" class="hud-btn" onclick="if(typeof FieldWindow!=='undefined')FieldWindow.toggle()" aria-label="Buku Ekspedisi, pintasan B" title="Buka Buku Ekspedisi (Kodeks, Revisi, Lemari, Relik, Theta) [B]"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#E5CD82" stroke-width="1.8" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5a2.5 2.5 0 0 0-2.5 2.5z"></path><path d="M4 5.5V20.5A2.5 2.5 0 0 1 6.5 18H20"></path></svg><span>Buku</span><span class="hud-kb">B</span><span id="hud-field-badge" class="hud-notif-badge" style="display:none">0</span></button><button type="button" id="hud-compass-btn" data-ui-el="overworldHud.compassBtn" class="hud-btn" onclick="if(typeof MainMenu!=='undefined'&&MainMenu.togglePauseCompass)MainMenu.togglePauseCompass();else if(typeof Overlay!=='undefined'&&Overlay.toggleSettings)Overlay.toggleSettings()" aria-label="Menu Kompas Ekspedisi, pintasan Escape" title="Buka Menu Kompas [Esc]"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E5CD82" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polygon points="12,5 14.2,12 12,19 9.8,12" fill="#E5CD82"></polygon></svg><span>Kompas</span><span class="hud-kb">Esc</span><span id="hud-compass-badge" data-ui-el="overworldHud.compassNotifBadge" class="hud-notif-badge" style="display:none">0</span></button><button type="button" id="hud-collapse-btn" data-ui-el="overworldHud.collapseBtn" class="hud-btn hud-btn-icon" onclick="toggleHudCollapse()" aria-label="Perkecil atau Perluas HUD" title="Perkecil / Perluas HUD"><svg id="hud-collapse-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#E5CD82" stroke-width="2.2" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></button></div></div>
 <div class="tc" id="tc"><button onpointerdown="K.u=1" onpointerup="K.u=0" onpointerleave="K.u=0">N</button><br><button onpointerdown="K.l=1" onpointerup="K.l=0" onpointerleave="K.l=0">W</button><button onpointerdown="K.d=1" onpointerup="K.d=0" onpointerleave="K.d=0">S</button><button onpointerdown="K.r=1" onpointerup="K.r=0" onpointerleave="K.r=0">E</button><button onclick="act()">E</button><button onclick="dash()">D</button></div>
 <div id="dh"></div><div id="pn"></div><div id="field-win-dock"></div><div id="ov"></div><div id="theta-dock"></div><div id="unlock-toast-stack"></div><div id="world-ctrl-hint" data-ui-el="overworldHud.worldCtrlHint"><b>Kontrol:</b> WASD / Panah: Jalan | Shift / Spasi: Dash | E: Interaksi | B: Buku | C: Kodeks | Esc: Kompas</div><div id="tst" class="pb" data-ui-el="overworldHud.overworldToast"></div><div id="savemark">Tersimpan</div></div>
 <div id="dev"></div><div id="floating-dev-tools"><button id="devb" onclick="togDev()" aria-label="Developer tools"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><span>DEV</span></button></div>
@@ -541,7 +541,6 @@ input[type=text]{border-radius:0;transition:box-shadow .12s}input[type=text]:foc
 <script src="updateJS/61_audio_synth.js"></script>
 <script src="updateJS/62_combat_juice.js"></script>
 <script src="updateJS/66_mcoin_wardrobe.js"></script>
-<script src="updateJS/67_progression_unlocks.js"></script>
 <script src="updateJS/68_theta_companion.js"></script>
 <script src="updateJS/69_dev_autoplay.js"></script>
 <script>
@@ -868,8 +867,7 @@ const FieldWindow = (function () {
   };
   const _isLocked = (tab) => {
     if (!tab || !tab.featId) return false;
-    if (typeof ProgressionSystem === 'undefined' || !ProgressionSystem.isFeatureUnlocked) return false;
-    return !ProgressionSystem.isFeatureUnlocked(tab.featId);
+    return false;
   };
 
   function shouldWrap(tabId) {
@@ -939,26 +937,6 @@ const FieldWindow = (function () {
     _minimized = false;
     updateDock();
     refreshBadge();
-
-    const spec = TABS.find(t => t.id === norm);
-    if (_isLocked(spec) && typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getFeatureSpec) {
-      const feat = ProgressionSystem.getFeatureSpec(spec.featId);
-      const pct = feat ? Math.round((feat.progress(typeof S !== 'undefined' ? S : null) || 0) * 100) : 0;
-      const lockPanel = `<div class="ui-fixed-panel" style="height:auto;min-height:220px;justify-content:center">
-        <div class="card" style="max-width:500px;margin:10px auto;padding:14px;background:#f6ead0;border:2px solid #8b5e3c;text-align:center;color:#2a180c">
-          <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:8px">
-            ${_ic('lock', 18, '#5c2f10')}
-            <b style="font-size:14px;color:#5c2f10">${feat ? feat.name : spec.title} (Terkunci)</b>
-          </div>
-          <div style="font-size:12px;color:#2a180c;margin-bottom:8px">Syarat Buka: <b>${feat ? feat.reqText : '-'}</b></div>
-          <div style="width:100%;height:8px;background:#d6be93;border:1px solid #8b5e3c;margin:8px 0;overflow:hidden"><div style="width:${pct}%;height:100%;background:#2d633b"></div></div>
-          <div style="font-size:11px;color:#634328;margin-bottom:10px">Progres: ${pct}%</div>
-          <button class="wood" onclick="FieldWindow.close()">Tutup</button>
-        </div>
-      </div>`;
-      if (typeof pn === 'function') pn(wrapHtml(norm, lockPanel));
-      return true;
-    }
 
     if (norm === 'codex' && typeof cdx === 'function') cdx();
     else if (norm === 'mistakes' && typeof reviewBook === 'function') reviewBook();
@@ -1395,7 +1373,7 @@ function reviewBook(page) {
   const pagerHtml = totalPages > 1
     ? `<span class="ui-pager"><button class="wood" ${_revPage<=0?'disabled':''} onclick="reviewBook(${_revPage-1})" style="padding:3px 8px">&lt;</button><span>${_revPage+1}/${totalPages}</span><button class="wood" ${_revPage>=totalPages-1?'disabled':''} onclick="reviewBook(${_revPage+1})" style="padding:3px 8px">&gt;</button></span>`
     : '';
-  const backHtml = (typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBackButtonHtml) ? ProgressionSystem.getBackButtonHtml() : '';
+  const backHtml = '';
 
   let html = `<div class="ui-fixed-panel" data-ui-el="coreModals.modalPanel">
     <div style="flex-shrink:0;margin-bottom:4px">
@@ -1479,12 +1457,8 @@ function migrateBartleSave(saveObj){
     if(!saveObj.dailyReward)saveObj.dailyReward={dayIndex:0,lastClaimDay:'',claimedCount:0};
     if(!saveObj.achClaimed)saveObj.achClaimed={};
   }
-  if(typeof ProgressionSystem!=='undefined'&&ProgressionSystem.ensureState){
-    ProgressionSystem.ensureState(saveObj);
-  }else{
-    if(!saveObj.unlocks)saveObj.unlocks={};
-    if(!saveObj.unlocksSeen)saveObj.unlocksSeen={};
-  }
+  if(!saveObj.unlocks)saveObj.unlocks={};
+  if(!saveObj.unlocksSeen)saveObj.unlocksSeen={};
   if(saveObj.bartle&&saveObj.bartle.affinity){
     Object.keys(saveObj.bartle.affinity).forEach(k=>{if(/^\d+$/.test(k))delete saveObj.bartle.affinity[k];});
   }
@@ -1671,7 +1645,6 @@ function wipe(){
 function csv(j){const H=['id','ts','pid','sid','build','mode','continent','tier','generator','prompt','rawAnswer','correct','hintUsed','attempts','responseMs','devSkip','viewport','enemyType','concurrent','tempo','stayTime','escaped','carried','banked','hpLeft','maxConcurrent','fled'];let s,ty;if(j){s=JSON.stringify(LOG);ty='application/json'}else{const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';s=H.join(',')+'\n'+LOG.map(r=>H.map(h=>q(r[h])).join(',')).join('\n');ty='text/csv'}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:ty}));a.download='mathgic_'+(PID||'anon')+(j?'.json':'.csv');a.click()}
 const PN=$('#pn'),O=$('#ov');
 function pn(h,cb){
-  if(typeof ProgressionSystem!=='undefined'&&ProgressionSystem.pauseActiveSpotlight&&ProgressionSystem.isSpotlightActive&&ProgressionSystem.isSpotlightActive())ProgressionSystem.pauseActiveSpotlight();
   if(typeof MainMenu!=='undefined'&&MainMenu.isInlineViewOpen&&MainMenu.isInlineViewOpen()&&MainMenu.updateInlineHtml){
     MainMenu.updateInlineHtml(h);
     if(cb)cb();
@@ -1691,11 +1664,7 @@ function cl(cb,immediate){
   const done=()=>{
     if(PN&&PN.classList&&PN.classList.remove)PN.classList.remove('is-compass-modal');
     if(typeof FieldWindow!=='undefined'&&FieldWindow.onExternalPanelClose)FieldWindow.onExternalPanelClose();
-    if(typeof ProgressionSystem!=='undefined'&&ProgressionSystem.clearBackHandler)ProgressionSystem.clearBackHandler();
     if(cb)cb();
-    if(typeof ProgressionSystem!=='undefined'&&ProgressionSystem.flushSpotlights&&scr==='world'&&!MO){
-      ProgressionSystem.flushSpotlights();
-    }
     if(typeof ThetaCompanion!=='undefined'&&ThetaCompanion.refreshDock)ThetaCompanion.refreshDock();
   };
   if(typeof Overlay!=='undefined'&&Overlay.closePanel){Overlay.closePanel(done,immediate)}else{MO=0;pz=null;run=null;PN.style.display='none';hc();done()}
@@ -1818,7 +1787,6 @@ function tick(){
     }
     if(_hudCache.pct!==pctStr){const fillEl=$('#energy-fill');if(fillEl)fillEl.style.width=pctStr;_hudCache.pct=pctStr;}
   }
-  if(typeof ProgressionSystem!=='undefined'&&ProgressionSystem.refreshHudBadge)ProgressionSystem.refreshHudBadge();
   if(typeof ThetaCompanion!=='undefined'&&ThetaCompanion.refreshDock)ThetaCompanion.refreshDock();
   const d=$('#pc');if(d&&d.textContent!==v)d.textContent=v;
 }
@@ -2522,7 +2490,6 @@ function getGuardianDialogue(c){
 function talk(i){
   const c=EX.c,C=S.c[c],dlg=getGuardianDialogue(c),L=dlg.lines,idx=Math.max(0,Math.min(i||0,L.length-1)),hasMore=idx+1<L.length;
   C.talked=1;save();
-  if(typeof ProgressionSystem!=='undefined'&&ProgressionSystem.checkUnlocks)ProgressionSystem.checkUnlocks();
   const pSvg=(typeof Sprites!=='undefined')?`<div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;padding:8px 10px;background:#f6ead0;border:2px solid #8b5e3c;text-align:left"><div style="width:52px;height:52px;flex-shrink:0;display:grid;place-items:center;background:#e6d2aa;border:2px solid #5c3a21;image-rendering:pixelated">${Sprites.getSVG(Sprites.getGuardianId(c),{},44)}</div><div><h3 style="margin:0;color:#5c2f10;text-align:left;font-size:16px">${ST[c].nm}</h3><small style="font-family:var(--f-vhs);color:#634328;font-size:11px">Penjaga ${T.cn[c]} / ${dlg.stageLabel}</small></div></div>`:`<h3 style="color:#5c2f10">${ST[c].nm}</h3>`;
   const icB=(typeof MathgicIcons!=='undefined'&&MathgicIcons.ico)?MathgicIcons.ico('bolt',14,'#fff7de'):'';
   const pilAction=dlg.canActivate?`<button onclick="cl();pilOpen(1)" style="display:inline-flex;align-items:center;gap:6px;background:#2d633b!important;color:#fff7de!important;border-color:#1e4528!important;font-weight:700">${icB} Buka Altar Pohon</button>`:'';
@@ -2532,7 +2499,6 @@ function getArt(e){
   const c=EX.c,C=S.c[c];
   if(!C.art.includes(e.i))C.art.push(e.i);
   save();
-  if(typeof ProgressionSystem!=='undefined'&&ProgressionSystem.checkUnlocks)ProgressionSystem.checkUnlocks();
   fxB(e.x*TS,e.y*TS,'#4ff0ff',26,120,.9);
   const ok=csOK(c,e.i);
   const ic=(n,col)=>((typeof MathgicIcons!=='undefined'&&MathgicIcons.ico)?MathgicIcons.ico(n,16,col):'');
@@ -2596,9 +2562,6 @@ function unlockAch(id){
     toast('Prestasi Selesai: '+ach.name+' (+'+(ach.mcoin||5)+' M-Coin siap klaim di Kompas)');
     if(typeof Sfx!=='undefined'&&Sfx.play)Sfx.play('correct');
   }
-  if(typeof ProgressionSystem!=='undefined'&&ProgressionSystem.refreshHudBadge){
-    ProgressionSystem.refreshHudBadge();
-  }
 }
 
 function claimAchievement(id){
@@ -2617,7 +2580,6 @@ function claimAchievement(id){
     save();
   }
   if(typeof toast==='function')toast('Klaim Prestasi: +'+mc+' M-Coin!');
-  if(typeof ProgressionSystem!=='undefined'&&ProgressionSystem.refreshHudBadge)ProgressionSystem.refreshHudBadge();
   openAchievements();
   return true;
 }
@@ -2643,7 +2605,6 @@ function claimAllAchievements(){
     }
     if(typeof toast==='function')toast('Berhasil klaim '+cnt+' prestasi (+'+totalMc+' M-Coin)!');
   }
-  if(typeof ProgressionSystem!=='undefined'&&ProgressionSystem.refreshHudBadge)ProgressionSystem.refreshHudBadge();
   openAchievements();
   return cnt;
 }
@@ -2684,7 +2645,7 @@ function openAchievements(page){
     </div>`;
   }).join('');
   const pagerHtml=totalPages>1?`<span class="ui-pager"><button class="wood" ${_achPage<=0?'disabled':''} onclick="openAchievements(${_achPage-1})" style="padding:3px 8px">&lt;</button><span>${_achPage+1}/${totalPages}</span><button class="wood" ${_achPage>=totalPages-1?'disabled':''} onclick="openAchievements(${_achPage+1})" style="padding:3px 8px">&gt;</button></span>`:'';
-  const backHtml=(typeof ProgressionSystem!=='undefined'&&ProgressionSystem.getBackButtonHtml)?ProgressionSystem.getBackButtonHtml():'';
+  const backHtml='';
   pn(`<div class="ui-fixed-panel compass-themed-panel" data-ui-el="coreModals.modalPanel">
     <div style="flex-shrink:0;margin-bottom:6px">
       <h3 class="ui-panel-title" data-ui-el="coreModals.modalTitle" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;margin:0 0 2px;font-size:15px">${trophyIco} Daftar Prestasi (${count}/${ACH_LIST.length})</h3>
@@ -3175,8 +3136,6 @@ const pilBtn=pilReady?`<button class="go" style="background:#2d633b!important;co
   const rematchBanner=d.rematchSummary?`<div class="card" style="margin:0 0 8px;padding:8px 12px;background:#f6ead0;color:#5c2f10;border:2px solid #7a4f0d;border-radius:0;text-align:center"><b>REMATCH BERHASIL: ${d.rematchSummary.guardian}</b><div style="font-size:12px;color:#2a180c;margin-top:2px">+${d.rematchSummary.mcoinReward||5} M-Coin · +${d.rematchSummary.reward} Serpihan Bonus · Total Kemenangan: ${d.rematchSummary.totalWins}x</div></div>`:'';
   pn(`<h2 class="${esc?'ok':'bad'}" style="margin:0 0 8px;font-size:17px;text-align:center;display:flex;align-items:center;justify-content:center;gap:8px">${esc?ic('check','#2d633b')+' Kabur dengan Selamat!':ic('shield','#9e2828')+' Gugur…'}${clear?' · <span style="color:#234975">Tier Selesai</span>':''}</h2>${rematchBanner}${reviewTopBanner}${statGrid}<div class="card" style="margin:4px 0 8px;padding:7px 10px"><div style="display:flex;justify-content:space-between;font-size:11px;color:#634328"><span>Energi Pohon (${T.cn[c]}):</span><b style="color:#5c2f10">${fmt(C.cnt)} / ${fmt(CF.target[c])}</b></div><div style="width:100%;height:7px;background:#d6be93;border:1px solid #8b5e3c;border-radius:0;margin-top:4px;overflow:hidden"><div style="width:${pilPct}%;height:100%;background:${pilReady?'#7a4f0d':'#2d633b'}"></div></div></div>${pilBtn}${clear?renderTrendSparkline(c,t):''}${bottomActionRow}`);
   if(typeof FieldWindow!=='undefined'&&FieldWindow.refreshBadge)FieldWindow.refreshBadge();
-  if(typeof ProgressionSystem!=='undefined'&&ProgressionSystem.checkUnlocks)ProgressionSystem.checkUnlocks();
-  if(typeof ProgressionSystem!=='undefined'&&ProgressionSystem.refreshHudBadge)ProgressionSystem.refreshHudBadge();
 }
 function rev(){
   const list=(LAST&&LAST.wrong)||[];
@@ -3349,7 +3308,6 @@ const allBtns=document.querySelectorAll('#pn button');allBtns.forEach(b=>{if(b!=
 const pm=$('#pm');if(pm)pm.innerHTML='<span style="color:#2d633b;font-weight:700">Benar sekali!</span>';
 setTimeout(()=>{if(!pz)return;pz.q++;pz.tr=0;pz.o=0;pz.t0=Date.now();if(pz.q<P1.q.length)return pzr();
 const c=pz.c,i=pz.i,C=S.c[c],nw=!C.pz.includes(i);if(nw){C.pz.push(i);S.mat+=CF.mat}save();
-if(typeof ProgressionSystem!=='undefined'&&ProgressionSystem.checkUnlocks)ProgressionSystem.checkUnlocks();
 pn(`<h3 class=ok style="display:flex;align-items:center;justify-content:center;gap:6px">${ic('check','#2d633b')} Teka-teki selesai ${nw?'+'+CF.mat+' '+T.mat:''}</h3>${csOK(c,i)?csH(CS[c][i]):`<p>Penghuni berbisik: catatan tentang ini tersimpan di sebuah artefak kristal di dekat sini. Temukan untuk membacanya.</p>`}<button onclick="cl()">OK</button>`);pz=null},200)}
 /* ---------- Layar overlay ---------- */
 function openResearchPidModal(){
@@ -3390,7 +3348,6 @@ function actP(c){
     return;
   }
   toast(`${T.done} — Resonansi Pohon ${T.cn[c]} mengalir penuh!`);
-  if(typeof ProgressionSystem!=='undefined'&&ProgressionSystem.checkUnlocks)ProgressionSystem.checkUnlocks();
   if(scr==='pil')setScr('pil');
   else{setScr(wl?'world':'map');pn(`<h3 class=go>${T.done}</h3><p>${ST[c].a}</p><button onclick="cl()">OK</button>`);}
 }
@@ -3450,9 +3407,6 @@ function setScr(s){
       document.querySelectorAll('#fatality-fx-overlay').forEach(el=>{if(el&&el.parentNode)el.parentNode.removeChild(el);});
     }
   }
-  if(s!=='world'&&typeof ProgressionSystem!=='undefined'&&ProgressionSystem.isSpotlightActive&&ProgressionSystem.isSpotlightActive()){
-    ProgressionSystem.dismissSpotlightOnly();
-  }
   if(typeof MainMenu!=='undefined'&&MainMenu.closePauseCompass)MainMenu.closePauseCompass();
   if(typeof FieldWindow!=='undefined'&&FieldWindow.close&&s!=='world')FieldWindow.close(true);
   if(s!='dg'){DG=null;const dh=$('#dh');if(dh)dh.classList.remove('in-combat');if(typeof document!=='undefined'&&document.body)document.body.classList.remove('dg-in-combat');}
@@ -3479,13 +3433,11 @@ function setScr(s){
   if(typeof window!=='undefined'&&window.MathgicAudio&&window.MathgicAudio.setBgmTrack){
     window.MathgicAudio.setBgmTrack(s==='title'?'menu':(s==='dg'?'dungeon':'overworld'));
   }
-  if(typeof ProgressionSystem!=='undefined'&&ProgressionSystem.refreshHudBadge)ProgressionSystem.refreshHudBadge();
   if(typeof FieldWindow!=='undefined'&&FieldWindow.refreshBadge)FieldWindow.refreshBadge();
   if(typeof ThetaCompanion!=='undefined'&&ThetaCompanion.refreshDock)ThetaCompanion.refreshDock();
-  if(s==='world'&&typeof ProgressionSystem!=='undefined'&&ProgressionSystem.flushSpotlights&&!MO)ProgressionSystem.flushSpotlights();
   devr();
 }
-function enter(c){S.cur=c;EX=bld(c);wl=1;run=null;DG=null;pz=null;PN.style.display='none';MO=0;setScr('world');const C=S.c[c];if(!C.seen){C.seen=1;save();if(typeof ProgressionSystem!=='undefined'&&ProgressionSystem.checkUnlocks)ProgressionSystem.checkUnlocks();pn(`<h3 class=go>${T.cn[c]}</h3><p>${ST[c].e}</p><small>${T.ex}</small><br><button onclick="cl()">OK</button>`)}}
+function enter(c){S.cur=c;EX=bld(c);wl=1;run=null;DG=null;pz=null;PN.style.display='none';MO=0;setScr('world');const C=S.c[c];if(!C.seen){C.seen=1;save();pn(`<h3 class=go>${T.cn[c]}</h3><p>${ST[c].e}</p><small>${T.ex}</small><br><button onclick="cl()">OK</button>`)}}
 /* ---------- Dev ---------- */
 function togDev(){if(!DEVOK)return;dev=1;devPanelOpen=!devPanelOpen;devr();if(pz)pzr();else if(run&&!run.show&&!run.end)runR()}
 function dv(f){f();save();if(scr!='world')setScr(scr)}
@@ -3497,9 +3449,7 @@ function devr(){
   const curFontName=(DEV_FONTS[curFontIdx]||DEV_FONTS[0]).name;
   const curPx=SETTINGS.fontPx||15;
   const curMC=(S&&typeof S.mcoin==='number')?S.mcoin:0;
-  const featBtns=(typeof ProgressionSystem!=='undefined'&&ProgressionSystem.ROUTE)
-    ? ProgressionSystem.ROUTE.map(r=>`<button onclick="ProgressionSystem.triggerUnlockShowcase('${r.id}')">${r.order}.${r.id.split('_')[0]}</button>`).join('')
-    : '';
+  const featBtns='';
   el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#f4d64b">DEV MODE &amp; INSPECTOR</b><button onclick="togDev()">Tutup [\`]</button></div>
 <div class="dev-sec">
   <div class="dev-hdr">Auto-Play Showcase (Observasi Otomatis)</div>
@@ -3522,14 +3472,6 @@ function devr(){
   <button onclick="if(typeof MCoinWardrobe!=='undefined'){MCoinWardrobe.awardMonsterKill('F');devr();}">Drop F (+1M)</button>
   <button onclick="if(typeof MCoinWardrobe!=='undefined'){MCoinWardrobe.awardMonsterKill('C');devr();}">Drop C (+2M)</button>
   <button onclick="if(typeof MCoinWardrobe!=='undefined'){MCoinWardrobe.awardMonsterKill('B');devr();}">Drop Golem (+5M)</button>
-</div>
-<div class="dev-sec">
-  <div class="dev-hdr">Progresi Route, Tier-1 Spotlight &amp; Tier-2 Badge</div>
-  <button onclick="if(typeof ProgressionSystem!=='undefined')ProgressionSystem.openRouteMap()">Jalur Progresi</button>
-  <button onclick="if(typeof DevAutoPlay!=='undefined')DevAutoPlay.triggerTier2DemoState()">Trigger Tier-2 Badge</button>
-  <button onclick="dv(()=>{if(S.dailyReward)S.dailyReward.lastClaimDay='';});if(typeof ProgressionSystem!=='undefined')ProgressionSystem.refreshHudBadge()">Reset Daily Reward</button>
-  <button onclick="if(typeof ProgressionSystem!=='undefined')ProgressionSystem.resetAllUnlocks()" style="border-color:#ff7a7a;color:#ffb0b0">Reset Locks</button><br>
-  <span style="font-size:10px;color:#b8c7c4">Spotlight:</span> ${featBtns}
 </div>
 <div class="dev-sec">
   <div class="dev-hdr">Lemari Kostum, Prestasi &amp; Maskot Theta</div>

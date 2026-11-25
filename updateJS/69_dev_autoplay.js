@@ -131,9 +131,6 @@ const DevAutoPlay = (() => {
   }
 
   function prepWorldClean() {
-    if (typeof ProgressionSystem !== 'undefined' && ProgressionSystem.dismissSpotlightOnly) {
-      ProgressionSystem.dismissSpotlightOnly();
-    }
     if (typeof MainMenu !== 'undefined' && MainMenu.closePauseCompass) {
       MainMenu.closePauseCompass();
     }
@@ -219,9 +216,6 @@ const DevAutoPlay = (() => {
             delete S.unlocks.wardrobe;
             delete S.unlocksSeen.wardrobe;
           }
-          if (typeof ProgressionSystem !== 'undefined') {
-            ProgressionSystem.triggerUnlockShowcase('wardrobe');
-          }
         }
       },
       {
@@ -229,7 +223,6 @@ const DevAutoPlay = (() => {
         desc: 'Masuk ke Butik Lemari Arjuna, beli Fascinator & Gaun Merak, lalu aktifkan Set Sinergi.',
         ms: 4400,
         run() {
-          if (typeof ProgressionSystem !== 'undefined') ProgressionSystem.acceptAndOpenSpotlight();
           if (typeof MCoinWardrobe !== 'undefined') {
             MCoinWardrobe.awardMCoin(45, 'dev_wardrobe');
             MCoinWardrobe.openWardrobe('all');
@@ -277,7 +270,6 @@ const DevAutoPlay = (() => {
           if (typeof InfiniteProgression !== 'undefined') InfiniteProgression.openShop('shop');
           setTimeout(() => {
             if (!running) return;
-            if (typeof ProgressionSystem !== 'undefined') ProgressionSystem.openRouteMap();
           }, 1900);
         }
       },
@@ -309,7 +301,6 @@ const DevAutoPlay = (() => {
   function triggerTier2DemoState() {
     if (typeof S === 'undefined' || !S) return;
     if (typeof MCoinWardrobe !== 'undefined') MCoinWardrobe.ensureState(S);
-    if (typeof ProgressionSystem !== 'undefined') ProgressionSystem.ensureState(S);
     S.unlocks.daily_quests = Date.now();
     S.unlocks.achievements = Date.now();
     if (S.dailyReward) S.dailyReward.lastClaimDay = '';
@@ -326,9 +317,6 @@ const DevAutoPlay = (() => {
       }
     }
     if (typeof save === 'function') save();
-    if (typeof ProgressionSystem !== 'undefined' && ProgressionSystem.refreshHudBadge) {
-      ProgressionSystem.refreshHudBadge();
-    }
     if (typeof toast === 'function') toast('Tier-2 Aktif: Cek angka notifikasi di ikon Kompas HUD!');
   }
 
@@ -347,9 +335,6 @@ const DevAutoPlay = (() => {
       ms: 4500,
       run() {
         prepWorldClean();
-        if (typeof ProgressionSystem !== 'undefined') {
-          ProgressionSystem.triggerUnlockShowcase(featId || 'wardrobe');
-        }
       }
     }]);
   }

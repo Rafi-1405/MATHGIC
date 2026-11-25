@@ -141,7 +141,7 @@ const ThetaCompanion = (() => {
         shortTip: 'Tekan [Esc] atau klik Theta.',
         dialogue: 'Ikuti penanda misi di peta untuk membuka Kodeks dan dungeon pertama.',
         ctaLabel: 'Lihat Jalur Progresi',
-        ctaAction: () => { if (typeof ProgressionSystem !== 'undefined') ProgressionSystem.openRouteMap(); }
+        ctaAction: () => { if (typeof cl === 'function') cl(); }
       };
     }
 
@@ -191,7 +191,7 @@ const ThetaCompanion = (() => {
       };
     }
 
-    if (wardrobeCount === 0 && (S.mcoin || 0) >= 8 && (typeof ProgressionSystem === 'undefined' || ProgressionSystem.isFeatureUnlocked('wardrobe'))) {
+    if (wardrobeCount === 0 && (S.mcoin || 0) >= 8) {
       return {
         id: 'first_wardrobe',
         stepNum: 4,
@@ -300,7 +300,7 @@ const ThetaCompanion = (() => {
         shortTip: `Pohon Aktif: ${activeTrees}/5 · Coba Rematch (+5 M-Coin).`,
         dialogue: 'Pulihkan 2 pohon terakhir sambil menguji Arena Rematch Penjaga untuk hadiah +5 M-Coin per kemenangan.',
         ctaLabel: 'Buka Arena Rematch',
-        ctaAction: () => { if (typeof ProgressionSystem !== 'undefined') ProgressionSystem.openFeatureById('boss_rematch'); }
+        ctaAction: () => { if (typeof openAchievements === 'function') openAchievements(); }
       };
     }
 
@@ -313,7 +313,7 @@ const ThetaCompanion = (() => {
       shortTip: `Pohon Aktif: 5/5 · Lengkapi Koleksi & Rematch.`,
       dialogue: 'Ke-5 Pohon Yggdrasil sudah aktif. Lengkapi seluruh koleksi kostum di Lemari Arjuna dan selesaikan prestasi tersisa.',
       ctaLabel: 'Buka Jalur Progresi',
-      ctaAction: () => { if (typeof ProgressionSystem !== 'undefined') ProgressionSystem.openRouteMap(); }
+      ctaAction: () => { if (typeof cl === 'function') cl(); }
     };
   }
 
@@ -354,8 +354,7 @@ const ThetaCompanion = (() => {
     else state.dir = dir;
 
     if (Date.now() >= state.emoteUntil) {
-      const bd = (typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBadgeBreakdown)
-        ? ProgressionSystem.getBadgeBreakdown() : { total: 0 };
+      const bd = { total: (typeof getUnclaimedAchCount === 'function' ? getUnclaimedAchCount() : 0) };
       if (bd.total > 0) state.emote = '!';
       else if (step.stepNum <= 3) state.emote = 'theta';
       else state.emote = null;
@@ -417,8 +416,7 @@ const ThetaCompanion = (() => {
     }
 
     const step = getCurrentStep();
-    const bd = (typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBadgeBreakdown)
-      ? ProgressionSystem.getBadgeBreakdown() : { total: 0 };
+    const bd = { total: (typeof getUnclaimedAchCount === 'function' ? getUnclaimedAchCount() : 0) };
     const sig = [step.id, step.stepNum, step.mood, state.collapsed ? 1 : 0, bd.total].join('|');
     if (state.lastDockSig === sig) {
       if (typeof UILayoutConfig !== 'undefined' && UILayoutConfig.applyElements) {
@@ -479,7 +477,6 @@ const ThetaCompanion = (() => {
       if (typeof MainMenu !== 'undefined' && MainMenu.isPauseOpen && MainMenu.isPauseOpen() &&
           MainMenu.isInlineViewOpen && MainMenu.isInlineViewOpen() && MainMenu.pushSubLevel) {
         MainMenu.pushSubLevel({ id: 'route_from_theta', title: 'Jalur Progresi', type: 'inline', html: '' });
-        if (typeof ProgressionSystem !== 'undefined') ProgressionSystem.openRouteMap();
         return;
       }
       if (typeof MainMenu !== 'undefined' && MainMenu.openPauseToSub && typeof UIDebugger === 'undefined' &&
@@ -488,10 +485,6 @@ const ThetaCompanion = (() => {
         MainMenu.openPauseToSub('map', 'progression_route');
         return;
       }
-      if (typeof ProgressionSystem !== 'undefined' && ProgressionSystem.setBackHandler) {
-        ProgressionSystem.setBackHandler(() => openGuide(showTopics ? topicKey : null, { fromMenu, fromFieldWindow: fromField }), 'Panduan Theta');
-      }
-      if (typeof ProgressionSystem !== 'undefined') ProgressionSystem.openRouteMap();
     };
 
     const u = CONFIG.ui || {};
@@ -510,8 +503,7 @@ const ThetaCompanion = (() => {
         </div>`
       : '';
 
-    const rawBackHtml = (typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBackButtonHtml)
-      ? ProgressionSystem.getBackButtonHtml() : '';
+    const rawBackHtml = '';
     const backHtml = rawBackHtml ? rawBackHtml.replace('<button class="wood"', '<button class="wood" data-ui-el="theta.backBtn"') : '';
     const closeBtnHtml = inPause ? '' : '<button class="wood" data-ui-el="theta.closeBtn" onclick="cl()">Tutup</button>';
     const footerHtml = (backHtml || closeBtnHtml)

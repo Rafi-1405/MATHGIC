@@ -262,14 +262,6 @@ const MCoinWardrobe = (() => {
   }
 
   function notifySystemsAfterEconomyChange(mcoinDelta) {
-    if (typeof ProgressionSystem !== 'undefined') {
-      if (mcoinDelta > 0 && ProgressionSystem.checkUnlocks) {
-        ProgressionSystem.checkUnlocks();
-      }
-      if (ProgressionSystem.refreshHudBadge) {
-        ProgressionSystem.refreshHudBadge();
-      }
-    }
     if (typeof ThetaCompanion !== 'undefined' && ThetaCompanion.onMCoinChanged && mcoinDelta > 0) {
       ThetaCompanion.onMCoinChanged(mcoinDelta);
     }
@@ -601,8 +593,7 @@ const MCoinWardrobe = (() => {
     }
     const bodyGrid = `<div data-ui-el="wardrobe.itemsGrid" style="display:grid;grid-template-columns:repeat(${gCols},minmax(0,1fr));gap:${gGap}px">${list.join('')}</div>`;
     const synergyHtml = '';
-    const rawBackHtml = (typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBackButtonHtml)
-      ? ProgressionSystem.getBackButtonHtml() : '';
+    const rawBackHtml = '';
     const backHtml = rawBackHtml ? rawBackHtml.replace('<button class="wood"', '<button class="wood" data-ui-el="wardrobe.backBtn"') : '';
 
     let html = `<div class="ui-fixed-panel" data-ui-el="wardrobe.panel"${panelStyle ? ` style="${panelStyle}"` : ''}>
