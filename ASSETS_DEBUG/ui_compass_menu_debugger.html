@@ -21,24 +21,26 @@
         <h3>Compass Viewport</h3>
         <span class="dbg-meta" id="stage-readout">Stage: 1024x576</span>
       </div>
+      <div class="dbg-scene-bar">
+        <span class="dbg-scene-lbl">Scene / State</span>
+        <div class="dbg-ctl" id="view-bar"></div>
+      </div>
       <div class="stage-frame" id="stage-frame"><div id="st" class="dbg-stage"></div></div>
-      <div class="dbg-ctl" id="view-bar"></div>
       <div class="dbg-ctl" id="preset-bar"></div>
     </div>
 
     <div class="dbg-card">
       <div class="dbg-head">
-        <h3><code>MainMenu.CONFIG.layout</code></h3>
+        <h3><code>MainMenu.CONFIG.ELEMENTS</code></h3>
         <span class="dbg-toast" id="toast"></span>
       </div>
-      <div class="dbg-tabs" id="tabs"></div>
       <div class="dbg-panel-body" id="panel-body"></div>
       <div class="dbg-ctl" style="border-top:1px solid var(--dbg-line);padding-top:9px">
-        <button class="dbg-btn accent" id="btn-copy">Copy Layout JSON</button>
-        <button class="dbg-btn" id="btn-reset-tab">Reset Tab Defaults</button>
+        <button class="dbg-btn" id="btn-reset-tab">Reset Scene Defaults</button>
         <button class="dbg-btn" id="btn-undo">&#8630; Undo</button>
         <button class="dbg-btn" id="btn-redo">&#8631; Redo</button>
       </div>
+      <div class="dbg-export-box" id="dbg-export-box"></div>
     </div>
   </div>
 
@@ -63,13 +65,16 @@
   UIDebugger.installGameMock();
 
   function showMenuView(v) {
+    const isTitle = (v === 'title_idle' || v === 'title_depth2');
+    window.scr = isTitle ? 'title' : 'world';
     MainMenu.closePauseCompass();
     const ov = document.getElementById('ov');
     ov.style.display = 'none';
     ov.innerHTML = '';
+    const td = document.getElementById('theta-dock');
+    if (td) td.style.display = 'none';
 
-    if (v === 'title_idle' || v === 'title_depth2') {
-      window.scr = 'title';
+    if (isTitle) {
       ov.innerHTML = MainMenu.render();
       ov.style.display = 'block';
       MainMenu.bindEvents();
@@ -79,17 +84,17 @@
       }
       return;
     }
-    window.scr = 'world';
     MainMenu.openPauseCompass();
+    if (td) td.style.display = 'none';
     if (v === 'pause_nav_route') {
       MainMenu.handleAction('map');
       MainMenu.handleSubAction('progression_route');
     } else if (v === 'pause_journal_social') {
-      MainMenu.handleAction('journal');
+      MainMenu.handleAction('codex');
       MainMenu.handleSubAction('social_hub');
     } else if (v === 'pause_relic_shop') {
       MainMenu.handleAction('relic');
-      MainMenu.handleSubAction('relic_shop');
+      MainMenu.handleSubAction('boss_rematch');
     } else if (v === 'pause_sys_audio') {
       MainMenu.handleAction('system');
       MainMenu.handleSubAction('leaf_quick_audio');
@@ -99,54 +104,58 @@
   UIDebugger.create({
     config: MainMenu.CONFIG,
     defaults: JSON.parse(JSON.stringify(MainMenu.CONFIG)),
+    moduleKeys: ['mainMenu', 'socialHub', 'rematch', 'progression'],
     views: [
       { id: 'pause_idle', label: 'Pause Compass' },
       { id: 'pause_sys_audio', label: '05 Settings Depth-2' },
       { id: 'pause_journal_social', label: '02 Social Depth-2' },
-      { id: 'pause_relic_shop', label: '04 Shop Depth-2' },
+      { id: 'pause_relic_shop', label: '04 Tantangan Depth-2' },
       { id: 'pause_nav_route', label: '01 Navigasi Depth-2' },
       { id: 'title_idle', label: 'Title Compass' },
       { id: 'title_depth2', label: 'Title Depth-2' }
     ],
-    tabs: [
+    groupControls: [
       {
-        id: 'shell', label: 'Stage & Zoom', exportPath: 'layout',
-        groups: [{ title: 'Overall Scale, Header/Footer & Camera Zoom', fields: [
-          { label: 'Scale', path: 'layout.scale', min: 0.5, max: 1.5, step: 0.02 },
-          { label: 'Header Height (%)', path: 'layout.headerHeightPct', min: 5, max: 20, step: 0.5 },
-          { label: 'Footer Height (%)', path: 'layout.footerHeightPct', min: 4, max: 16, step: 0.5 },
-          { label: 'Camera Width (%)', path: 'layout.cameraWidthPct', min: 40, max: 100, step: 1 },
-          { label: 'Camera Offset X', path: 'layout.cameraOffsetX', min: -300, max: 300, step: 2 },
-          { label: 'Camera Offset Y', path: 'layout.cameraOffsetY', min: -250, max: 250, step: 2 },
-          { label: 'Zoom Desktop', path: 'layout.zoomDesktop', min: 1.0, max: 3.2, step: 0.05 },
-          { label: 'Zoom Compact', path: 'layout.zoomCompact', min: 1.0, max: 2.5, step: 0.05 },
-          { label: 'Zoom Depth 2', path: 'layout.zoomDepthGhost', min: 1.0, max: 2.5, step: 0.02 }
-        ]}]
+        title: 'Stage & Zoom Multipliers',
+        scenes: '*',
+        fields: [
+          { label: 'Scale', path: 'layout.scale', min: 0.5, max: 1.5, step: 0.02, unit: 'x' },
+          { label: 'Header Height (%)', path: 'layout.headerHeightPct', min: 5, max: 20, step: 0.5, unit: '%' },
+          { label: 'Footer Height (%)', path: 'layout.footerHeightPct', min: 4, max: 16, step: 0.5, unit: '%' },
+          { label: 'Camera Width (%)', path: 'layout.cameraWidthPct', min: 40, max: 100, step: 1, unit: '%' },
+          { label: 'Camera Offset X', path: 'layout.cameraOffsetX', min: -300, max: 300, step: 2, unit: 'px' },
+          { label: 'Camera Offset Y', path: 'layout.cameraOffsetY', min: -250, max: 250, step: 2, unit: 'px' },
+          { label: 'Zoom Desktop', path: 'layout.zoomDesktop', min: 1.0, max: 3.2, step: 0.05, unit: 'x' },
+          { label: 'Zoom Compact', path: 'layout.zoomCompact', min: 1.0, max: 2.5, step: 0.05, unit: 'x' },
+          { label: 'Zoom Depth 2', path: 'layout.zoomDepthGhost', min: 1.0, max: 2.5, step: 0.02, unit: 'x' }
+        ]
       },
       {
-        id: 'rooms', label: 'Sub-Rooms', exportPath: 'layout',
-        groups: [{ title: 'Sub-Menu Panels & Alignment (%)', fields: [
-          { label: 'Room Height (%)', path: 'layout.subRoomHeightPct', min: 45, max: 96, step: 1 },
-          { label: 'Wide Room W (%)', path: 'layout.subRoomWidePct', min: 30, max: 80, step: 0.5 },
-          { label: 'Room Top (%)', path: 'layout.subRoomTopPct', min: 20, max: 80, step: 0.5 },
-          { label: 'Left Sector X (%)', path: 'layout.subRoomLeftWidePct', min: 35, max: 85, step: 0.5 },
-          { label: 'Right Sector X (%)', path: 'layout.subRoomRightWidePct', min: 15, max: 65, step: 0.5 },
-          { label: 'Top Sector X (%)', path: 'layout.subRoomCenterWidePct', min: 25, max: 75, step: 0.5 }
-        ]}]
+        title: 'Sub-Menu Rooms (%)',
+        scenes: ['pause_sys_audio', 'pause_journal_social', 'pause_relic_shop', 'pause_nav_route', 'title_depth2'],
+        fields: [
+          { label: 'Room Height (%)', path: 'layout.subRoomHeightPct', min: 45, max: 96, step: 1, unit: '%' },
+          { label: 'Wide Room W (%)', path: 'layout.subRoomWidePct', min: 30, max: 80, step: 0.5, unit: '%' },
+          { label: 'Room Top (%)', path: 'layout.subRoomTopPct', min: 20, max: 80, step: 0.5, unit: '%' },
+          { label: 'Left Sector X (%)', path: 'layout.subRoomLeftWidePct', min: 35, max: 85, step: 0.5, unit: '%' },
+          { label: 'Right Sector X (%)', path: 'layout.subRoomRightWidePct', min: 15, max: 65, step: 0.5, unit: '%' },
+          { label: 'Top Sector X (%)', path: 'layout.subRoomCenterWidePct', min: 25, max: 75, step: 0.5, unit: '%' }
+        ]
       },
       {
-        id: 'ghost', label: 'Depth Ghost & Lean', exportPath: 'layout',
-        groups: [{ title: 'Previous-Depth Preview Column (%)', fields: [
-          { label: 'Ghost Width (%)', path: 'layout.ghostWidthPct', min: 8, max: 28, step: 0.5 },
-          { label: 'Ghost Max H (%)', path: 'layout.ghostMaxHeightPct', min: 40, max: 95, step: 1 },
-          { label: 'Ghost Top (%)', path: 'layout.ghostTopPct', min: 20, max: 80, step: 0.5 },
-          { label: 'Left Ghost X (%)', path: 'layout.ghostLeftPct', min: 15, max: 50, step: 0.5 },
-          { label: 'Right Ghost X (%)', path: 'layout.ghostRightPct', min: 50, max: 85, step: 0.5 },
-          { label: 'Center Ghost X (%)', path: 'layout.ghostCenterPct', min: 5, max: 35, step: 0.5 },
-          { label: 'Lean Depth Mult', path: 'layout.leanDepthMult', min: 0.8, max: 1.8, step: 0.02 },
-          { label: 'Center Swing X', path: 'layout.centerSwingLeanX', min: -0.5, max: 0.5, step: 0.01 },
-          { label: 'Center Swing Y', path: 'layout.centerSwingLeanY', min: -0.4, max: 0.4, step: 0.01 }
-        ]}]
+        title: 'Depth Ghost & Lean Multipliers (%)',
+        scenes: ['pause_sys_audio', 'pause_journal_social', 'pause_relic_shop', 'pause_nav_route', 'title_depth2'],
+        fields: [
+          { label: 'Ghost Width (%)', path: 'layout.ghostWidthPct', min: 8, max: 28, step: 0.5, unit: '%' },
+          { label: 'Ghost Max H (%)', path: 'layout.ghostMaxHeightPct', min: 40, max: 95, step: 1, unit: '%' },
+          { label: 'Ghost Top (%)', path: 'layout.ghostTopPct', min: 20, max: 80, step: 0.5, unit: '%' },
+          { label: 'Left Ghost X (%)', path: 'layout.ghostLeftPct', min: 15, max: 50, step: 0.5, unit: '%' },
+          { label: 'Right Ghost X (%)', path: 'layout.ghostRightPct', min: 50, max: 85, step: 0.5, unit: '%' },
+          { label: 'Center Ghost X (%)', path: 'layout.ghostCenterPct', min: 5, max: 35, step: 0.5, unit: '%' },
+          { label: 'Lean Depth Mult', path: 'layout.leanDepthMult', min: 0.8, max: 1.8, step: 0.02, unit: 'x' },
+          { label: 'Center Swing X', path: 'layout.centerSwingLeanX', min: -0.5, max: 0.5, step: 0.01, unit: 'x' },
+          { label: 'Center Swing Y', path: 'layout.centerSwingLeanY', min: -0.4, max: 0.4, step: 0.01, unit: 'x' }
+        ]
       }
     ],
     onViewChange: showMenuView,

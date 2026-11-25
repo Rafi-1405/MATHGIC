@@ -53,7 +53,7 @@ const BossRematch = (() => {
       transition: opacity 0.5s ease;
     `;
     const swIco = (typeof ico === 'function') ? ico('crossedSwords', 20, '#f4d64b') : '';
-    banner.innerHTML = `<div style="display:flex;align-items:center;gap:10px;font-family:'Cinzel',serif">${swIco}<span>${streakLabel}</span>${swIco}</div>`;
+    banner.innerHTML = `<div style="display:flex;align-items:center;gap:10px;font-family:var(--f-arcade,'Press Start 2P',monospace);font-size:13px">${swIco}<span>${streakLabel}</span>${swIco}</div>`;
 
     document.body.appendChild(banner);
 

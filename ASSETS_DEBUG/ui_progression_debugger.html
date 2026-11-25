@@ -21,24 +21,26 @@
         <h3>Progression Stage Preview</h3>
         <span class="dbg-meta" id="stage-readout">Stage: 1024x576</span>
       </div>
+      <div class="dbg-scene-bar">
+        <span class="dbg-scene-lbl">Scene / State</span>
+        <div class="dbg-ctl" id="view-bar"></div>
+      </div>
       <div class="stage-frame" id="stage-frame"><div id="st" class="dbg-stage"></div></div>
-      <div class="dbg-ctl" id="view-bar"></div>
       <div class="dbg-ctl" id="preset-bar"></div>
     </div>
 
     <div class="dbg-card">
       <div class="dbg-head">
-        <h3><code>ProgressionSystem.CONFIG.ui</code></h3>
+        <h3><code>CONFIG.ELEMENTS</code> (Progression)</h3>
         <span class="dbg-toast" id="toast"></span>
       </div>
-      <div class="dbg-tabs" id="tabs"></div>
       <div class="dbg-panel-body" id="panel-body"></div>
       <div class="dbg-ctl" style="border-top:1px solid var(--dbg-line);padding-top:9px">
-        <button class="dbg-btn accent" id="btn-copy">Copy Tab JSON</button>
-        <button class="dbg-btn" id="btn-reset-tab">Reset Tab Defaults</button>
+        <button class="dbg-btn" id="btn-reset-tab">Reset Scene Defaults</button>
         <button class="dbg-btn" id="btn-undo">&#8630; Undo</button>
         <button class="dbg-btn" id="btn-redo">&#8631; Redo</button>
       </div>
+      <div class="dbg-export-box" id="dbg-export-box"></div>
     </div>
   </div>
 
@@ -106,46 +108,45 @@
   UIDebugger.create({
     config: rootCfg,
     defaults: JSON.parse(JSON.stringify(rootCfg)),
+    moduleKeys: ['progression'],
     views: [
       { id: 'route', label: 'Jalur Progresi' },
       { id: 'spotlight', label: 'Feature Spotlight' },
       { id: 'toast', label: 'Unlock Toast' }
     ],
-    tabs: [
+    groupControls: [
       {
-        id: 'route', label: 'Route Map', exportPath: 'progression',
-        groups: [{ title: 'Jalur Progresi Panel', fields: [
-          { label: 'Route Scale', path: 'progression.routeScale', min: 0.5, max: 1.5, step: 0.02 },
-          { label: 'Route Offset X (px)', path: 'progression.routeOffsetX', min: -300, max: 300, step: 2 },
-          { label: 'Route Offset Y (px)', path: 'progression.routeOffsetY', min: -250, max: 250, step: 2 },
+        title: 'Jalur Progresi Master Multipliers',
+        scenes: ['route'],
+        fields: [
+          { label: 'Route Scale', path: 'progression.routeScale', min: 0.5, max: 1.5, step: 0.02, unit: 'x' },
+          { label: 'Route Offset X (px)', path: 'progression.routeOffsetX', min: -300, max: 300, step: 2, unit: 'px' },
+          { label: 'Route Offset Y (px)', path: 'progression.routeOffsetY', min: -250, max: 250, step: 2, unit: 'px' },
           { label: 'Route Columns', path: 'progression.routeCols', min: 1, max: 4, step: 1 },
-          { label: 'Route Gap (px)', path: 'progression.routeGapPx', min: 2, max: 20, step: 1 }
-        ]}]
-      },
-      {
-        id: 'spotlight', label: 'Spotlight & Toast', exportPath: 'progression',
-        groups: [
-          { title: 'Forced Feature Spotlight', fields: [
-            { label: 'Card Width (px)', path: 'progression.spotlightWidthPx', min: 320, max: 820, step: 10 },
-            { label: 'Card Scale', path: 'progression.spotlightScale', min: 0.5, max: 1.5, step: 0.02 },
-            { label: 'Offset X (px)', path: 'progression.spotlightOffsetX', min: -300, max: 300, step: 2 },
-            { label: 'Offset Y (px)', path: 'progression.spotlightOffsetY', min: -250, max: 250, step: 2 }
-          ]},
-          { title: 'Bottom-Right Unlock Toast', fields: [
-            { label: 'Toast Bottom (px)', path: 'progression.toastBottomPx', min: 4, max: 280, step: 2 },
-            { label: 'Toast Right (px)', path: 'progression.toastRightPx', min: 4, max: 320, step: 2 },
-            { label: 'Toast Max Width (px)', path: 'progression.toastMaxWidthPx', min: 200, max: 540, step: 10 },
-            { label: 'Toast Scale', path: 'progression.toastScale', min: 0.5, max: 1.5, step: 0.02 }
-          ]}
+          { label: 'Route Gap (px)', path: 'progression.routeGapPx', min: 2, max: 20, step: 1, unit: 'px' },
+          { label: 'Modal Max W (px)', path: 'modal.maxWidthPx', min: 420, max: 1000, step: 10, unit: 'px' },
+          { label: 'Modal Height (px)', path: 'modal.heightPx', min: 260, max: 660, step: 5, unit: 'px' }
         ]
       },
       {
-        id: 'modal', label: 'Outer Frame', exportPath: 'modal',
-        groups: [{ title: 'Outer .ui-fixed-panel Container', fields: [
-          { label: 'Max Width (px)', path: 'modal.maxWidthPx', min: 420, max: 1000, step: 10 },
-          { label: 'Height (px)', path: 'modal.heightPx', min: 260, max: 660, step: 5 },
-          { label: 'Modal Scale', path: 'modal.scale', min: 0.5, max: 1.5, step: 0.02 }
-        ]}]
+        title: 'Forced Spotlight Master Multipliers',
+        scenes: ['spotlight'],
+        fields: [
+          { label: 'Card Width (px)', path: 'progression.spotlightWidthPx', min: 320, max: 820, step: 10, unit: 'px' },
+          { label: 'Card Scale', path: 'progression.spotlightScale', min: 0.5, max: 1.5, step: 0.02, unit: 'x' },
+          { label: 'Offset X (px)', path: 'progression.spotlightOffsetX', min: -300, max: 300, step: 2, unit: 'px' },
+          { label: 'Offset Y (px)', path: 'progression.spotlightOffsetY', min: -250, max: 250, step: 2, unit: 'px' }
+        ]
+      },
+      {
+        title: 'Bottom-Right Unlock Toast Multipliers',
+        scenes: ['toast'],
+        fields: [
+          { label: 'Toast Bottom (px)', path: 'progression.toastBottomPx', min: 4, max: 280, step: 2, unit: 'px' },
+          { label: 'Toast Right (px)', path: 'progression.toastRightPx', min: 4, max: 320, step: 2, unit: 'px' },
+          { label: 'Toast Max Width', path: 'progression.toastMaxWidthPx', min: 200, max: 540, step: 10, unit: 'px' },
+          { label: 'Toast Scale', path: 'progression.toastScale', min: 0.5, max: 1.5, step: 0.02, unit: 'x' }
+        ]
       }
     ],
     onViewChange: showProgressionView,

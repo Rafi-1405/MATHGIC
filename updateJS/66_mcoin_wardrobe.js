@@ -14,6 +14,7 @@ const MCoinWardrobe = (() => {
       loginStripCols: 7,
       fontScale: 1
     },
+    ELEMENTS: null,
     monsterCoins: {
       G: 1,    // Kurcaci Siku
       F: 1,    // Siluman Radian
@@ -150,8 +151,61 @@ const MCoinWardrobe = (() => {
       { day: 7, mcoin: 25, mat: 3, label: 'Hari 7 (Puncak)' }
     ]
   };
-  if (typeof UILayoutConfig !== 'undefined' && UILayoutConfig.syncTo) {
-    UILayoutConfig.syncTo('wardrobe', CONFIG.ui);
+  const _mkEl = (kind, ov) => (typeof UILayoutConfig !== 'undefined' && UILayoutConfig.makeElementDefaults)
+    ? UILayoutConfig.makeElementDefaults(kind, ov)
+    : Object.assign({ anchor: 'center', x: 0, y: 0, scale: 1, rotation: 0, opacity: 1, visible: true, zIndex: 0 }, ov || {});
+
+  const WD_SCENES = ['hat', 'cos', 'gender_f', 'wardrobe'];
+  const WD_DAILY_SCENES = ['daily', 'daily_quests'];
+
+  CONFIG.ELEMENTS = {
+    panel: _mkEl('box'),
+    title: _mkEl('text', { anchor: 'top-left' }),
+    tabHats: _mkEl('button', { anchor: 'top-center' }),
+    tabCostumes: _mkEl('button', { anchor: 'top-center' }),
+    mcoinBadge: _mkEl('badge', { anchor: 'top-right' }),
+    heroCard: _mkEl('box'),
+    heroPreview: _mkEl('box', { anchor: 'center-left' }),
+    genderBtn: _mkEl('button', { anchor: 'bottom-right' }),
+    equipSummary: _mkEl('text'),
+    synergyBadge: _mkEl('badge'),
+    itemsGrid: _mkEl('box'),
+    backBtn: _mkEl('button', { anchor: 'bottom-left' }),
+    closeBtn: _mkEl('button', { anchor: 'bottom-right' }),
+    dailyStripBox: _mkEl('box'),
+    dailyStripHeader: _mkEl('text', { anchor: 'top-left' }),
+    dailyStripClaimBtn: _mkEl('button', { anchor: 'top-right' }),
+    dailyStripCells: _mkEl('box')
+  };
+
+  if (typeof UILayoutConfig !== 'undefined') {
+    if (UILayoutConfig.syncTo) UILayoutConfig.syncTo('wardrobe', CONFIG.ui);
+    if (UILayoutConfig.registerModuleElements) {
+      UILayoutConfig.registerModuleElements('wardrobe', CONFIG.ELEMENTS, [
+        { id: 'panel', label: 'Wardrobe Panel Frame', scenes: WD_SCENES.concat(['daily']), kind: 'box' },
+        { id: 'title', label: 'Lemari Arjuna Heading', scenes: WD_SCENES.concat(['daily']), kind: 'text' },
+        { id: 'tabHats', label: 'Topi Category Tab', scenes: WD_SCENES, kind: 'button' },
+        { id: 'tabCostumes', label: 'Busana Category Tab', scenes: WD_SCENES, kind: 'button' },
+        { id: 'mcoinBadge', label: 'M-Coin Balance Badge', scenes: WD_SCENES, kind: 'badge' },
+        { id: 'heroCard', label: 'Equipped Hero Banner', scenes: WD_SCENES, kind: 'box' },
+        { id: 'heroPreview', label: 'Hero Portrait Box', scenes: WD_SCENES, kind: 'box' },
+        { id: 'genderBtn', label: 'Gender Toggle Icon', scenes: WD_SCENES, kind: 'button' },
+        { id: 'equipSummary', label: 'Equipped Stats Summary', scenes: WD_SCENES, kind: 'text' },
+        { id: 'synergyBadge', label: 'Set Synergy Reward Badge', scenes: WD_SCENES, kind: 'badge' },
+        { id: 'itemsGrid', label: 'Cosmetic Catalog 3-Col Grid', scenes: WD_SCENES, kind: 'box' },
+        { id: 'backBtn', label: 'Footer Kembali Button', scenes: WD_SCENES, kind: 'button' },
+        { id: 'closeBtn', label: 'Footer Tutup Button', scenes: WD_SCENES.concat(['daily']), kind: 'button' },
+        { id: 'dailyStripBox', label: '7-Day Daily Strip Card', scenes: WD_DAILY_SCENES, kind: 'box' },
+        { id: 'dailyStripHeader', label: 'Login Harian Heading', scenes: WD_DAILY_SCENES, kind: 'text' },
+        { id: 'dailyStripClaimBtn', label: 'Claim Daily Reward CTA', scenes: WD_DAILY_SCENES, kind: 'button' },
+        { id: 'dailyStripCells', label: '7-Day Rewards Grid', scenes: WD_DAILY_SCENES, kind: 'box' }
+      ], {
+        label: 'Wardrobe & Daily Strip',
+        pasteFile: 'updateJS/66_mcoin_wardrobe.js',
+        pasteObject: 'CONFIG.ELEMENTS',
+        groupKey: 'wardrobe'
+      });
+    }
   }
 
   let activeWardrobeTab = 'hats';
@@ -454,16 +508,16 @@ const MCoinWardrobe = (() => {
     const stripCols = Math.max(1, Math.round(u.loginStripCols || 7));
     const stripGap = Math.max(2, Math.round((u.gridGapPx != null ? u.gridGapPx : 6) * 0.65));
     const curReward = CONFIG.dailyRewards[curIdx];
-    return `<div style="background:rgba(4,16,24,0.92);border:1.5px solid ${canClaim ? '#f4d64b' : 'rgba(31,208,196,0.35)'};border-radius:6px;padding:6px 9px;margin-bottom:5px;text-align:left">
+    return `<div data-ui-el="wardrobe.dailyStripBox" style="background:rgba(4,16,24,0.92);border:1.5px solid ${canClaim ? '#f4d64b' : 'rgba(31,208,196,0.35)'};border-radius:6px;padding:6px 9px;margin-bottom:5px;text-align:left">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px">
-        <div>
+        <div data-ui-el="wardrobe.dailyStripHeader">
           <b style="color:#f4d64b;font-size:12px;display:inline-flex;align-items:center;gap:5px">${giftIco} Login Harian (Hari 7: +25M &amp; +3 Serpihan)</b>
         </div>
         ${canClaim
-          ? `<button class="wood" onclick="MCoinWardrobe.claimDailyReward();if(typeof InfiniteProgression!=='undefined')InfiniteProgression.openDailyQuests()" style="padding:3px 10px;font-size:10.5px;font-weight:700;background:linear-gradient(135deg,#f4d64b,#c89c28)!important;color:#031119!important;border-color:#f4d64b!important">Klaim H-${curReward.day} (+${curReward.mcoin}M)</button>`
-          : `<span style="font-size:10.5px;color:#1fd0c4;font-weight:700">Diklaim Hari Ini</span>`}
+          ? `<button class="wood" data-ui-el="wardrobe.dailyStripClaimBtn" onclick="MCoinWardrobe.claimDailyReward();if(typeof InfiniteProgression!=='undefined')InfiniteProgression.openDailyQuests()" style="padding:3px 10px;font-size:10.5px;font-weight:700;background:linear-gradient(135deg,#f4d64b,#c89c28);color:#031119;border-color:#f4d64b">Klaim H-${curReward.day} (+${curReward.mcoin}M)</button>`
+          : `<span data-ui-el="wardrobe.dailyStripClaimBtn" style="font-size:10.5px;color:#1fd0c4;font-weight:700">Diklaim Hari Ini</span>`}
       </div>
-      <div style="display:grid;grid-template-columns:repeat(${stripCols},minmax(0,1fr));gap:${stripGap}px">${cells}</div>
+      <div data-ui-el="wardrobe.dailyStripCells" style="display:grid;grid-template-columns:repeat(${stripCols},minmax(0,1fr));gap:${stripGap}px">${cells}</div>
     </div>`;
   }
 
@@ -494,12 +548,13 @@ const MCoinWardrobe = (() => {
 
     const coinIco = (typeof MathgicIcons !== 'undefined' && MathgicIcons.getMCoinSVG)
       ? MathgicIcons.getMCoinSVG(14) : '';
-    const wIco = (typeof ico === 'function') ? ico('wardrobe', 17, '#f4d64b') : '';
+    const wIco = (typeof ico === 'function') ? ico('wardrobe', 17, '#5c2f10') : '';
     const lockIco = (typeof ico === 'function') ? ico('lock', 11, 'currentColor') : '';
-    const chkIco = (typeof ico === 'function') ? ico('check', 11, '#6bcb77') : '';
+    const chkIco = (typeof ico === 'function') ? ico('check', 11, '#2d633b') : '';
     const genderIco = (typeof ico === 'function')
       ? ico(curGender === 'f' ? 'genderFemale' : 'genderMale', 15, curGender === 'f' ? '#ff9eb5' : '#7ec8e3')
       : '';
+    const rarityInk = (r) => r === 'LEGENDARIS' ? '#7a4f0d' : (r === 'EPIK' ? '#6b2e75' : (r === 'LANGKA' ? '#234975' : '#634328'));
 
     const u = CONFIG.ui || {};
     const cPad = Number(u.cardPaddingPx != null ? u.cardPaddingPx : 6);
@@ -520,10 +575,10 @@ const MCoinWardrobe = (() => {
     const ownedCosCount = CONFIG.costumes.filter(c => c.id !== 'none' && isOwned('cos', c.id)).length;
 
     const tabs = [
-      { id: 'hats', label: `Topi (${ownedHatsCount}/5)` },
-      { id: 'costumes', label: `Busana (${ownedCosCount}/5)` }
+      { id: 'hats', label: `Topi (${ownedHatsCount}/5)`, el: 'wardrobe.tabHats' },
+      { id: 'costumes', label: `Busana (${ownedCosCount}/5)`, el: 'wardrobe.tabCostumes' }
     ];
-    const tabHtml = tabs.map(t => `<button class="wood" onclick="MCoinWardrobe.openWardrobe('${t.id}')" style="display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;line-height:1.2;min-height:26px;font-size:10.5px;padding:3px 10px;min-width:90px;font-variant-numeric:tabular-nums;${activeWardrobeTab === t.id ? 'border:1.5px solid #f4d64b!important;color:#f4d64b!important;font-weight:700;' : 'opacity:0.78'}">${t.label}</button>`).join('');
+    const tabHtml = tabs.map(t => `<button class="wood" data-ui-el="${t.el}" onclick="MCoinWardrobe.openWardrobe('${t.id}')" style="display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;line-height:1.2;min-height:26px;font-size:10.5px;padding:3px 10px;min-width:90px;font-variant-numeric:tabular-nums;${activeWardrobeTab === t.id ? 'background:#234975!important;border:2px solid #152c47!important;color:#fff7de!important;font-weight:700;' : 'opacity:0.86'}">${t.label}</button>`).join('');
 
     const renderCosmeticCard = (kind, item) => {
       const owned = isOwned(kind, item.id);
@@ -536,34 +591,34 @@ const MCoinWardrobe = (() => {
 
       let actionBtn = '';
       if (equipped) {
-        actionBtn = `<span style="display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;color:#6bcb77">${chkIco} Dipakai</span>`;
+        actionBtn = `<span style="display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;color:#2d633b">${chkIco} Dipakai</span>`;
       } else if (owned) {
-        actionBtn = `<button class="wood" onclick="MCoinWardrobe.equipCosmetic('${kind}','${item.id}');MCoinWardrobe.openWardrobe('${activeWardrobeTab}')" style="display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;line-height:1.2;min-height:22px;height:auto!important;font-size:10px;padding:2px 9px;border-color:#1fd0c4!important;color:#1fd0c4!important">Pakai</button>`;
+        actionBtn = `<button class="wood" onclick="MCoinWardrobe.equipCosmetic('${kind}','${item.id}');MCoinWardrobe.openWardrobe('${activeWardrobeTab}')" style="display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;line-height:1.2;min-height:22px;height:auto!important;font-size:10px;padding:2px 9px;background:#234975!important;border-color:#152c47!important;color:#fff7de!important">Pakai</button>`;
       } else {
         const disabledStyle = canBuy
-          ? 'color:#ffd84a!important;border-color:rgba(244,214,75,0.65)!important;'
-          : 'background:rgba(52,60,68,0.65)!important;border-color:rgba(130,142,152,0.35)!important;color:#93a1ad!important;cursor:not-allowed;';
+          ? 'background:#2d633b!important;color:#fff7de!important;border-color:#1e4528!important;'
+          : 'background:#d2bd94!important;border-color:#9e8560!important;color:#634328!important;cursor:not-allowed;box-shadow:none!important;';
         actionBtn = `<button class="wood" ${canBuy ? '' : 'disabled'} onclick="MCoinWardrobe.buyCosmetic('${kind}','${item.id}');MCoinWardrobe.openWardrobe('${activeWardrobeTab}')" style="font-size:9.5px;padding:2px 7px;display:inline-flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;line-height:1.2;min-height:22px;height:auto!important;font-variant-numeric:tabular-nums;${disabledStyle}">${lockIco} Beli ${item.price}M</button>`;
       }
 
       const cardStyle = (!owned && !canBuy)
-        ? 'background:rgba(24,30,36,0.82);border:1px solid rgba(140,152,164,0.28);filter:grayscale(0.75);opacity:0.72;'
-        : `background:rgba(4,16,24,0.92);border:1.5px solid ${equipped ? '#f4d64b' : (owned ? 'rgba(31,208,196,0.45)' : 'rgba(244,214,75,0.28)')};`;
+        ? 'background:#e2cfb0;border:2px solid #a48a64;opacity:0.82;'
+        : `background:#f6ead0;border:2px solid ${equipped ? '#2d633b' : (owned ? '#234975' : '#8b5e3c')};`;
 
-      return `<div class="card" style="margin:0;padding:${cPadY}px ${cPad}px;${cardStyle}border-radius:5px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;gap:3px">
+      return `<div class="card" style="margin:0;padding:${cPadY}px ${cPad}px;${cardStyle}border-radius:0;display:flex;flex-direction:column;justify-content:space-between;text-align:left;gap:3px">
         <div style="display:flex;gap:6px;align-items:center">
-          <div style="width:34px;height:34px;flex-shrink:0;display:grid;place-items:center;background:rgba(2,10,16,0.8);border:1px solid rgba(244,214,75,0.24);border-radius:4px;image-rendering:pixelated">${miniSvg}</div>
+          <div style="width:34px;height:34px;flex-shrink:0;display:grid;place-items:center;background:#e6d2aa;border:2px solid #8b5e3c;border-radius:0;image-rendering:pixelated">${miniSvg}</div>
           <div style="min-width:0;flex:1">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:3px">
-              <span style="font-size:8px;font-weight:700;color:${owned ? item.rarityColor : '#9aa8b4'};text-transform:uppercase">${item.rarity}</span>
-              ${!owned ? `<span style="font-size:9px;font-weight:800;color:#ffd84a;display:inline-flex;align-items:center;gap:2px;font-variant-numeric:tabular-nums">${coinIco}${item.price}</span>` : ''}
+              <span style="font-size:8px;font-weight:700;color:${owned ? rarityInk(item.rarity) : '#634328'};text-transform:uppercase">${item.rarity}</span>
+              ${!owned ? `<span style="font-size:9px;font-weight:800;color:#7a4f0d;display:inline-flex;align-items:center;gap:2px;font-variant-numeric:tabular-nums">${coinIco}${item.price}</span>` : ''}
             </div>
-            <b style="font-size:10.5px;color:${owned ? '#f5ebc6' : '#c0cbd4'};display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.name}</b>
-            <div style="font-size:9.5px;color:#1fd0c4;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.perkText}</div>
+            <b style="font-size:10.5px;color:#2a180c;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.name}</b>
+            <div style="font-size:9.5px;color:#234975;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.perkText}</div>
           </div>
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:3px;border-top:1px dashed rgba(244,214,75,0.18)">
-          <span style="font-size:9px;color:${owned ? '#6bcb77' : '#9aa8b4'}">${owned ? 'Dimiliki' : 'Terkunci'}</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:3px;border-top:1px dashed #b99968">
+          <span style="font-size:9px;color:${owned ? '#2d633b' : '#634328'};font-weight:700">${owned ? 'Dimiliki' : 'Terkunci'}</span>
           ${actionBtn}
         </div>
       </div>`;
@@ -575,39 +630,47 @@ const MCoinWardrobe = (() => {
     } else {
       CONFIG.hats.forEach(h => list.push(renderCosmeticCard('hat', h)));
     }
-    const bodyGrid = `<div style="display:grid;grid-template-columns:repeat(${gCols},minmax(0,1fr));gap:${gGap}px">${list.join('')}</div>`;
+    const bodyGrid = `<div data-ui-el="wardrobe.itemsGrid" style="display:grid;grid-template-columns:repeat(${gCols},minmax(0,1fr));gap:${gGap}px">${list.join('')}</div>`;
     const synergyHtml = mods.setName
-      ? `<div class="wd-synergy-badge" style="display:inline-block;margin-top:2px;padding:1px 6px;border-radius:3px;background:rgba(255,216,74,0.14);border:1px solid #ffd84a;font-size:9.5px;color:#ffd84a;font-weight:700">Set Aktif: ${mods.setName} (+1 M-Coin/Clear)</div>`
+      ? `<div class="wd-synergy-badge" data-ui-el="wardrobe.synergyBadge" style="display:inline-block;margin-top:2px;padding:1px 6px;border-radius:0;background:#e6f0df;border:2px solid #2d633b;font-size:9.5px;color:#2d633b;font-weight:700">Set Aktif: ${mods.setName} (+1 M-Coin/Clear)</div>`
       : '';
-    const backHtml = (typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBackButtonHtml)
+    const rawBackHtml = (typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBackButtonHtml)
       ? ProgressionSystem.getBackButtonHtml() : '';
+    const backHtml = rawBackHtml ? rawBackHtml.replace('<button class="wood"', '<button class="wood" data-ui-el="wardrobe.backBtn"') : '';
 
-    const html = `<div class="ui-fixed-panel"${panelStyle ? ` style="${panelStyle}"` : ''}>
+    let html = `<div class="ui-fixed-panel" data-ui-el="wardrobe.panel"${panelStyle ? ` style="${panelStyle}"` : ''}>
       <div style="flex-shrink:0;margin-bottom:5px">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:nowrap">
-          <h3 class="ui-panel-title" style="margin:0;display:inline-flex;align-items:center;gap:6px;font-size:15px;color:#f4d64b">${wIco} Lemari Arjuna</h3>
+          <h3 class="ui-panel-title" data-ui-el="wardrobe.title" style="margin:0;display:inline-flex;align-items:center;gap:6px;font-size:15px;color:#5c2f10">${wIco} Lemari Arjuna</h3>
           <div style="display:flex;align-items:center;gap:5px">${tabHtml}</div>
-          <div style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;background:rgba(20,16,6,0.92);border:1.5px solid #f4d64b;border-radius:4px;font-weight:800;font-size:11px;color:#ffd84a;font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums">${coinIco} ${bal} M-Coin</div>
+          <div data-ui-el="wardrobe.mcoinBadge" style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;background:#3b2415;border:2px solid #8b5e3c;border-radius:0;font-weight:800;font-size:12px;color:#ffd84a;font-family:var(--f-math,'Perfect DOS VGA 437',monospace);font-variant-numeric:tabular-nums">${coinIco} ${bal} M-Coin</div>
         </div>
       </div>
       <div class="ui-fixed-body" style="justify-content:space-between">
-        <div style="display:flex;gap:8px;align-items:center;background:rgba(4,16,24,0.92);border:1px solid rgba(244,214,75,0.34);border-radius:6px;padding:5px 8px;text-align:left">
-          <div style="position:relative;width:${prevSz}px;height:${prevSz}px;flex-shrink:0;display:grid;place-items:center;background:radial-gradient(circle,rgba(31,208,196,0.16),rgba(2,10,16,0.9));border:1.5px solid #f4d64b;border-radius:6px;image-rendering:pixelated">
+        <div data-ui-el="wardrobe.heroCard" style="display:flex;gap:8px;align-items:center;background:#f6ead0;border:2px solid #8b5e3c;border-radius:0;padding:5px 8px;text-align:left">
+          <div data-ui-el="wardrobe.heroPreview" style="position:relative;width:${prevSz}px;height:${prevSz}px;flex-shrink:0;display:grid;place-items:center;background:#e6d2aa;border:2px solid #5c3a21;border-radius:0;image-rendering:pixelated">
             ${heroPreviewSvg}
-            <button type="button" id="wardrobe-gender-btn" onclick="MCoinWardrobe.toggleHeroGender()" title="Ganti Gender Arjuna" aria-label="Ganti Gender Arjuna" style="position:absolute;bottom:1px;right:1px;width:20px;height:20px;padding:0;min-width:0;display:grid;place-items:center;border-radius:3px;background:rgba(3,14,22,0.92);border:1px solid ${curGender === 'f' ? '#ff9eb5' : '#7ec8e3'};cursor:pointer">${genderIco}</button>
+            <button type="button" id="wardrobe-gender-btn" data-ui-el="wardrobe.genderBtn" onclick="MCoinWardrobe.toggleHeroGender()" title="Ganti Gender Arjuna" aria-label="Ganti Gender Arjuna" style="position:absolute;bottom:1px;right:1px;width:20px;height:20px;padding:0;min-width:0;display:grid;place-items:center;border-radius:0;background:#3b2415;border:1px solid ${curGender === 'f' ? '#ff9eb5' : '#7ec8e3'};cursor:pointer">${genderIco}</button>
           </div>
-          <div style="flex:1;min-width:0">
-            <div style="font-size:10.5px;color:#f5ebc6;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b>Topi:</b> ${activeHatObj ? activeHatObj.name : '-'} <small style="color:#1fd0c4">(${activeHatObj ? activeHatObj.perkText : ''})</small></div>
-            <div style="font-size:10.5px;color:#f5ebc6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b>Busana:</b> ${activeCosObj ? activeCosObj.name : '-'} <small style="color:#1fd0c4">(${activeCosObj ? activeCosObj.perkText : ''})</small></div>
+          <div data-ui-el="wardrobe.equipSummary" style="flex:1;min-width:0">
+            <div style="font-size:10.5px;color:#2a180c;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b>Topi:</b> ${activeHatObj ? activeHatObj.name : '-'} <small style="color:#234975">(${activeHatObj ? activeHatObj.perkText : ''})</small></div>
+            <div style="font-size:10.5px;color:#2a180c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b>Busana:</b> ${activeCosObj ? activeCosObj.name : '-'} <small style="color:#234975">(${activeCosObj ? activeCosObj.perkText : ''})</small></div>
             ${synergyHtml}
           </div>
         </div>
         ${bodyGrid}
       </div>
-      <div class="ui-fixed-footer">${backHtml}<button class="wood" onclick="cl()">Tutup</button></div>
+      <div class="ui-fixed-footer">${backHtml}<button class="wood" data-ui-el="wardrobe.closeBtn" onclick="cl()">Tutup</button></div>
     </div>`;
 
+    if (typeof FieldWindow !== 'undefined' && FieldWindow.shouldWrap && FieldWindow.shouldWrap('wardrobe')) {
+      html = FieldWindow.wrapHtml('wardrobe', html);
+    }
+
     if (typeof pn === 'function') pn(html);
+    if (typeof UILayoutConfig !== 'undefined' && UILayoutConfig.applyElements) {
+      UILayoutConfig.applyElements();
+    }
   }
 
   return {

@@ -60,10 +60,10 @@ if (typeof SETTINGS !== 'undefined') {
         #dg-combat #inp { height: 22px !important; font-size: 12.5px !important; }
         #dh .actions { margin-top: 3px !important; }
         #dh .actions .flee, #dh .submit { height: 28px !important; min-height: 28px !important; font-size: 11px !important; }
-        #pn { top: 50% !important; left: 50% !important; transform: translate(-50%, -50%) !important; width: calc(100% - 14px) !important; max-height: calc(100dvh - 16px) !important; padding: 10px 12px !important; font-size: 13px !important; }
+        #pn { top: calc(50% - 14px) !important; left: 50% !important; transform: translate(-50%, -50%) !important; width: calc(100% - 14px) !important; max-height: calc(100dvh - 52px) !important; padding: 10px 12px !important; font-size: 13px !important; }
         #pn button { min-height: 34px !important; min-width: auto !important; }
-        #savemark { top: auto !important; bottom: 8px !important; right: 8px !important; font-size: 10.5px !important; padding: 2px 8px !important; }
-        #tst { top: auto !important; bottom: 38px !important; font-size: 11px !important; padding: 4px 10px !important; }
+        #savemark { top: auto !important; bottom: 6px !important; left: 8px !important; right: auto !important; font-size: 10.5px !important; padding: 2px 8px !important; }
+        #tst { top: auto !important; bottom: 104px !important; font-size: 11px !important; padding: 4px 10px !important; }
         body.dg-in-combat #tst { top: 76px !important; bottom: auto !important; }
       }
     `;
@@ -82,7 +82,6 @@ if (typeof SETTINGS !== 'undefined') {
       if (!dragPad) dragPad = document.createElement('div');
       dragPad.id = 'tc-drag-zone';
       dragPad.setAttribute('style', 'position:absolute;left:-10px;bottom:-10px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,0.06);border:1.5px dashed rgba(255,216,74,0.3);touch-action:none;pointer-events:auto;z-index:1');
-      if (tc.style) tc.style.position = 'relative';
       tc.appendChild(dragPad);
     }
 
@@ -219,28 +218,28 @@ function jumpToKodeksTopic(topic) {
 function renderUnitCircleWidget(opts) {
   const compact = !!(opts && opts.compact);
   const sz = compact ? 142 : 200;
-  return `<div class="card" style="margin:${compact ? '2px 0' : '8px 0'};padding:${compact ? '5px 6px' : '8px'};text-align:center;background:rgba(4,16,24,0.92);color:#e4d9be;border:1.5px solid rgba(244,214,75,0.45);border-radius:6px">
-    <b style="color:#f4d64b;font-family:var(--f-title);font-size:${compact ? '11.5px' : '13px'};display:inline-flex;align-items:center;gap:5px">${typeof ico === 'function' ? ico('triangleRuler', 13, '#f4d64b') : ''} Lingkaran Satuan & Kuadran Trigonometri</b>
-    <div style="font-size:${compact ? '9.5px' : '11px'};margin:2px 0;opacity:0.9">Mnemonic: <b>Semua (+), Sin (+), Tan (+), Cos (+)</b></div>
-    <svg width="${sz}" height="${sz}" viewBox="-115 -115 230 230" style="margin:${compact ? '3px' : '6px'} auto;display:block;background:#0d0818;border-radius:50%;border:1px solid #4a3a5c">
-      <line x1="-100" y1="0" x2="100" y2="0" stroke="#6a5a7c" stroke-width="1.5" />
-      <line x1="0" y1="-100" x2="0" y2="100" stroke="#6a5a7c" stroke-width="1.5" />
-      <circle cx="0" cy="0" r="80" fill="none" stroke="#ffd84a" stroke-width="2" />
-      <line x1="0" y1="0" x2="69.28" y2="-40" stroke="#4ff0ff" stroke-width="1.5" stroke-dasharray="2 2" />
-      <circle cx="69.28" cy="-40" r="3" fill="#4ff0ff" />
-      <text x="74" y="-42" fill="#4ff0ff" font-size="9" font-family="sans-serif">30°</text>
-      <line x1="0" y1="0" x2="56.57" y2="-56.57" stroke="#4ff0ff" stroke-width="1.5" stroke-dasharray="2 2" />
-      <circle cx="56.57" cy="-56.57" r="3" fill="#4ff0ff" />
-      <text x="60" y="-60" fill="#4ff0ff" font-size="9" font-family="sans-serif">45°</text>
-      <line x1="0" y1="0" x2="40" y2="-69.28" stroke="#4ff0ff" stroke-width="1.5" stroke-dasharray="2 2" />
-      <circle cx="40" cy="-69.28" r="3" fill="#4ff0ff" />
-      <text x="42" y="-74" fill="#4ff0ff" font-size="9" font-family="sans-serif">60°</text>
-      <text x="35" y="-20" fill="#6bcb77" font-size="10" font-weight="bold">KI (Semua+)</text>
-      <text x="-85" y="-20" fill="#ffd84a" font-size="10" font-weight="bold">KII (Sin+)</text>
-      <text x="-85" y="35" fill="#e8a03c" font-size="10" font-weight="bold">KIII (Tan+)</text>
-      <text x="25" y="35" fill="#e85d5d" font-size="10" font-weight="bold">KIV (Cos+)</text>
+  return `<div class="card" style="margin:${compact ? '2px 0' : '8px 0'};padding:${compact ? '5px 6px' : '8px'};text-align:center;background:#f6ead0;color:#2a180c;border:2px solid #8b5e3c;border-radius:0">
+    <b style="color:#5c2f10;font-family:var(--f-title);font-size:${compact ? '11.5px' : '13px'};display:inline-flex;align-items:center;gap:5px">${typeof ico === 'function' ? ico('triangleRuler', 13, '#5c2f10') : ''} Lingkaran Satuan &amp; Kuadran Trigonometri</b>
+    <div style="font-size:${compact ? '9.5px' : '11px'};margin:2px 0;color:#634328">Mnemonic: <b style="color:#2a180c">Semua (+), Sin (+), Tan (+), Cos (+)</b></div>
+    <svg width="${sz}" height="${sz}" viewBox="-115 -115 230 230" style="margin:${compact ? '3px' : '6px'} auto;display:block;background:#ebd7b0;border-radius:50%;border:2px solid #8b5e3c">
+      <line x1="-100" y1="0" x2="100" y2="0" stroke="#8b5e3c" stroke-width="1.5" />
+      <line x1="0" y1="-100" x2="0" y2="100" stroke="#8b5e3c" stroke-width="1.5" />
+      <circle cx="0" cy="0" r="80" fill="none" stroke="#5c2f10" stroke-width="2" />
+      <line x1="0" y1="0" x2="69.28" y2="-40" stroke="#234975" stroke-width="1.5" stroke-dasharray="2 2" />
+      <circle cx="69.28" cy="-40" r="3" fill="#234975" />
+      <text x="74" y="-42" fill="#234975" font-size="9" font-family="'Perfect DOS VGA 437', monospace">30°</text>
+      <line x1="0" y1="0" x2="56.57" y2="-56.57" stroke="#234975" stroke-width="1.5" stroke-dasharray="2 2" />
+      <circle cx="56.57" cy="-56.57" r="3" fill="#234975" />
+      <text x="60" y="-60" fill="#234975" font-size="9" font-family="'Perfect DOS VGA 437', monospace">45°</text>
+      <line x1="0" y1="0" x2="40" y2="-69.28" stroke="#234975" stroke-width="1.5" stroke-dasharray="2 2" />
+      <circle cx="40" cy="-69.28" r="3" fill="#234975" />
+      <text x="42" y="-74" fill="#234975" font-size="9" font-family="'Perfect DOS VGA 437', monospace">60°</text>
+      <text x="35" y="-20" fill="#2d633b" font-size="10" font-weight="bold">KI (Semua+)</text>
+      <text x="-85" y="-20" fill="#7a4f0d" font-size="10" font-weight="bold">KII (Sin+)</text>
+      <text x="-85" y="35" fill="#9c4212" font-size="10" font-weight="bold">KIII (Tan+)</text>
+      <text x="25" y="35" fill="#9e2828" font-size="10" font-weight="bold">KIV (Cos+)</text>
     </svg>
-    <div style="font-size:${compact ? '9.5px' : '11px'};color:#cfb895">sin = proyeksi y (tinggi) · cos = proyeksi x (lebar) · tan = y/x</div>
+    <div style="font-size:${compact ? '9.5px' : '11px'};color:#634328">sin = proyeksi y (tinggi) · cos = proyeksi x (lebar) · tan = y/x</div>
   </div>`;
 }
 

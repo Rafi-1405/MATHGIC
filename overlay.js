@@ -19,10 +19,53 @@ const Overlay = (() => {
       mapTopbarPadY: 10,
       mapTopbarPadX: 20,
       worldMapMaxWidthPx: 1040
-    }
+    },
+    ELEMENTS: null
   };
-  if (typeof UILayoutConfig !== 'undefined' && UILayoutConfig.syncTo) {
-    UILayoutConfig.syncTo('overlay', CONFIG.ui);
+  const _mkEl = (kind, ov) => (typeof UILayoutConfig !== 'undefined' && UILayoutConfig.makeElementDefaults)
+    ? UILayoutConfig.makeElementDefaults(kind, ov)
+    : Object.assign({ anchor: 'center', x: 0, y: 0, scale: 1, rotation: 0, opacity: 1, visible: true, zIndex: 0 }, ov || {});
+
+  CONFIG.ELEMENTS = {
+    modalCard: _mkEl('box', { anchor: 'center' }),
+    tutorialRing: _mkEl('box', { anchor: 'top-left' }),
+    tutorialCard: _mkEl('box', { anchor: 'center' }),
+    tutorialBadge: _mkEl('badge', { anchor: 'top-left' }),
+    tutorialTitle: _mkEl('text', { anchor: 'top-left' }),
+    tutorialDesc: _mkEl('text', { anchor: 'center' }),
+    tutorialActionBox: _mkEl('box', { anchor: 'center' }),
+    tutorialNextBtn: _mkEl('button', { anchor: 'bottom-right' }),
+    mapTopbar: _mkEl('box', { anchor: 'top-center' }),
+    worldMapStage: _mkEl('box', { anchor: 'center' }),
+    journalHeader: _mkEl('box', { anchor: 'top-center' }),
+    journalGrid: _mkEl('box', { anchor: 'center' }),
+    journalFooter: _mkEl('box', { anchor: 'bottom-center' })
+  };
+
+  if (typeof UILayoutConfig !== 'undefined') {
+    if (UILayoutConfig.syncTo) UILayoutConfig.syncTo('overlay', CONFIG.ui);
+    if (UILayoutConfig.registerModuleElements) {
+      UILayoutConfig.registerModuleElements('overlay', CONFIG.ELEMENTS, [
+        { id: 'modalCard', label: 'Overlay Modal Card (#pn)', scenes: ['overlay_card'], kind: 'box', baseTransform: 'translate(-50%, -50%)' },
+        { id: 'tutorialRing', label: 'Spotlight Cutout Ring', scenes: ['tutorial'], kind: 'box' },
+        { id: 'tutorialCard', label: 'Spotlight Tutorial Card', scenes: ['tutorial'], kind: 'box' },
+        { id: 'tutorialBadge', label: 'Tutorial Panduan Badge', scenes: ['tutorial'], kind: 'badge' },
+        { id: 'tutorialTitle', label: 'Tutorial Step Headline', scenes: ['tutorial'], kind: 'text' },
+        { id: 'tutorialDesc', label: 'Tutorial Description Text', scenes: ['tutorial'], kind: 'text' },
+        { id: 'tutorialActionBox', label: 'Tutorial Cyan Callout Box', scenes: ['tutorial'], kind: 'box' },
+        { id: 'tutorialNextBtn', label: 'Tutorial Lanjut CTA', scenes: ['tutorial'], kind: 'button' },
+        { id: 'mapTopbar', label: 'World Map Header Bar', scenes: ['world_map'], kind: 'box' },
+        { id: 'worldMapStage', label: 'World Map SVG Stage', scenes: ['world_map'], kind: 'box' },
+        { id: 'journalHeader', label: 'Journal Hub Banner', scenes: ['journal_hub'], kind: 'box' },
+        { id: 'journalGrid', label: 'Journal 6-Feature Grid', scenes: ['journal_hub'], kind: 'box' },
+        { id: 'journalFooter', label: 'Journal Utility Footer', scenes: ['journal_hub'], kind: 'box' }
+      ], {
+        label: 'Overlay & Tutorial',
+        pasteFile: 'overlay.js',
+        pasteObject: 'CONFIG.ELEMENTS',
+        groupKey: 'overlay'
+      });
+    }
   }
 
   const _ic = (name, size, col) => (typeof ico === 'function' ? ico(name, size || 14, col || 'currentColor') : '');
@@ -62,8 +105,7 @@ const Overlay = (() => {
       .ov-backdrop {
         position: absolute;
         inset: 0;
-        background: rgba(2, 10, 16, 0.84);
-        backdrop-filter: blur(4px);
+        background: rgba(18, 10, 4, 0.72);
         z-index: 30;
         display: none;
         align-items: center;
@@ -80,23 +122,22 @@ const Overlay = (() => {
       }
 
       .ov-modal-card {
-        background-color: #031119;
+        background-color: #ebd7b0;
         background-image:
-          radial-gradient(circle at 50% 0%, rgba(16, 56, 66, 0.55) 0%, transparent 58%),
-          linear-gradient(180deg, rgba(6, 22, 32, 0.98) 0%, rgba(2, 11, 17, 0.99) 100%);
-        color: #e9dfc7;
-        border: 1.5px solid rgba(244, 214, 75, 0.52);
-        border-top: 3px solid #f4d64b;
-        border-bottom: 3px solid rgba(244, 214, 75, 0.65);
-        border-radius: 6px;
-        box-shadow: 0 18px 48px rgba(0,0,0,0.86), inset 0 0 28px rgba(31,208,196,0.08);
+          repeating-linear-gradient(0deg, rgba(139, 94, 60, 0.04) 0 2px, transparent 2px 4px),
+          repeating-linear-gradient(90deg, rgba(139, 94, 60, 0.03) 0 2px, transparent 2px 4px),
+          linear-gradient(180deg, #f3e5c8 0%, #e4cfa3 100%);
+        color: #2a180c;
+        border: 2px solid #3b2313;
+        border-radius: 0;
+        box-shadow: inset 0 0 0 2px #c8ad7f, 0 0 0 2px #1a0d05, 4px 4px 0 #160b04;
         box-sizing: border-box;
         max-width: min(var(--ov-modal-max-w, 720px), calc(100% - 24px));
         width: calc(100% - 24px);
         max-height: min(92%, calc(100% - 20px));
         overflow-y: auto;
         overflow-x: hidden;
-        padding: clamp(12px, 2vh, 18px) clamp(14px, 2.2vw, 22px);
+        padding: clamp(10px, 1.8vh, 16px) clamp(12px, 2vw, 18px);
         position: absolute;
         left: 50%;
         top: 50%;
@@ -190,9 +231,9 @@ const Overlay = (() => {
         border-color: #1fd0c4;
       }
       .hub-card-btn b {
-        font-size: 12.5px;
+        font-size: 13px;
         color: #f4d64b;
-        font-family: 'Cinzel', serif;
+        font-family: var(--f-title, 'Pixellari', monospace);
         display: inline-flex;
         align-items: center;
         gap: 6px;
@@ -242,8 +283,8 @@ const Overlay = (() => {
       }
       #tut-spotlight-ring {
         position: absolute;
-        border-radius: 8px;
-        border: 2px solid #ffd84a;
+        border-radius: 0;
+        border: 2px solid #f4d64b;
         pointer-events: none;
         animation: pulseSpotlight 1s infinite alternate;
         transition: all 0.25s ease-out;
@@ -253,12 +294,15 @@ const Overlay = (() => {
         position: absolute;
         max-width: min(var(--ov-tut-w, 440px), calc(100% - 24px));
         width: calc(100% - 24px);
-        background: rgba(3, 14, 22, 0.96);
-        border: 1.5px solid #f4d64b;
-        border-radius: 8px;
-        padding: 12px 16px;
-        color: #e9dfc7;
-        box-shadow: 0 14px 36px rgba(0,0,0,0.88), 0 0 18px rgba(31,208,196,0.22);
+        background-color: #ebd7b0;
+        background-image:
+          repeating-linear-gradient(0deg, rgba(139, 94, 60, 0.04) 0 2px, transparent 2px 4px),
+          linear-gradient(180deg, #f3e5c8 0%, #e4cfa3 100%);
+        border: 2px solid #3b2313;
+        border-radius: 0;
+        padding: 10px 14px;
+        color: #2a180c;
+        box-shadow: inset 0 0 0 2px #c8ad7f, 0 0 0 2px #1a0d05, 4px 4px 0 #160b04;
         z-index: 103;
         pointer-events: auto;
         transition: all 0.2s ease-out;
@@ -295,6 +339,9 @@ const Overlay = (() => {
     if (typeof MO !== 'undefined') MO = 1;
     if (typeof K !== 'undefined') K.l = K.r = K.u = K.d = 0;
 
+    pn.setAttribute('data-ui-el', 'overlay.modalCard');
+    const _mCfg = (typeof UILayoutConfig !== 'undefined' && UILayoutConfig.CONFIG && UILayoutConfig.CONFIG.modal) ? UILayoutConfig.CONFIG.modal : { offsetX: 0, offsetY: 22, scale: 1 };
+    if (pn.dataset) pn.dataset.uiBaseTransform = `translate(calc(-50% + ${_mCfg.offsetX}px), calc(-50% + ${_mCfg.offsetY}px))${_mCfg.scale !== 1 ? ` scale(${_mCfg.scale})` : ''}`;
     pn.innerHTML = html;
     if (!wasOpen) {
       if (pn.dataset) delete pn.dataset.animDone;
@@ -305,6 +352,9 @@ const Overlay = (() => {
     } else {
       pn.classList.remove('modal-enter', 'anim-in', 'modal-exit', 'anim-out');
       pn.style.display = 'block';
+    }
+    if (typeof UILayoutConfig !== 'undefined' && UILayoutConfig.applyElements) {
+      UILayoutConfig.applyElements(pn.parentNode || document, { moduleKeys: ['overlay'] });
     }
 
     const inp = pn.querySelector('input');
@@ -358,12 +408,12 @@ const Overlay = (() => {
       el.className = 'ov-backdrop';
       el.innerHTML = `
         <div class="ov-modal-card ov-map-fullscreen">
-          <div class="ov-map-topbar">
+          <div class="ov-map-topbar" data-ui-el="overlay.mapTopbar">
             <div style="display:flex;align-items:center;gap:10px">
               <span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:1px solid rgba(244,214,75,0.55);border-radius:50%;background:rgba(244,214,75,0.08)">${_ic('compassRose', 16, '#f4d64b')}</span>
               <div>
-                <div style="font-size:9px;letter-spacing:0.26em;color:#1fd0c4;text-transform:uppercase;font-family:'IBM Plex Mono',monospace">Kartografi Astra Nusantara</div>
-                <h2 style="margin:0;font-size:17px;color:#f5db67;font-family:'Cinzel',serif;letter-spacing:0.08em">Peta Dunia Mathgic</h2>
+                <div style="font-size:10px;letter-spacing:0.18em;color:#1fd0c4;text-transform:uppercase;font-family:var(--f-vhs,'EAS VHS',monospace)">Kartografi Astra Nusantara</div>
+                <h2 style="margin:0;font-size:19px;color:#f5db67;font-family:var(--f-title,'Pixellari',monospace);letter-spacing:0.06em">Peta Dunia Mathgic</h2>
               </div>
             </div>
             <div style="display:flex;align-items:center;gap:10px">
@@ -375,7 +425,7 @@ const Overlay = (() => {
               </button>
             </div>
           </div>
-          <div id="map-ov-svg-wrap"></div>
+          <div id="map-ov-svg-wrap" data-ui-el="overlay.worldMapStage"></div>
           <div id="map-ov-tree" class="pb" style="display:none;position:absolute;z-index:40" onclick="event.stopPropagation()"></div>
         </div>
       `;
@@ -486,8 +536,8 @@ const Overlay = (() => {
       el.className = 'ov-backdrop';
       el.innerHTML = `
         <div class="ov-modal-card" style="max-width:660px;width:calc(100% - 20px);padding:14px 18px">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;border-bottom:1px solid rgba(244,214,75,0.22);padding-bottom:8px">
-            <h2 style="margin:0;font-size:17px;color:#f5db67;font-family:'Cinzel',serif;display:inline-flex;align-items:center;gap:8px">${_ic('scroll', 18, '#f4d64b')} Jurnal Cendekiawan &amp; Balai Fitur</h2>
+          <div data-ui-el="overlay.journalHeader" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;border-bottom:1px solid rgba(244,214,75,0.22);padding-bottom:8px">
+            <h2 style="margin:0;font-size:18px;color:#f5db67;font-family:var(--f-title,'Pixellari',monospace);display:inline-flex;align-items:center;gap:8px">${_ic('scroll', 18, '#f4d64b')} Jurnal Cendekiawan &amp; Balai Fitur</h2>
             <button class="wood" onclick="Overlay.closeJournalHub()" style="padding:4px 10px;font-size:11px;display:inline-flex;align-items:center;gap:5px">${_ic('cross', 12, '#f4d64b')} Tutup [Esc]</button>
           </div>
           <div id="journal-hub-body"></div>
@@ -516,7 +566,7 @@ const Overlay = (() => {
         <span style="display:inline-flex;align-items:center;gap:6px">${_ic('compass', 14, '#1fd0c4')} <b>${curName}</b></span>
         <span style="display:inline-flex;align-items:center;gap:6px">${_ic('shard', 14, '#1fd0c4')} Serpihan: <b class="gl" style="color:#f4d64b">${mat}</b></span>
       </div>
-      <div class="hub-grid">
+      <div class="hub-grid" data-ui-el="overlay.journalGrid">
         <button class="hub-card-btn" onclick="${launch("if(typeof InfiniteProgression!=='undefined')InfiniteProgression.openDailyQuests()")}">
           <b>${_ic('clock', 14, '#1fd0c4')} Misi Harian</b>
           <small>Selesaikan tugas harian &amp; klaim serpihan kristal</small>
@@ -550,7 +600,7 @@ const Overlay = (() => {
           <small>Profil gaya belajar &amp; bertarung Bartle</small>
         </button>
       </div>
-      <div style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:8px">
+      <div data-ui-el="overlay.journalFooter" style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:8px">
         <button class="wood" onclick="${launch("Overlay.openMap()")}" style="font-size:11px;padding:5px 11px;display:inline-flex;align-items:center;gap:5px">${_ic('map', 13, '#f4d64b')} Peta Dunia [M]</button>
         <button class="wood" onclick="${launch("if(typeof reviewBook==='function')reviewBook()")}" style="font-size:11px;padding:5px 11px;display:inline-flex;align-items:center;gap:5px">${_ic('codex', 13, '#f4d64b')} Buku Kesalahan</button>
         <button class="wood" onclick="${launch("if(typeof openAchievements==='function')openAchievements()")}" style="font-size:11px;padding:5px 11px;display:inline-flex;align-items:center;gap:5px">${_ic('crown', 13, '#f4d64b')} Daftar Prestasi</button>
@@ -560,6 +610,12 @@ const Overlay = (() => {
   }
 
   function openJournalHub() {
+    if (typeof FieldWindow !== 'undefined' && FieldWindow.open) {
+      FieldWindow.open('codex');
+      activeOverlay = 'journal';
+      playSfx('click');
+      return;
+    }
     injectStyles();
     if (curTut) abortTutorial();
     const ov = ensureJournalContainer();
@@ -578,8 +634,15 @@ const Overlay = (() => {
   }
 
   function closeJournalHub(callback, immediate) {
+    if (typeof FieldWindow !== 'undefined' && FieldWindow.isOpen && FieldWindow.isOpen()) {
+      activeOverlay = null;
+      if (typeof cl === 'function') cl(callback, immediate);
+      else if (typeof callback === 'function') callback();
+      return;
+    }
     const ov = document.getElementById('journal-overlay-root');
     if (!ov || !ov.classList.contains('open')) {
+      activeOverlay = activeOverlay === 'journal' ? null : activeOverlay;
       if (typeof callback === 'function') callback();
       return;
     }
@@ -630,7 +693,7 @@ const Overlay = (() => {
     const cnName = (typeof T !== 'undefined' && T.cn) ? T.cn[i] : ('Benua ' + (i+1));
     const cnSub = (typeof T !== 'undefined' && T.cnSub && T.cnSub[i]) ? T.cnSub[i] : '';
     el.innerHTML = `
-      <b style="display:inline-flex;align-items:center;gap:6px;color:#f5db67;font-family:'Cinzel',serif">${_ic('tree', 15, '#1fd0c4')} Yggdrasil — ${cnName}</b>
+      <b style="display:inline-flex;align-items:center;gap:6px;color:#f5db67;font-family:var(--f-title,'Pixellari',monospace)">${_ic('tree', 15, '#1fd0c4')} Yggdrasil — ${cnName}</b>
       ${cnSub ? `<div style="font-size:10px;color:#9eb4b8;margin-top:2px">${cnSub}</div>` : ''}
       <div style="margin-top:4px;font-size:12px">Vitalitas: <b style="color:${V.s[1]}">${V.s[0]}</b></div>
       <div class="hp" style="margin:5px 0">
@@ -683,8 +746,13 @@ const Overlay = (() => {
   function openCodex() {
     injectStyles();
     const cx = document.getElementById('cx');
-    if (cx) {
+    if (cx && typeof scr !== 'undefined' && scr === 'dg') {
       if (typeof cdxD === 'function') cdxD();
+      activeOverlay = 'codex';
+      return;
+    }
+    if (typeof FieldWindow !== 'undefined' && FieldWindow.open) {
+      FieldWindow.open('codex');
       activeOverlay = 'codex';
       return;
     }
@@ -724,24 +792,24 @@ const Overlay = (() => {
         <svg id="tut-svg-mask" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none">
           <path id="tut-cutout-path" fill-rule="evenodd" fill="rgba(6, 3, 12, 0.82)" style="pointer-events:auto" />
         </svg>
-        <div id="tut-spotlight-ring"></div>
-        <div id="tut-card">
+        <div id="tut-spotlight-ring" data-ui-el="overlay.tutorialRing"></div>
+        <div id="tut-card" data-ui-el="overlay.tutorialCard">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-            <span id="tut-badge" style="display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:bold;letter-spacing:1px;background:#f4d64b;color:#020c13;padding:2px 8px;border-radius:3px">
-              ${_ic('target', 12, '#020c13')} PANDUAN PENTING
+            <span id="tut-badge" data-ui-el="overlay.tutorialBadge" style="display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:bold;letter-spacing:1px;background:#3b2313;color:#f4d64b;border:1px solid #8b5e3c;padding:2px 8px;border-radius:0">
+              ${_ic('target', 12, '#f4d64b')} PANDUAN PENTING
             </span>
             <div id="tut-dev-skip" style="display:none">
-              <button onclick="Overlay.skipTutorial()" style="font-size:10px;padding:2px 6px;background:rgba(255,255,255,0.1);border:1px solid #ff7a7a;color:#ffb0b0;cursor:pointer">
+              <button onclick="Overlay.skipTutorial()" style="font-size:10px;padding:2px 6px;background:#5c201d;border:1px solid #9e2828;color:#fff2e8;cursor:pointer;border-radius:0">
                 [Dev Skip]
               </button>
             </div>
           </div>
-          <h4 id="tut-title" style="margin:2px 0 6px;font-size:14px;color:#f4d64b;display:flex;align-items:center;gap:6px"></h4>
-          <p id="tut-desc" style="font-size:12px;line-height:1.45;color:#e9dfc7;margin:4px 0 8px"></p>
-          <div id="tut-action-box" style="font-size:11px;padding:6px 8px;border-radius:4px;background:rgba(31,208,196,0.12);border:1px solid rgba(31,208,196,0.4);color:#1fd0c4;margin-bottom:8px;display:flex;align-items:center;gap:6px"></div>
+          <h4 id="tut-title" data-ui-el="overlay.tutorialTitle" style="margin:2px 0 6px;font-size:13.5px;color:#5c2f10;display:flex;align-items:center;gap:6px"></h4>
+          <p id="tut-desc" data-ui-el="overlay.tutorialDesc" style="font-size:11.5px;line-height:1.42;color:#2a180c;margin:4px 0 8px"></p>
+          <div id="tut-action-box" data-ui-el="overlay.tutorialActionBox" style="font-size:11px;padding:6px 8px;border-radius:0;background:#f6ead0;border:2px solid #8b5e3c;color:#234975;margin-bottom:8px;display:flex;align-items:center;gap:6px"></div>
           <div style="display:flex;justify-content:flex-end">
-            <button id="tut-next-btn" style="display:none;align-items:center;gap:5px;padding:5px 14px;font-size:12px;font-weight:bold;background:linear-gradient(#f5db67,#b99d38);color:#020c13;border:1px solid #7a5000;border-radius:4px;cursor:pointer" onclick="Overlay.nextTutorialStep()">
-              Lanjut ${_ic('arrowRight', 12, '#020c13')}
+            <button id="tut-next-btn" data-ui-el="overlay.tutorialNextBtn" style="display:none;align-items:center;gap:5px;padding:5px 14px;font-size:11.5px;font-weight:bold;background:linear-gradient(180deg,#5c3a21 0%,#3b2415 100%);color:#fff2c6;border:2px solid #b8892d;border-radius:0;cursor:pointer" onclick="Overlay.nextTutorialStep()">
+              Lanjut ${_ic('arrowRight', 12, '#fff2c6')}
             </button>
           </div>
         </div>
@@ -908,7 +976,7 @@ const Overlay = (() => {
       nextBtn.style.display = 'none';
       tutActionCleanup = step.setupAction(() => {
         // Action verified! Show success cue and automatically proceed
-        tutAction.innerHTML = `<b style="color:#6bcb77;display:inline-flex;align-items:center;gap:5px">${_ic('check', 13, '#6bcb77')} Sempurna! Aksi berhasil dicoba.</b>`;
+        tutAction.innerHTML = `<b style="color:#2d633b;display:inline-flex;align-items:center;gap:5px">${_ic('check', 13, '#2d633b')} Sempurna! Aksi berhasil dicoba.</b>`;
         playSfx('correct');
         setTimeout(() => {
           nextTutorialStep();
@@ -917,7 +985,7 @@ const Overlay = (() => {
     } else {
       nextBtn.style.display = 'inline-flex';
       const isLast = tutStepIdx === curTut.steps.length - 1;
-      nextBtn.innerHTML = step.btnText || (isLast ? `Selesai ${_ic('check', 12, '#020c13')}` : `Lanjut ${_ic('arrowRight', 12, '#020c13')}`);
+      nextBtn.innerHTML = step.btnText || (isLast ? `Selesai ${_ic('check', 12, '#fff2c6')}` : `Lanjut ${_ic('arrowRight', 12, '#fff2c6')}`);
     }
   }
 
@@ -970,9 +1038,9 @@ const Overlay = (() => {
         {
           target: '#pz-range',
           padding: 8,
-          title: `${_ic('sliders', 15, '#f4d64b')} Slider Sudut (θ)`,
+          title: `${_ic('sliders', 15, '#5c2f10')} Slider Sudut (θ)`,
           desc: 'Geser untuk mengubah sudut θ dan melihat perubahan segitiga secara langsung.',
-          actionText: `${_ic('arrowRight', 12, '#1fd0c4')} <b>Aksi:</b> Geser slider ke kiri atau kanan.`,
+          actionText: `${_ic('arrowRight', 12, '#234975')} <b>Aksi:</b> Geser slider ke kiri atau kanan.`,
           requiresAction: true,
           setupAction: (done) => {
             const rng = document.getElementById('pz-range');
@@ -1010,7 +1078,7 @@ const Overlay = (() => {
         {
           target: '#pzv',
           padding: 8,
-          title: `${_ic('triangleRuler', 15, '#f4d64b')} Nilai Sisi & Rasio`,
+          title: `${_ic('triangleRuler', 15, '#5c2f10')} Nilai Sisi & Rasio`,
           desc: 'Perhatikan panjang sisi (depan, samping, miring) serta nilai sin, cos, tan.',
           actionText: 'Amati perubahan nilai pada diagram.',
           requiresAction: false
@@ -1018,7 +1086,7 @@ const Overlay = (() => {
         {
           target: '#pn button[id^="ob"]',
           padding: 8,
-          title: `${_ic('feather', 15, '#f4d64b')} Jawab Soal`,
+          title: `${_ic('feather', 15, '#5c2f10')} Jawab Soal`,
           desc: 'Pilih jawaban yang sesuai dengan nilai pada diagram segitiga.',
           actionText: 'Klik jawaban yang benar.',
           requiresAction: false
@@ -1041,9 +1109,9 @@ const Overlay = (() => {
         {
           target: '#cards',
           padding: 8,
-          title: `${_ic('crossedSwords', 15, '#f4d64b')} Musuh Menyerang`,
+          title: `${_ic('crossedSwords', 15, '#5c2f10')} Musuh Menyerang`,
           desc: 'Baris atas menampilkan musuh, HP, sisa waktu serangan, dan nomor target.',
-          actionText: `${_ic('arrowRight', 12, '#1fd0c4')} <b>Aksi:</b> Klik salah satu kotak musuh untuk memilih target.`,
+          actionText: `${_ic('arrowRight', 12, '#234975')} <b>Aksi:</b> Klik salah satu kotak musuh untuk memilih target.`,
           requiresAction: true,
           setupAction: (done) => {
             const cards = document.getElementById('cards');
@@ -1066,7 +1134,7 @@ const Overlay = (() => {
         {
           target: '#ans',
           padding: 8,
-          title: `${_ic('sparkle', 15, '#f4d64b')} Soal Pertarungan`,
+          title: `${_ic('sparkle', 15, '#5c2f10')} Soal Pertarungan`,
           desc: 'Jawab soal sebelum waktu serangan habis untuk mengurangi HP musuh.',
           actionText: 'Jawab soal dengan tepat.',
           requiresAction: false
@@ -1074,7 +1142,7 @@ const Overlay = (() => {
         {
           target: '#ans .flee',
           padding: 6,
-          title: `${_ic('wind', 15, '#f4d64b')} Tombol Kabur [F]`,
+          title: `${_ic('wind', 15, '#5c2f10')} Tombol Kabur [F]`,
           desc: 'Tekan <b>[F]</b> atau klik tombol Kabur jika terdesak (−HP kecil).',
           actionText: 'Tekan F jika ingin kabur.',
           requiresAction: false
@@ -1091,10 +1159,10 @@ const Overlay = (() => {
   }
 
   function startDungeonExplorationTutorial(onDone) {
-    const chestSvg = (typeof MathgicIcons !== 'undefined' && MathgicIcons.getChestSVG) ? MathgicIcons.getChestSVG(56) : _ic('relic', 36, '#f4d64b');
-    const exitSvg = (typeof MathgicIcons !== 'undefined' && MathgicIcons.getExitDoorSVG) ? MathgicIcons.getExitDoorSVG(56) : _ic('archway', 36, '#1fd0c4');
-    const potSvg = (typeof MathgicIcons !== 'undefined' && MathgicIcons.getPotionSVG) ? MathgicIcons.getPotionSVG(42) : _ic('droplet', 32, '#1fd0c4');
-    const spkSvg = (typeof MathgicIcons !== 'undefined' && MathgicIcons.getSpikesSVG) ? MathgicIcons.getSpikesSVG(42) : _ic('warn', 32, '#f4d64b');
+    const chestSvg = (typeof MathgicIcons !== 'undefined' && MathgicIcons.getChestSVG) ? MathgicIcons.getChestSVG(56) : _ic('relic', 36, '#7a4f0d');
+    const exitSvg = (typeof MathgicIcons !== 'undefined' && MathgicIcons.getExitDoorSVG) ? MathgicIcons.getExitDoorSVG(56) : _ic('archway', 36, '#234975');
+    const potSvg = (typeof MathgicIcons !== 'undefined' && MathgicIcons.getPotionSVG) ? MathgicIcons.getPotionSVG(42) : _ic('droplet', 32, '#2d633b');
+    const spkSvg = (typeof MathgicIcons !== 'undefined' && MathgicIcons.getSpikesSVG) ? MathgicIcons.getSpikesSVG(42) : _ic('warn', 32, '#9e2828');
 
     startTutorial({
       id: 'dungeon_tut',
@@ -1102,35 +1170,35 @@ const Overlay = (() => {
         {
           target: '#dg-top',
           padding: 8,
-          title: `${_ic('compass', 15, '#f4d64b')} Status Dungeon`,
+          title: `${_ic('compass', 15, '#5c2f10')} Status Dungeon`,
           desc: '<b>Target:</b> Minimal <b>60 Poin</b> untuk Clear.<br><b>Darah (HP):</b> Jika HP 0, run gagal dan poin hangus.',
           actionText: 'Pantau HP dan target poin di bar atas.',
           requiresAction: false,
-          btnText: `Lanjut ${_ic('arrowRight', 12, '#020c13')}`
+          btnText: `Lanjut ${_ic('arrowRight', 12, '#fff2c6')}`
         },
         {
           target: null,
-          title: `${_ic('relic', 15, '#f4d64b')} Peti Harta`,
-          desc: `<div style="display:flex;align-items:center;gap:12px;margin:6px 0;background:rgba(244,214,75,0.1);padding:6px 10px;border-radius:6px;border:1px solid rgba(244,214,75,0.35)">
+          title: `${_ic('relic', 15, '#5c2f10')} Peti Harta`,
+          desc: `<div style="display:flex;align-items:center;gap:12px;margin:6px 0;background:#e6d2aa;padding:6px 10px;border-radius:0;border:2px solid #8b5e3c">
             ${chestSvg}
             <div style="text-align:left">
-              <b style="color:#f4d64b;font-size:12px">Peti Harta Karun</b>
-              <div style="font-size:11px;color:#e9dfc7;margin-top:1px">Kotak emas berisi poin.</div>
+              <b style="color:#5c2f10;font-size:12px">Peti Harta Karun</b>
+              <div style="font-size:11px;color:#2a180c;margin-top:1px">Kotak emas berisi poin.</div>
             </div>
           </div>
           <b>Cara Ambil:</b> Berdiri diam di atas peti selama <b>1.5 detik</b>.`,
           actionText: 'Ambil peti di labirin untuk menambah poin.',
           requiresAction: false,
-          btnText: `Paham Peti ${_ic('arrowRight', 12, '#020c13')}`
+          btnText: `Paham Peti ${_ic('arrowRight', 12, '#fff2c6')}`
         },
         {
           target: null,
-          title: `${_ic('archway', 15, '#f4d64b')} Pintu EXIT`,
-          desc: `<div style="display:flex;align-items:center;gap:12px;margin:6px 0;background:rgba(244,214,75,0.1);padding:6px 10px;border-radius:6px;border:1px solid rgba(244,214,75,0.35)">
+          title: `${_ic('archway', 15, '#5c2f10')} Pintu EXIT`,
+          desc: `<div style="display:flex;align-items:center;gap:12px;margin:6px 0;background:#e6d2aa;padding:6px 10px;border-radius:0;border:2px solid #8b5e3c">
             ${exitSvg}
             <div style="text-align:left">
-              <b style="color:#f4d64b;font-size:12px">Pintu Keluar Emas ("EXIT")</b>
-              <div style="font-size:11px;color:#e9dfc7;margin-top:1px">Portal batu bercahaya emas.</div>
+              <b style="color:#5c2f10;font-size:12px">Pintu Keluar Emas ("EXIT")</b>
+              <div style="font-size:11px;color:#2a180c;margin-top:1px">Portal batu bercahaya emas.</div>
             </div>
           </div>
           <b>Fungsi:</b> Simpan seluruh poin & selesaikan tier.<br>
@@ -1138,25 +1206,25 @@ const Overlay = (() => {
           <b>Navigasi:</b> Ikuti panah penunjuk emas di tepi layar.`,
           actionText: 'Kabur lewat EXIT sebelum HP habis agar poin tersimpan!',
           requiresAction: false,
-          btnText: `Paham EXIT ${_ic('arrowRight', 12, '#020c13')}`
+          btnText: `Paham EXIT ${_ic('arrowRight', 12, '#fff2c6')}`
         },
         {
           target: null,
-          title: `${_ic('droplet', 15, '#1fd0c4')} Potion & Rintangan`,
+          title: `${_ic('droplet', 15, '#234975')} Potion & Rintangan`,
           desc: `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0">
-            <div style="background:rgba(31,208,196,0.14);border:1px solid #1fd0c4;border-radius:6px;padding:6px 8px;display:flex;align-items:center;gap:8px">
+            <div style="background:#e6f0df;border:2px solid #2d633b;border-radius:0;padding:6px 8px;display:flex;align-items:center;gap:8px">
               ${potSvg}
-              <div style="font-size:10.5px;color:#d6f5f2;text-align:left"><b>Potion (+25 HP):</b><br>Sentuh botol hijau untuk isi darah.</div>
+              <div style="font-size:10.5px;color:#1e4028;text-align:left"><b>Potion (+25 HP):</b><br>Sentuh botol hijau untuk isi darah.</div>
             </div>
-            <div style="background:rgba(211,47,47,0.18);border:1px solid #f44336;border-radius:6px;padding:6px 8px;display:flex;align-items:center;gap:8px">
+            <div style="background:#f5dcd9;border:2px solid #9e2828;border-radius:0;padding:6px 8px;display:flex;align-items:center;gap:8px">
               ${spkSvg}
-              <div style="font-size:10.5px;color:#ffebee;text-align:left"><b>Duri (−10 HP):</b><br>Hindari duri lantai perak.</div>
+              <div style="font-size:10.5px;color:#661a1a;text-align:left"><b>Duri (−10 HP):</b><br>Hindari duri lantai perak.</div>
             </div>
           </div>
           <b>Musuh:</b> Sentuh untuk bertarung. Tekan <b>[F]</b> untuk kabur.`,
           actionText: 'WASD / Panah: Jalan · Shift / Spasi: Dash',
           requiresAction: false,
-          btnText: `Mulai Ekspedisi ${_ic('crossedSwords', 13, '#020c13')}`
+          btnText: `Mulai Ekspedisi ${_ic('crossedSwords', 13, '#fff2c6')}`
         }
       ],
       onComplete: () => {
@@ -1184,7 +1252,7 @@ const Overlay = (() => {
     const tOx = Number(u.tutorialOffsetX || 0);
     const tOy = Number(u.tutorialOffsetY || 0);
     const mTf = (mOx || mOy || mSc !== 1)
-      ? `.ov-modal-card:not(.ov-map-fullscreen){transform:translate(calc(-50% + ${mOx}px),calc(-50% + ${mOy}px)) scale(${mSc})!important;}` : '';
+      ? `.ov-modal-card:not(.ov-map-fullscreen){transform:translate(calc(-50% + ${mOx}px),calc(-50% + ${mOy}px)) scale(${mSc});}` : '';
     const tTf = (tOx || tOy)
       ? `#tut-card{margin-left:${tOx}px;margin-top:${tOy}px;}` : '';
     st.textContent = `
@@ -1198,6 +1266,9 @@ const Overlay = (() => {
       ${tTf}
       #map-ov-svg-wrap .wm-stage { max-width: ${Number(u.worldMapMaxWidthPx || 1040)}px; }
     `;
+    if (typeof UILayoutConfig !== 'undefined' && UILayoutConfig.applyElements) {
+      UILayoutConfig.applyElements(document, { moduleKeys: ['overlay'] });
+    }
   }
 
   return {
@@ -1228,7 +1299,7 @@ const Overlay = (() => {
     isTutorialActive: () => Boolean(curTut),
     getActive: () => activeOverlay,
     isMapOpen: () => activeOverlay === 'map',
-    isJournalOpen: () => activeOverlay === 'journal'
+    isJournalOpen: () => activeOverlay === 'journal' || Boolean(typeof FieldWindow !== 'undefined' && FieldWindow.isOpen && FieldWindow.isOpen())
   };
 })();
 

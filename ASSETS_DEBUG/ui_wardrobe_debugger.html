@@ -21,24 +21,26 @@
         <h3>Wardrobe Stage Preview</h3>
         <span class="dbg-meta" id="stage-readout">Stage: 1024x576</span>
       </div>
+      <div class="dbg-scene-bar">
+        <span class="dbg-scene-lbl">Scene / State</span>
+        <div class="dbg-ctl" id="view-bar"></div>
+      </div>
       <div class="stage-frame" id="stage-frame"><div id="st" class="dbg-stage"></div></div>
-      <div class="dbg-ctl" id="view-bar"></div>
       <div class="dbg-ctl" id="preset-bar"></div>
     </div>
 
     <div class="dbg-card">
       <div class="dbg-head">
-        <h3><code>MCoinWardrobe.CONFIG.ui</code></h3>
+        <h3><code>CONFIG.ELEMENTS</code> (Wardrobe)</h3>
         <span class="dbg-toast" id="toast"></span>
       </div>
-      <div class="dbg-tabs" id="tabs"></div>
       <div class="dbg-panel-body" id="panel-body"></div>
       <div class="dbg-ctl" style="border-top:1px solid var(--dbg-line);padding-top:9px">
-        <button class="dbg-btn accent" id="btn-copy">Copy Tab JSON</button>
-        <button class="dbg-btn" id="btn-reset-tab">Reset Tab Defaults</button>
+        <button class="dbg-btn" id="btn-reset-tab">Reset Scene Defaults</button>
         <button class="dbg-btn" id="btn-undo">&#8630; Undo</button>
         <button class="dbg-btn" id="btn-redo">&#8631; Redo</button>
       </div>
+      <div class="dbg-export-box" id="dbg-export-box"></div>
     </div>
   </div>
 
@@ -67,10 +69,10 @@
         offsetY: rootCfg.wardrobe.offsetY,
         fontScale: rootCfg.wardrobe.fontScale
       });
-      pn(`<div class="ui-fixed-panel"${style ? ` style="${style}"` : ''}>
-        <h3 class="ui-panel-title" style="margin:0 0 6px;color:#ffd84a">Hadiah Login 7 Hari (M-Coin &amp; Kostum)</h3>
+      pn(`<div class="ui-fixed-panel" data-ui-el="wardrobe.panel"${style ? ` style="${style}"` : ''}>
+        <h3 class="ui-panel-title" data-ui-el="wardrobe.title" style="margin:0 0 6px;color:#ffd84a">Hadiah Login 7 Hari (M-Coin &amp; Kostum)</h3>
         <div class="ui-fixed-body">${strip}</div>
-        <div class="ui-fixed-footer"><button class="wood" onclick="cl()">Tutup</button></div>
+        <div class="ui-fixed-footer"><button class="wood" data-ui-el="wardrobe.closeBtn" onclick="cl()">Tutup</button></div>
       </div>`);
       return;
     }
@@ -86,36 +88,39 @@
   UIDebugger.create({
     config: rootCfg,
     defaults: JSON.parse(JSON.stringify(rootCfg)),
+    moduleKeys: ['wardrobe'],
     views: [
       { id: 'hat', label: 'Topi Arjuna' },
       { id: 'cos', label: 'Busana Arjuna' },
       { id: 'daily', label: '7-Day Login Strip' },
       { id: 'gender_f', label: 'Wujud Putri (P)' }
     ],
-    tabs: [
+    groupControls: [
       {
-        id: 'wardrobe', label: 'Wardrobe UI', exportPath: 'wardrobe',
-        groups: [{ title: 'Wardrobe & Strip Parameters', fields: [
-          { label: 'Scale', path: 'wardrobe.scale', min: 0.5, max: 1.5, step: 0.02 },
-          { label: 'Offset X (px)', path: 'wardrobe.offsetX', min: -300, max: 300, step: 2 },
-          { label: 'Offset Y (px)', path: 'wardrobe.offsetY', min: -250, max: 250, step: 2 },
-          { label: 'Font Scale', path: 'wardrobe.fontScale', min: 0.7, max: 1.5, step: 0.05 },
-          { label: 'Preview Sprite (px)', path: 'wardrobe.previewSizePx', min: 32, max: 108, step: 2 },
+        title: 'Wardrobe & Strip Master Multipliers',
+        scenes: '*',
+        fields: [
+          { label: 'Scale', path: 'wardrobe.scale', min: 0.5, max: 1.5, step: 0.02, unit: 'x' },
+          { label: 'Offset X (px)', path: 'wardrobe.offsetX', min: -300, max: 300, step: 2, unit: 'px' },
+          { label: 'Offset Y (px)', path: 'wardrobe.offsetY', min: -250, max: 250, step: 2, unit: 'px' },
+          { label: 'Font Scale', path: 'wardrobe.fontScale', min: 0.7, max: 1.5, step: 0.05, unit: 'x' },
+          { label: 'Preview Sprite (px)', path: 'wardrobe.previewSizePx', min: 32, max: 108, step: 2, unit: 'px' },
           { label: 'Item Grid Cols', path: 'wardrobe.gridCols', min: 1, max: 5, step: 1 },
-          { label: 'Grid Gap (px)', path: 'wardrobe.gridGapPx', min: 2, max: 20, step: 1 },
-          { label: 'Card Padding (px)', path: 'wardrobe.cardPaddingPx', min: 2, max: 20, step: 1 },
+          { label: 'Grid Gap (px)', path: 'wardrobe.gridGapPx', min: 2, max: 20, step: 1, unit: 'px' },
+          { label: 'Card Padding (px)', path: 'wardrobe.cardPaddingPx', min: 2, max: 20, step: 1, unit: 'px' },
           { label: 'Login Strip Cols', path: 'wardrobe.loginStripCols', min: 2, max: 7, step: 1 }
-        ]}]
+        ]
       },
       {
-        id: 'modal', label: 'Outer Frame', exportPath: 'modal',
-        groups: [{ title: 'Outer .ui-fixed-panel Container', fields: [
-          { label: 'Max Width (px)', path: 'modal.maxWidthPx', min: 420, max: 1000, step: 10 },
-          { label: 'Height (px)', path: 'modal.heightPx', min: 260, max: 660, step: 5 },
-          { label: 'Modal Scale', path: 'modal.scale', min: 0.5, max: 1.5, step: 0.02 },
-          { label: 'Modal Offset X', path: 'modal.offsetX', min: -300, max: 300, step: 2 },
-          { label: 'Modal Offset Y', path: 'modal.offsetY', min: -200, max: 200, step: 2 }
-        ]}]
+        title: 'Outer .ui-fixed-panel Container',
+        scenes: '*',
+        fields: [
+          { label: 'Max Width (px)', path: 'modal.maxWidthPx', min: 420, max: 1000, step: 10, unit: 'px' },
+          { label: 'Height (px)', path: 'modal.heightPx', min: 260, max: 660, step: 5, unit: 'px' },
+          { label: 'Modal Scale', path: 'modal.scale', min: 0.5, max: 1.5, step: 0.02, unit: 'x' },
+          { label: 'Modal Offset X', path: 'modal.offsetX', min: -300, max: 300, step: 2, unit: 'px' },
+          { label: 'Modal Offset Y', path: 'modal.offsetY', min: -200, max: 200, step: 2, unit: 'px' }
+        ]
       }
     ],
     onViewChange: showWardrobeView,

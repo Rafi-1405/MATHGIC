@@ -33,6 +33,11 @@ const Cutscenes = (() => {
     grain: true,
     shake: true,
     audio: true,
+    pacing: {
+      minLineTime: 0.45,
+      revealReadGuard: 0.65,
+      clickCooldown: 0.45
+    },
     post: {
       vignetteInner: 60,
       vignetteOuter: 200,
@@ -41,9 +46,14 @@ const Cutscenes = (() => {
       grainFps: 12
     },
     font: {
-      serif: '"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif',
-      mono: 'ui-monospace,"Cascadia Code",Menlo,Consolas,monospace',
-      sans: 'system-ui,-apple-system,"Segoe UI",sans-serif'
+      logo: '"Cinzel","Palatino Linotype","Book Antiqua",Palatino,Georgia,serif',
+      title: '"Pixellari","Perfect DOS VGA 437",monospace',
+      serif: '"Pixellari","Perfect DOS VGA 437",monospace',
+      body: '"Pixel Arial 11","Pixellari",monospace',
+      sans: '"Pixel Arial 11","Pixellari",monospace',
+      mono: '"Perfect DOS VGA 437","Pixellari",monospace',
+      vhs: '"EAS VHS","Pixellari",monospace',
+      arcade: '"Press Start 2P","Perfect DOS VGA 437",monospace'
     },
     c: {
       gold: '255,216,74',
@@ -294,7 +304,7 @@ const Cutscenes = (() => {
   // ------------------------------------------------------------ state
   let active = false, cv, g, q = 1, ov, raf = 0, last = 0, T = 0, onDone = null, onlyAct = -1, hostEl = null, paused = false;
   let ai = 0, si = 0, shot = null, ts = 0, I = null, cam = { x: 640, y: 360, z: 1, r: 0 };
-  let shake = 0, flash = 0, tr = null, cap = { i: 0, t: 0 }, cardT = 0, snap, sg, startedAt = 0, fade = 0, ending = false;
+  let shake = 0, flash = 0, tr = null, cap = { i: 0, t: 0, ready: false, revealedAt: -1, lastClickAt: -99 }, phase = 'dialogue', cardT = 0, snap, sg, startedAt = 0, fade = 0, ending = false;
   let grainCv, grainFullCv, vigCv, ACTS = [];
 
   // ------------------------------------------------------------ audio
@@ -692,8 +702,19 @@ const Cutscenes = (() => {
     if (s.camFn) Object.assign(o, s.camFn(ts, I, sc));
     cam = o;
   }
+  function shotAnimDur(s) {
+    if (!s || s.inter) return 0;
+    const sc = shotCfg(s);
+    const md = sc && sc.minDur != null ? sc.minDur : (s.min || 0);
+    const cd = sc && sc.camDur != null ? sc.camDur : (s.camDur || 0);
+    return Math.max(md, cd);
+  }
   function startShot(a, s) {
-    ai = a; si = s; shot = ACTS[a].shots[s]; ts = 0; I = newI(shot.inter); cap = { i: 0, t: 0 }; cardT = s === 0 ? 0 : -1; ending = false;
+    ai = a; si = s; shot = ACTS[a].shots[s]; ts = 0; I = newI(shot.inter);
+    const hasLines = !!(shot.lines && shot.lines.length);
+    cap = { i: 0, t: 0, ready: !hasLines, revealedAt: hasLines ? -1 : T, lastClickAt: -99 };
+    phase = hasLines ? 'dialogue' : (shot.inter ? 'interact' : 'dialogue');
+    cardT = s === 0 ? 0 : -1; ending = false;
     if (shot.drone !== undefined) setDrone(shot.drone);
     if (shot.onStart) shot.onStart();
   }
@@ -714,25 +735,85 @@ const Cutscenes = (() => {
     sg.drawImage(cv, 0, 0); startShot(a, s);
     tr = { t: 0, dur: type === 'flash' ? 1.1 : type === 'fade' ? 1.2 : .95, type, seed: Math.random() * 100 };
   }
-  function lineDur(l) { return l.text.length / CONFIG.cps + 1.3 + l.text.length * .014; }
   function capUpdate(dt) {
-    const ls = shot.lines || []; if (cap.i >= ls.length) return; cap.t += dt;
-    if (cap.t > lineDur(ls[cap.i])) { if (cap.i < ls.length - 1) { cap.i++; cap.t = 0; } else cap.i = ls.length; }
+    const ls = (shot && shot.lines) || [];
+    if (phase !== 'dialogue' || cap.i >= ls.length) return;
+    cap.t += dt;
+    const len = ls[cap.i].text.length;
+    if (!cap.ready && Math.floor(cap.t * CONFIG.cps) >= len) {
+      cap.ready = true;
+      cap.revealedAt = T;
+    }
   }
   function tapAdvance() {
+    if (!shot || ending) return false;
+    const P = CONFIG.pacing || { minLineTime: 0.45, revealReadGuard: 0.65, clickCooldown: 0.45 };
+    if (T - cap.lastClickAt < P.clickCooldown) return false;
     const ls = shot.lines || [];
-    if (cap.i < ls.length) { const need = ls[cap.i].text.length / CONFIG.cps; if (cap.t < need) { cap.t = need + .01; return; } if (cap.i < ls.length - 1) { cap.i++; cap.t = 0; return; } cap.i = ls.length; return; }
-    if (ts > 1.2) nextShot();
+    if (phase === 'dialogue' && cap.i < ls.length) {
+      const len = ls[cap.i].text.length;
+      if (!cap.ready) {
+        if (cap.t < P.minLineTime) return false;
+        cap.t = len / CONFIG.cps + 0.01;
+        cap.ready = true;
+        cap.revealedAt = T;
+        cap.lastClickAt = T;
+        sfx('click');
+        return true;
+      }
+      if (cap.revealedAt >= 0 && (T - cap.revealedAt) < P.revealReadGuard) return false;
+      if (cap.i < ls.length - 1) {
+        cap.i++;
+        cap.t = 0;
+        cap.ready = false;
+        cap.revealedAt = -1;
+        cap.lastClickAt = T;
+        sfx('click');
+        return true;
+      }
+      if (shot.inter) {
+        cap.i = ls.length;
+        phase = 'interact';
+        cap.lastClickAt = T;
+        if (I) I.idle = 0;
+        sfx('click');
+        return true;
+      }
+      const animDur = shotAnimDur(shot);
+      if (ts < animDur) {
+        cap.lastClickAt = T;
+        return false;
+      }
+      cap.i = ls.length;
+      cap.lastClickAt = T;
+      sfx('click');
+      nextShot();
+      return true;
+    }
+    if (!shot.inter && phase === 'dialogue') {
+      const animDur = shotAnimDur(shot);
+      if (ts >= animDur) {
+        cap.lastClickAt = T;
+        sfx('click');
+        nextShot();
+        return true;
+      }
+    }
+    return false;
   }
   function update(dt) {
     ts += dt; if (cardT >= 0) cardT += dt; shake *= Math.exp(-dt * 4); flash *= Math.exp(-dt * 2.2);
     if (tr) { tr.t += dt; if (tr.t >= tr.dur) tr = null; }
     if (ending) { fade += dt / 1.6; if (fade >= 1) return finish(); }
-    capUpdate(dt); iUpdate(dt); setCam(shot);
+    capUpdate(dt);
+    if (shot && shot.inter) {
+      if (phase === 'interact' || (I && I.done)) iUpdate(dt);
+      if (I && I.done && phase !== 'outro') phase = 'outro';
+    }
+    setCam(shot);
     const sc = shotCfg(shot);
-    if (!ending) {
-      if (shot.inter) { if (I.done && I.doneT > ((sc && sc.outro) || shot.outro || 2.6)) nextShot(); }
-      else if (cap.i >= (shot.lines || []).length && ts >= ((sc && sc.minDur != null ? sc.minDur : shot.min) || 0)) { nextShot(); }
+    if (!ending && shot && shot.inter) {
+      if (I && I.done && I.doneT > ((sc && sc.outro) || shot.outro || 2.6)) nextShot();
     }
   }
 
@@ -743,7 +824,9 @@ const Cutscenes = (() => {
     g.save(); const sx = CONFIG.shake ? (Math.random() - .5) * shake : 0, sy = CONFIG.shake ? (Math.random() - .5) * shake : 0; g.translate(sx, sy);
     shot.draw({ t: ts, I, p: I ? I.v : 0, dt: 1 / 60, cam }); g.restore();
     if (flash > .01) { g.fillStyle = `rgba(255,245,225,${clamp(flash)})`; g.fillRect(0, 0, W, H); }
-    post(); ui();
+    post();
+    if (phase === 'interact' && I && !I.done) drawInteractGuide();
+    ui();
     if (tr) transitionFx();
     if (ending && fade > 0) { g.fillStyle = `rgba(0,0,0,${clamp(fade)})`; g.fillRect(0, 0, W, H); }
   }
@@ -785,6 +868,143 @@ const Cutscenes = (() => {
     }
   }
   function wrap(s, maxW) { const w = s.split(' '), out = []; let cur = ''; for (const x of w) { const t = cur ? cur + ' ' + x : x; if (g.measureText(t).width > maxW && cur) { out.push(cur); cur = x; } else cur = t; } out.push(cur); return out; }
+  function guideInfo(s, curI, sc) {
+    if (!s || !curI) return null;
+    const key = s.cfgKey || '', d = curI.def || {}, pct = Math.round(clamp(curI.p) * 100);
+    if (curI.type === 'tap') {
+      const tn = (sc && sc.tapHits != null) ? sc.tapHits : (d.n || 3);
+      if (key === 'act1_scene1') return { badge: 'AKSI: KETUK TARGET', headline: `KETUK BENIH CAHAYA DI TENGAH (${curI.hits}/${tn})`, detail: 'Klik atau ketuk titik cahaya emas yang berdenyut di bawah panah.', progress: curI.hits / tn, counter: `${curI.hits}/${tn}` };
+      if (key === 'act2_scene2') return { badge: 'AKSI: KETUK TARGET', headline: `KETUK KRISTAL FREKUENSI (${curI.hits}/${tn})`, detail: 'Klik kristal biru di tengah layar berulang kali hingga retak dan pecah.', progress: curI.hits / tn, counter: `${curI.hits}/${tn}` };
+      return { badge: 'AKSI: KETUK TARGET', headline: `${(s.hint || 'KETUK TARGET').toUpperCase()} (${curI.hits}/${tn})`, detail: 'Klik atau ketuk objek yang menyala di tengah layar.', progress: curI.hits / tn, counter: `${curI.hits}/${tn}` };
+    }
+    if (curI.type === 'multi') {
+      const tot = (d.spots && d.spots.length) || 5;
+      return { badge: 'AKSI: NYALAKAN 5 TARGET', headline: `KETUK KELIMA MONOLIT BATU (${curI.hits}/${tot})`, detail: 'Klik setiap tiang batu bertanda panah emas satu per satu sampai semua menyala.', progress: curI.hits / tot, counter: `${curI.hits}/${tot}` };
+    }
+    if (curI.type === 'hold') {
+      if (key === 'act3_scene1') return { badge: 'AKSI: TAHAN LAYAR', headline: `TAHAN KLIK / [SPASI] — SERAP SINYAL LANGIT`, detail: 'Tekan dan tahan mouse, layar, atau tombol [SPASI] sampai cahaya mencapai langit.', progress: curI.v, counter: `${pct}%` };
+      if (key === 'act8_scene1') return { badge: 'AKSI: TAHAN LAYAR', headline: `TAHAN KLIK / [SPASI] — SALURKAN ENERGI`, detail: 'Tekan dan tahan di mana saja di layar (atau [SPASI]) hingga Yggdrasil menyala.', progress: curI.v, counter: `${pct}%` };
+      if (key === 'act9_scene1') return { badge: 'AKSI: TAHAN LAYAR', headline: `TAHAN KLIK / [SPASI] — SATUKAN 5 POHON`, detail: 'Tekan dan tahan layar (atau [SPASI]) untuk menyatukan harmoni kelima pohon.', progress: curI.v, counter: `${pct}%` };
+      return { badge: 'AKSI: TAHAN LAYAR', headline: `TAHAN KLIK / [SPASI] (${pct}%)`, detail: 'Tekan dan tahan sampai bilah energi penuh.', progress: curI.v, counter: `${pct}%` };
+    }
+    if (curI.type === 'rotate') {
+      const tgtDeg = (sc && sc.needleTargetDeg != null) ? sc.needleTargetDeg : Math.round((d.target || Math.PI / 2) * 180 / Math.PI);
+      const curDeg = Math.round(((curI.ang * 180 / Math.PI) % 360 + 360) % 360);
+      const tgtRad = tgtDeg * Math.PI / 180, onTarget = Math.abs(angDiff(curI.ang, tgtRad)) < 0.1 && curI.touched;
+      const degStr = String(curDeg).padStart(3, '0'), tgtStr = String(tgtDeg).padStart(3, '0');
+      return {
+        badge: 'AKSI: PUTAR KOMPAS',
+        headline: onTarget ? `TAHAN DI ${tgtStr}\u00b0 TIMUR — MENGUNCI ARAH (${pct}%)` : `PUTAR JARUM KOMPAS KE ${tgtStr}\u00b0 TIMUR`,
+        detail: onTarget ? 'Bagus! Pertahankan posisi jarum di huruf T sampai terkunci penuh.' : 'Klik dan seret melingkar di atas kompas ke arah kanan (tanda T / 090\u00b0).',
+        progress: curI.v,
+        counter: `${degStr}\u00b0 / ${tgtStr}\u00b0`
+      };
+    }
+    if (curI.type === 'drag') {
+      if (key === 'act6_scene1') return { badge: 'AKSI: USAP / SERET', headline: `USAP DEBU DARI PRASASTI GIOK`, detail: 'Tekan lalu geser kursor bolak-balik di atas batu giok hingga ukiran rumus jelas.', progress: curI.p, counter: `${pct}%` };
+      if (key === 'act7_scene1') return { badge: 'AKSI: USAP / SERET', headline: `SAPU OMBAK BADAI UNTUK MENENANGKANNYA`, detail: 'Tekan lalu seret kursor melintasi gelombang biru di layar hingga badai reda.', progress: curI.p, counter: `${pct}%` };
+      return { badge: 'AKSI: USAP / SERET', headline: `${(s.hint || 'USAP LAYAR').toUpperCase()}`, detail: 'Tekan lalu geser kursor di area yang ditandai.', progress: curI.p, counter: `${pct}%` };
+    }
+    return null;
+  }
+  function drawPixelArrowDown(x, y, pulse) {
+    const bob = Math.sin(T * 6.5) * 7;
+    const ay = y + bob;
+    g.save();
+    g.fillStyle = `rgba(10,8,18,0.85)`;
+    g.fillRect(x - 10, ay - 26, 20, 16);
+    g.fillStyle = `rgba(${CONFIG.c.gold},${0.8 + 0.2 * pulse})`;
+    g.fillRect(x - 5, ay - 24, 10, 12);
+    g.beginPath();
+    g.moveTo(x - 14, ay - 12);
+    g.lineTo(x + 14, ay - 12);
+    g.lineTo(x, ay + 4);
+    g.closePath();
+    g.fill();
+    g.strokeStyle = '#140c04';
+    g.lineWidth = 2;
+    g.stroke();
+    g.restore();
+  }
+  function drawInteractGuide() {
+    if (!shot || !I || I.done) return;
+    const sc = shotCfg(shot), d = I.def || {}, pulse = 0.5 + 0.5 * Math.sin(T * 5), key = shot.cfgKey || '';
+    if (I.type === 'tap') {
+      const tx = sc && sc.seedX != null ? sc.seedX : (sc && sc.orbX != null ? sc.orbX : d.x);
+      const ty = sc && sc.seedY != null ? sc.seedY : (sc && sc.orbY != null ? sc.orbY : d.y);
+      const rad = key === 'act2_scene2' ? (sc.orbR * 0.52) : 54;
+      const drawCue = () => {
+        ring(tx, ty, rad + 12 * pulse, CONFIG.c.gold, 0.72, 3);
+        ring(tx, ty, rad + 26 + 10 * pulse, CONFIG.c.cyan, 0.35, 2);
+        drawPixelArrowDown(tx, ty - rad - 18, pulse);
+        txt('KETUK DI SINI', tx, ty - rad - 54 + Math.sin(T * 6.5) * 7, 11, CONFIG.c.gold, 'center', CONFIG.font.arcade, 0.95);
+      };
+      if (key === 'act2_scene2') drawCue(); else L(1, drawCue);
+    } else if (I.type === 'multi') {
+      L(1, () => {
+        const HS = [250, 290, 330, 290, 250], gy = (sc && sc.monolithBaseY) || 560;
+        (d.spots || []).forEach((sp, k) => {
+          if (I.lit[k]) return;
+          const topY = gy - (HS[k] || 260) - 22;
+          drawPixelArrowDown(sp.x, topY, pulse);
+          ring(sp.x, sp.y, 46 + 8 * pulse, CONFIG.c.gold, 0.45, 2);
+        });
+      });
+    } else if (I.type === 'hold') {
+      const cx = 640, cy = key === 'act3_scene1' ? 305 : 285, r0 = 54;
+      g.save();
+      ring(cx, cy, r0 + 10 * pulse, CONFIG.c.gold, I.down ? 0.9 : 0.65, 3);
+      g.strokeStyle = `rgba(${CONFIG.c.cyan},0.92)`;
+      g.lineWidth = 6;
+      g.beginPath();
+      g.arc(cx, cy, r0 + 16, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(I.v));
+      g.stroke();
+      g.fillStyle = 'rgba(12,8,22,0.82)';
+      g.fillRect(cx - 72, cy - 16, 144, 32);
+      g.strokeStyle = `rgba(${CONFIG.c.gold},0.85)`;
+      g.lineWidth = 2;
+      g.strokeRect(cx - 72, cy - 16, 144, 32);
+      txt(I.down ? 'MENGISI...' : 'TAHAN KLIK', cx, cy + 5, 11, I.down ? CONFIG.c.cyan : CONFIG.c.gold, 'center', CONFIG.font.arcade, 0.96);
+      g.restore();
+    } else if (I.type === 'rotate') {
+      L(1, () => {
+        const cx = (sc && sc.compassX) || d.x, cy = (sc && sc.compassY) || d.y, R = (sc && sc.compassR) || 172;
+        const tgtX = cx + R + 38, tgtY = cy;
+        g.save();
+        g.strokeStyle = `rgba(${CONFIG.c.gold},${0.55 + 0.4 * pulse})`;
+        g.lineWidth = 3;
+        g.strokeRect(tgtX - 24, tgtY - 22, 48, 44);
+        drawPixelArrowDown(tgtX, tgtY - 34, pulse);
+        txt('TARGET 090\u00b0', tgtX, tgtY - 70 + Math.sin(T * 6.5) * 7, 10, CONFIG.c.gold, 'center', CONFIG.font.arcade, 0.95);
+        g.restore();
+      });
+    } else if (I.type === 'drag') {
+      if (!I.down) {
+        const [rx, ry, rw, rh] = I.rect || [240, 160, 800, 320];
+        const cx = rx + rw * 0.5, cy = ry + rh * 0.48, span = Math.min(260, rw * 0.32);
+        const u = (T * 0.85) % 1, sx = cx + Math.sin(u * TAU) * span, sy = cy + Math.cos(u * TAU * 2) * 28;
+        const drawDrag = () => {
+          g.save();
+          g.setLineDash([8, 8]);
+          g.strokeStyle = `rgba(${CONFIG.c.gold},0.65)`;
+          g.lineWidth = 3;
+          g.beginPath();
+          for (let k = 0; k <= 24; k++) {
+            const p = k / 24, px = cx + Math.sin(p * TAU) * span, py = cy + Math.cos(p * TAU * 2) * 28;
+            k ? g.lineTo(px, py) : g.moveTo(px, py);
+          }
+          g.stroke();
+          g.setLineDash([]);
+          ring(sx, sy, 22 + 5 * pulse, CONFIG.c.cyan, 0.9, 3);
+          g.fillStyle = `rgba(${CONFIG.c.gold},0.95)`;
+          g.fillRect(sx - 6, sy - 6, 12, 12);
+          txt('SERET BOLAK-BALIK', cx, cy - 58, 12, CONFIG.c.gold, 'center', CONFIG.font.arcade, 0.92);
+          g.restore();
+        };
+        if (key === 'act6_scene1') L(1, drawDrag); else drawDrag();
+      }
+    }
+  }
   function ui() {
     const B = CONFIG.bars, bi = E.out(clamp(T - startedAt, 0, 1.4) / 1.4);
     g.fillStyle = '#000'; g.fillRect(0, 0, W, B * bi); g.fillRect(0, H - B * bi, W, B * bi);
@@ -792,33 +1012,95 @@ const Cutscenes = (() => {
       const x = 34 + k * 20, y = 28, cur = k === ai, done = k < ai; g.save(); g.translate(x, y); g.rotate(Math.PI / 4);
       g.fillStyle = cur ? `rgba(${CONFIG.c.gold},${.7 + .3 * Math.sin(T * 4)})` : done ? `rgba(${CONFIG.c.gold},.5)` : 'rgba(255,255,255,.18)'; g.fillRect(-4, -4, 8, 8); g.restore();
     }
-    txt('LEWATI \u23ed', W - 34, 33, 13, '236,232,255', 'right', CONFIG.font.mono, .55, 2);
+    txt('LEWATI [ESC]', W - 34, 34, 14, '236,232,255', 'right', CONFIG.font.vhs, .72, 2);
     if (cardT >= 0 && cardT < 5) {                                    // act card
-      const a = clamp(cardT / .8) * clamp((4.6 - cardT) / .8), act = ACTS[ai], x = 70, y = 140;
-      g.save(); g.globalAlpha = a; txt(act.tag, x, y, 14, CONFIG.c.gold, 'left', CONFIG.font.mono, .9, 6);
-      g.strokeStyle = `rgba(${CONFIG.c.gold},.7)`; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y + 14); g.lineTo(x + 40 + 280 * E.out(clamp(cardT / 1.4)), y + 14); g.stroke();
-      const ch = Math.floor(act.title.length * clamp((cardT - .3) / 1.4)); txt(act.title.slice(0, ch), x, y + 52, 34, '255,250,235', 'left', CONFIG.font.serif, 1, 1); g.restore();
+      const a = clamp(cardT / .8) * clamp((4.6 - cardT) / .8), act = ACTS[ai], x = 70, y = 136;
+      g.save(); g.globalAlpha = a; txt(act.tag, x, y, 13, CONFIG.c.gold, 'left', CONFIG.font.arcade, .95, 2);
+      g.strokeStyle = `rgba(${CONFIG.c.gold},.75)`; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y + 14); g.lineTo(x + 40 + 280 * E.out(clamp(cardT / 1.4)), y + 14); g.stroke();
+      const ch = Math.floor(act.title.length * clamp((cardT - .3) / 1.4)); txt(act.title.slice(0, ch), x, y + 54, 36, '255,250,235', 'left', CONFIG.font.title, 1, 1); g.restore();
     }
-    const ls = shot.lines || [];                                      // caption
-    if (cap.i < ls.length) {
-      const l = ls[cap.i], shown = Math.min(l.text.length, Math.floor(cap.t * CONFIG.cps)), full = shown >= l.text.length;
-      const fadeOut = clamp((lineDur(l) - cap.t) / .4), a = clamp(cap.t / .25) * fadeOut;
-      g.save(); g.globalAlpha = a; const gr = g.createLinearGradient(0, H - 230, 0, H); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.78)'); g.fillStyle = gr; g.fillRect(0, H - 230, W, 230);
-      g.font = `italic 25px ${CONFIG.font.serif}`; const lines = wrap(l.text, 880), shownTxt = l.text.slice(0, shown); let done = 0;
-      const y0 = H - B - 24 - (lines.length - 1) * 34;
-      txt(l.who.toUpperCase(), 640, y0 - 38, 12, l.col || CONFIG.c.gold, 'center', CONFIG.font.mono, .95, 5);
-      lines.forEach((ln, k) => { const part = shownTxt.slice(done, done + ln.length + 1).slice(0, Math.max(0, shown - done)); done += ln.length + 1; g.font = `italic 25px ${CONFIG.font.serif}`; g.textAlign = 'center'; g.fillStyle = 'rgba(0,0,0,.9)'; g.fillText(part, 641, y0 + k * 34 + 1); g.fillStyle = 'rgba(250,246,236,.98)'; g.fillText(part, 640, y0 + k * 34); });
-      if (full && !shot.inter) txt('\u25b8', W - 70, H - B - 22, 20, CONFIG.c.gold, 'center', CONFIG.font.mono, .5 + .5 * Math.sin(T * 5));
+    const ls = (shot && shot.lines) || [];                            // caption (player-controlled, never auto-fades)
+    if (phase === 'dialogue' && cap.i < ls.length) {
+      const l = ls[cap.i], shown = Math.min(l.text.length, Math.floor(cap.t * CONFIG.cps)), full = cap.ready || shown >= l.text.length;
+      const a = clamp(cap.t / .22);
+      g.save(); g.globalAlpha = a;
+      const gr = g.createLinearGradient(0, H - 250, 0, H); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.86)'); g.fillStyle = gr; g.fillRect(0, H - 250, W, 250);
+      g.font = `26px ${CONFIG.font.title}`; const lines = wrap(l.text, 890), shownTxt = l.text.slice(0, shown); let done = 0;
+      const boxW = 960, boxX = (W - boxW) / 2, boxH = Math.max(114, 72 + lines.length * 32), boxY = H - B - boxH - 10;
+      g.fillStyle = 'rgba(12, 9, 20, 0.86)';
+      g.fillRect(boxX, boxY, boxW, boxH);
+      g.strokeStyle = `rgba(${l.col || CONFIG.c.gold}, 0.72)`;
+      g.lineWidth = 2;
+      g.strokeRect(boxX, boxY, boxW, boxH);
+      txt(l.who.toUpperCase(), boxX + 22, boxY + 26, 15, l.col || CONFIG.c.gold, 'left', CONFIG.font.vhs, .98, 2);
+      txt(`${cap.i + 1}/${ls.length}`, boxX + boxW - 22, boxY + 25, 14, '215,205,180', 'right', CONFIG.font.mono, .8);
+      const y0 = boxY + 58;
+      lines.forEach((ln, k) => {
+        const part = shownTxt.slice(done, done + ln.length + 1).slice(0, Math.max(0, shown - done)); done += ln.length + 1;
+        g.font = `26px ${CONFIG.font.title}`; g.textAlign = 'left';
+        g.fillStyle = 'rgba(0,0,0,.95)'; g.fillText(part, boxX + 24, y0 + k * 32 + 2);
+        g.fillStyle = 'rgba(252,248,236,.99)'; g.fillText(part, boxX + 22, y0 + k * 32);
+      });
+      const isLastLine = cap.i === ls.length - 1;
+      const animDur = shotAnimDur(shot);
+      const waitingAnim = full && isLastLine && !shot.inter && ts < animDur;
+      if (waitingAnim) {
+        const prog = clamp(ts / Math.max(0.01, animDur));
+        const pw = 250, px = boxX + boxW - pw - 16, py = boxY + boxH - 28;
+        g.fillStyle = 'rgba(20,16,32,0.92)'; g.fillRect(px, py, pw, 20);
+        g.strokeStyle = 'rgba(255,216,74,0.45)'; g.lineWidth = 1.5; g.strokeRect(px, py, pw, 20);
+        g.fillStyle = 'rgba(255,216,74,0.28)'; g.fillRect(px + 2, py + 2, (pw - 4) * prog, 16);
+        txt(`ADEGAN BERLANGSUNG ${Math.round(prog * 100)}%`, px + pw / 2, py + 14, 12, '240,224,180', 'center', CONFIG.font.mono, 0.92);
+      } else if (full) {
+        const readyToClick = cap.revealedAt < 0 || (T - cap.revealedAt) >= ((CONFIG.pacing && CONFIG.pacing.revealReadGuard) || 0.65);
+        const pulse = readyToClick ? (0.68 + 0.32 * Math.sin(T * 5.2)) : 0.4;
+        const label = (isLastLine && shot.inter) ? 'KLIK / [SPASI] MULAI AKSI >>' : 'KLIK / [SPASI] LANJUT >>';
+        const col = (isLastLine && shot.inter) ? CONFIG.c.cyan : CONFIG.c.gold;
+        g.font = `9px ${CONFIG.font.arcade}`;
+        const pw = Math.min(boxW - 36, Math.max(240, Math.ceil(g.measureText(label).width) + 28));
+        const px = boxX + boxW - pw - 14, py = boxY + boxH - 28;
+        g.fillStyle = 'rgba(18,12,28,0.96)'; g.fillRect(px, py, pw, 22);
+        g.strokeStyle = `rgba(${col},${pulse})`; g.lineWidth = 2; g.strokeRect(px, py, pw, 22);
+        txt(label, px + pw / 2, py + 15, 9, col, 'center', CONFIG.font.arcade, pulse);
+      }
       g.restore();
-    }
-    if (shot.hint && I && !I.done) {                                  // hint pill in the header band
-      const show = clamp((I.idle - 1.5) / .8) * (cardT > 3.2 || cardT < 0 ? 1 : 0), pulse = .65 + .35 * Math.sin(T * 3.2);
-      if (show > 0) {
-        const hy = 28; g.save(); g.font = `12px ${CONFIG.font.mono}`;
-        const bw = Math.min(720, g.measureText(shot.hint.toUpperCase()).width + shot.hint.length * 2.2 + 44);
-        g.globalAlpha = show; g.fillStyle = 'rgba(14,10,24,0.88)'; g.strokeStyle = `rgba(${CONFIG.c.gold},${0.55 * pulse})`; g.lineWidth = 1.2;
-        g.beginPath(); g.roundRect(W / 2 - bw / 2, hy - 14, bw, 26, 13); g.fill(); g.stroke();
-        txt(shot.hint, W / 2, hy + 4, 12, CONFIG.c.gold, 'center', CONFIG.font.mono, show * pulse, 2); g.restore();
+    } else if (phase === 'interact' && I && !I.done) {               // prominent step-by-step action guidance banner
+      const sc = shotCfg(shot), gi = guideInfo(shot, I, sc);
+      if (gi) {
+        const pulse = 0.74 + 0.26 * Math.sin(T * 4.2);
+        const boxW = 940;
+        g.save();
+        g.font = `15px ${CONFIG.font.vhs}`;
+        const detailLines = wrap(gi.detail, boxW - 44);
+        const boxH = Math.max(114, 92 + detailLines.length * 22);
+        const boxX = (W - boxW) / 2, boxY = H - B - boxH - 12;
+        g.fillStyle = 'rgba(0,0,0,0.72)';
+        g.fillRect(boxX + 4, boxY + 4, boxW, boxH);
+        g.fillStyle = 'rgba(16, 11, 24, 0.94)';
+        g.fillRect(boxX, boxY, boxW, boxH);
+        g.strokeStyle = `rgba(${CONFIG.c.gold},${0.78 + 0.22 * pulse})`;
+        g.lineWidth = 3;
+        g.strokeRect(boxX, boxY, boxW, boxH);
+        g.strokeStyle = 'rgba(122, 91, 32, 0.65)';
+        g.lineWidth = 1;
+        g.strokeRect(boxX + 5, boxY + 5, boxW - 10, boxH - 10);
+        txt(gi.badge, boxX + 20, boxY + 25, 10, CONFIG.c.gold, 'left', CONFIG.font.arcade, 0.98);
+        txt(gi.counter, boxX + boxW - 20, boxY + 26, 17, CONFIG.c.cyan, 'right', CONFIG.font.mono, 0.98);
+        g.font = `24px ${CONFIG.font.title}`; g.textAlign = 'left';
+        g.fillStyle = '#000'; g.fillText(gi.headline, boxX + 22, boxY + 57);
+        g.fillStyle = '#fff8e2'; g.fillText(gi.headline, boxX + 20, boxY + 55);
+        detailLines.forEach((dl, k) => {
+          txt(dl, boxX + 20, boxY + 80 + k * 21, 15, '235,220,182', 'left', CONFIG.font.vhs, 0.95);
+        });
+        const barX = boxX + 20, barY = boxY + boxH - 23, barW = boxW - 40, barH = 13;
+        g.fillStyle = '#1b1428'; g.fillRect(barX, barY, barW, barH);
+        g.strokeStyle = 'rgba(255,216,74,0.65)'; g.lineWidth = 1.5; g.strokeRect(barX, barY, barW, barH);
+        const fillW = Math.max(0, Math.round((barW - 4) * clamp(gi.progress)));
+        if (fillW > 0) {
+          g.fillStyle = gi.progress >= 0.95 ? '#59f5d8' : '#ffd84a';
+          g.fillRect(barX + 2, barY + 2, fillW, barH - 4);
+        }
+        g.restore();
       }
     }
   }
@@ -842,10 +1124,29 @@ const Cutscenes = (() => {
     ov.appendChild(cv); applyHost(); g = cv.getContext('2d');       // one overlay, one canvas, nothing else
     snap = document.createElement('canvas'); sg = snap.getContext('2d');
     const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; };
-    cv.addEventListener('pointerdown', e => { if (!active) return; e.preventDefault(); audioInit(); if (AC && AC.state === 'suspended') AC.resume(); const [x, y] = pos(e); if (x > W - 170 && y < 60) return skip(); if (shot.inter) iDown(x, y); else tapAdvance(); try { cv.setPointerCapture(e.pointerId); } catch (er) { } });
-    cv.addEventListener('pointermove', e => { if (!active) return; const [x, y] = pos(e); iMove(x, y); });
+    cv.addEventListener('pointerdown', e => {
+      if (!active) return;
+      e.preventDefault(); audioInit(); if (AC && AC.state === 'suspended') AC.resume();
+      const [x, y] = pos(e);
+      if (x > W - 190 && y < 60) return skip();
+      if (phase === 'dialogue') { tapAdvance(); return; }
+      if (phase === 'interact' && shot && shot.inter) { iDown(x, y); try { cv.setPointerCapture(e.pointerId); } catch (er) { } }
+    });
+    cv.addEventListener('pointermove', e => { if (!active || phase !== 'interact') return; const [x, y] = pos(e); iMove(x, y); });
     cv.addEventListener('pointerup', () => iUp()); cv.addEventListener('pointercancel', () => iUp());
-    window.addEventListener('keydown', e => { if (!active) return; if (e.key === 'Escape') skip(); else if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); if (!shot.inter) tapAdvance(); } });
+    window.addEventListener('keydown', e => {
+      if (!active) return;
+      if (e.key === 'Escape') return skip();
+      if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (phase === 'dialogue') { tapAdvance(); return; }
+        if (e.key === ' ' && !e.repeat && phase === 'interact' && I && I.type === 'hold') { iDown(640, 360); }
+      }
+    });
+    window.addEventListener('keyup', e => {
+      if (!active) return;
+      if (e.key === ' ' && phase === 'interact' && I && I.type === 'hold') iUp();
+    });
     window.addEventListener('resize', fit);
   }
   function fit() {
@@ -1300,9 +1601,9 @@ const Cutscenes = (() => {
             L(1, () => { island(640, sc.seaBase, sc.islandW); fxPix('runeCircle', 640, sc.seaBase, 1.85, T, { alpha: 0.78, additive: true }); tree(640, sc.seaBase, 1, true, sc.treeScale); });
             const a = clamp((t - 7) / 3), n = sc.titleText || 'MATHGIC', tsPx = sc.titleSize || 118;
             g.save(); g.globalCompositeOperation = 'lighter'; glow(640, 250, 520, C.gold, .25 * a); g.restore();
-            g.font = `600 ${tsPx}px ${CONFIG.font.serif}`; const tw = n.length * tsPx * .82 + 30 * Math.max(0, n.length - 1); let x0 = 640 - tw / 2;
-            for (let i = 0; i < n.length; i++) { const k = clamp((t - 7.5 - i * .18) / 1.4), cw = tsPx * .82; g.save(); g.globalAlpha = E.out(k); g.translate(x0 + cw / 2, 270 + (1 - E.out(k)) * 30); g.shadowColor = `rgba(${C.gold},.9)`; g.shadowBlur = 36; g.fillStyle = '#fff6dc'; g.textAlign = 'center'; g.font = `600 ${tsPx}px ${CONFIG.font.serif}`; g.fillText(n[i], 0, 0); g.restore(); x0 += cw + 30; }
-            txt(sc.subtitleText || 'PULIHKAN GELOMBANG', 640, 332, 17, C.gold, 'center', CONFIG.font.mono, clamp((t - 10.5) / 1.5) * .9, 12);
+            g.font = `600 ${tsPx}px ${CONFIG.font.logo}`; const tw = n.length * tsPx * .82 + 30 * Math.max(0, n.length - 1); let x0 = 640 - tw / 2;
+            for (let i = 0; i < n.length; i++) { const k = clamp((t - 7.5 - i * .18) / 1.4), cw = tsPx * .82; g.save(); g.globalAlpha = E.out(k); g.translate(x0 + cw / 2, 270 + (1 - E.out(k)) * 30); g.shadowColor = `rgba(${C.gold},.9)`; g.shadowBlur = 36; g.fillStyle = '#fff6dc'; g.textAlign = 'center'; g.font = `600 ${tsPx}px ${CONFIG.font.logo}`; g.fillText(n[i], 0, 0); g.restore(); x0 += cw + 30; }
+            txt(sc.subtitleText || 'PULIHKAN GELOMBANG', 640, 332, 18, C.gold, 'center', CONFIG.font.vhs, clamp((t - 10.5) / 1.5) * .9, 6);
           } }
       ] },
       // ================================================================ ACT IX (ENDING)
@@ -1393,12 +1694,12 @@ const Cutscenes = (() => {
               fxPix('blossomMotes', 920, 325, 2.1, T + 1.2, { alpha: 0.68, additive: true });
             });
             g.save();
-            txt(sc.titleText || 'SANG PENJAGA RASIO', 640, 124, sc.titleSize || 54, '255,246,220', 'center', CONFIG.font.serif, a, 6);
-            txt(sc.subtitleText || 'DUNIA MATHGIC PULIH SEPENUHNYA', 640, 162, 14, C.gold, 'center', CONFIG.font.mono, a * .92, 5);
-            txt('KISAH & SIMFONI TRIGONOMETRI', 225, 320, 12, '232,226,210', 'center', CONFIG.font.sans, crA * .88, 2);
-            txt('ARJUNA AKSARA', 225, 344, 13, C.gold, 'center', CONFIG.font.serif, crA * .92, 2);
-            txt('MODE BEBAS & ARENA REMATCH', 1055, 320, 12, '232,226,210', 'center', CONFIG.font.sans, crA * .88, 2);
-            txt('KINI TERBUKA SEPENUHNYA', 1055, 344, 13, C.cyan, 'center', CONFIG.font.mono, crA * .9, 2);
+            txt(sc.titleText || 'SANG PENJAGA RASIO', 640, 124, sc.titleSize || 54, '255,246,220', 'center', CONFIG.font.title, a, 3);
+            txt(sc.subtitleText || 'DUNIA MATHGIC PULIH SEPENUHNYA', 640, 162, 16, C.gold, 'center', CONFIG.font.vhs, a * .92, 4);
+            txt('KISAH & SIMFONI TRIGONOMETRI', 225, 320, 12, '232,226,210', 'center', CONFIG.font.body, crA * .88, 1);
+            txt('ARJUNA AKSARA', 225, 344, 15, C.gold, 'center', CONFIG.font.title, crA * .92, 2);
+            txt('MODE BEBAS & ARENA REMATCH', 1055, 320, 12, '232,226,210', 'center', CONFIG.font.body, crA * .88, 1);
+            txt('KINI TERBUKA SEPENUHNYA', 1055, 344, 14, C.cyan, 'center', CONFIG.font.mono, crA * .9, 1);
             g.restore();
           } }
       ] }
@@ -1407,10 +1708,20 @@ const Cutscenes = (() => {
 
   return {
     CONFIG, play, skip, next, prev: () => { if (active && !ending) { if (si > 0) jumpTo(ai, si - 1); else if (ai > 0) jumpTo(ai - 1, 0); } }, jumpTo, isActive: () => active,
-    setHost, setPaused: p => { paused = !!p; }, isPaused: () => paused, completeInter: () => { if (I) finishI(); },
+    setHost, setPaused: p => { paused = !!p; }, isPaused: () => paused,
+    completeInter: () => { if (I) { cap.i = (shot && shot.lines ? shot.lines.length : 0); phase = 'outro'; finishI(); } },
     getActs: () => (ACTS.length ? ACTS : buildActs()).map(a => ({ id: a.id || null, tag: a.tag, title: a.title, shots: a.shots.length })),
     // test helpers (safe to ignore)
-    _state: () => ({ act: ai, shot: si, scene: si, actCount: ACTS.length, shotCount: ACTS[ai] ? ACTS[ai].shots.length : 0, sceneCount: ACTS[ai] ? ACTS[ai].shots.length : 0, cfgKey: shot ? shot.cfgKey : null, t: ts, tTotal: T, I, done: I && I.done, paused, interType: I ? I.type : null }),
+    _tap: tapAdvance,
+    _state: () => {
+      const ls = (shot && shot.lines) || [], animDur = shotAnimDur(shot);
+      return {
+        act: ai, shot: si, scene: si, actCount: ACTS.length, shotCount: ACTS[ai] ? ACTS[ai].shots.length : 0, sceneCount: ACTS[ai] ? ACTS[ai].shots.length : 0,
+        cfgKey: shot ? shot.cfgKey : null, t: ts, tTotal: T, I, done: I && I.done, paused, interType: I ? I.type : null,
+        phase, lineIndex: cap.i, lineCount: ls.length, lineReady: cap.ready, animDur, animReady: ts >= animDur,
+        canAdvance: phase === 'dialogue' && cap.ready && (cap.i < ls.length - 1 || !!(shot && shot.inter) || ts >= animDur)
+      };
+    },
     _seek: sec => { for (let k = 0; k < Math.round(sec * 30); k++) { T += 1 / 30; update(1 / 30); } }
   };
 })();

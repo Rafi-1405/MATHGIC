@@ -64,11 +64,147 @@ const InfiniteProgression = (() => {
       cardPaddingX: 9,
       cardPaddingY: 6,
       fontScale: 1
+    },
+    ELEMENTS: null
+  };
+  const _mkEl = (kind, ov) => (typeof UILayoutConfig !== 'undefined' && UILayoutConfig.makeElementDefaults)
+    ? UILayoutConfig.makeElementDefaults(kind, ov)
+    : Object.assign({ anchor: 'center', x: 0, y: 0, scale: 1, rotation: 0, opacity: 1, visible: true, zIndex: 0 }, ov || {});
+
+  CONFIG.ELEMENTS = {
+    shop: {
+      panel: _mkEl('box'),
+      title: _mkEl('text', { anchor: 'top-center' }),
+      mcoinBadge: _mkEl('badge'),
+      shardBadge: _mkEl('badge'),
+      tabBar: _mkEl('box'),
+      catalogGrid: _mkEl('box'),
+      slotGrid: _mkEl('box'),
+      bagGrid: _mkEl('box'),
+      skillGrid: _mkEl('box'),
+      pager: _mkEl('box', { anchor: 'bottom-center' }),
+      resetSkillBtn: _mkEl('button', { anchor: 'bottom-left' }),
+      backBtn: _mkEl('button', { anchor: 'bottom-center' }),
+      closeBtn: _mkEl('button', { anchor: 'bottom-right' })
+    },
+    socialHub: {
+      panel: _mkEl('box'),
+      title: _mkEl('text', { anchor: 'top-center' }),
+      tabBar: _mkEl('box'),
+      titlesGrid: _mkEl('box'),
+      leaderboardGrid: _mkEl('box'),
+      hallComposer: _mkEl('box'),
+      hallFeed: _mkEl('box'),
+      pager: _mkEl('box', { anchor: 'bottom-center' }),
+      shareCardBtn: _mkEl('button', { anchor: 'bottom-left' }),
+      backBtn: _mkEl('button', { anchor: 'bottom-center' }),
+      closeBtn: _mkEl('button', { anchor: 'bottom-right' })
+    },
+    dailyQuests: {
+      panel: _mkEl('box'),
+      title: _mkEl('text', { anchor: 'top-center' }),
+      streakBox: _mkEl('box'),
+      streakDays: _mkEl('box'),
+      questsGrid: _mkEl('box'),
+      backBtn: _mkEl('button', { anchor: 'bottom-left' }),
+      closeBtn: _mkEl('button', { anchor: 'bottom-right' })
+    },
+    pillarHub: {
+      panel: _mkEl('box'),
+      title: _mkEl('text', { anchor: 'top-center' }),
+      tabBar: _mkEl('box'),
+      affinityGrid: _mkEl('box'),
+      bonusCard: _mkEl('box'),
+      archetypesGrid: _mkEl('box'),
+      backBtn: _mkEl('button', { anchor: 'bottom-left' }),
+      closeBtn: _mkEl('button', { anchor: 'bottom-right' })
+    },
+    rematch: {
+      panel: _mkEl('box'),
+      title: _mkEl('text', { anchor: 'top-center' }),
+      subtitle: _mkEl('text'),
+      modifiersRow: _mkEl('box'),
+      guardiansGrid: _mkEl('box'),
+      backBtn: _mkEl('button', { anchor: 'bottom-left' }),
+      closeBtn: _mkEl('button', { anchor: 'bottom-right' })
     }
   };
-  if (typeof UILayoutConfig !== 'undefined' && UILayoutConfig.syncTo) {
-    Object.keys(CONFIG).forEach(sec => UILayoutConfig.syncTo(sec, CONFIG[sec]));
+
+  if (typeof UILayoutConfig !== 'undefined') {
+    if (UILayoutConfig.syncTo) {
+      ['shop', 'dailyQuests', 'pillarHub', 'socialHub', 'rematch'].forEach(sec => UILayoutConfig.syncTo(sec, CONFIG[sec]));
+    }
+    if (UILayoutConfig.registerModuleElements) {
+      UILayoutConfig.registerModuleElements('shop', CONFIG.ELEMENTS.shop, [
+        { id: 'panel', label: 'Shop Panel Frame', scenes: ['shop', 'bag', 'skills', 'pause_relic_shop'], kind: 'box' },
+        { id: 'title', label: 'Toko Relik Title', scenes: ['shop', 'bag', 'skills', 'pause_relic_shop'], kind: 'text' },
+        { id: 'mcoinBadge', label: 'M-Coin Currency Badge', scenes: ['shop', 'bag', 'skills', 'pause_relic_shop'], kind: 'badge' },
+        { id: 'shardBadge', label: 'Serpihan Shard Badge', scenes: ['shop', 'bag', 'skills', 'pause_relic_shop'], kind: 'badge' },
+        { id: 'tabBar', label: 'Shop Category Tabs', scenes: ['shop', 'bag', 'skills', 'pause_relic_shop'], kind: 'box' },
+        { id: 'catalogGrid', label: 'Relic Catalog Grid', scenes: ['shop', 'pause_relic_shop'], kind: 'box' },
+        { id: 'slotGrid', label: 'Equipment Slots Row', scenes: ['bag'], kind: 'box' },
+        { id: 'bagGrid', label: 'Owned Bag Items Grid', scenes: ['bag'], kind: 'box' },
+        { id: 'skillGrid', label: 'Passive Skill Branches', scenes: ['skills'], kind: 'box' },
+        { id: 'pager', label: 'Shop Footer Pager', scenes: ['shop', 'bag', 'pause_relic_shop'], kind: 'box' },
+        { id: 'resetSkillBtn', label: 'Reset Keahlian Button', scenes: ['skills'], kind: 'button' },
+        { id: 'backBtn', label: 'Footer Kembali Button', scenes: ['shop', 'bag', 'skills', 'pause_relic_shop'], kind: 'button' },
+        { id: 'closeBtn', label: 'Footer Tutup Button', scenes: ['shop', 'bag', 'skills', 'pause_relic_shop'], kind: 'button' }
+      ], { label: 'Shop & Skill Tree', pasteFile: 'updateJS/49_bartle_infinite_progression.js', pasteObject: 'CONFIG.ELEMENTS.shop', groupKey: 'shop' });
+
+      UILayoutConfig.registerModuleElements('socialHub', CONFIG.ELEMENTS.socialHub, [
+        { id: 'panel', label: 'Social Hub Panel Frame', scenes: ['titles', 'leaderboard', 'hall', 'standalone_board', 'social', 'pause_journal_social'], kind: 'box' },
+        { id: 'title', label: 'Social Hub Title', scenes: ['titles', 'leaderboard', 'hall', 'standalone_board', 'social', 'pause_journal_social'], kind: 'text' },
+        { id: 'tabBar', label: 'Social Category Tabs', scenes: ['titles', 'leaderboard', 'hall', 'social', 'pause_journal_social'], kind: 'box' },
+        { id: 'titlesGrid', label: 'Gelar Kehormatan Grid', scenes: ['titles', 'pause_journal_social'], kind: 'box' },
+        { id: 'leaderboardGrid', label: 'Scholar Leaderboard Grid', scenes: ['leaderboard', 'standalone_board', 'social'], kind: 'box' },
+        { id: 'hallComposer', label: 'Reflection Composer Bar', scenes: ['hall'], kind: 'box' },
+        { id: 'hallFeed', label: 'Clan Hall Feed List', scenes: ['hall'], kind: 'box' },
+        { id: 'pager', label: 'Hall Footer Pager', scenes: ['hall'], kind: 'box' },
+        { id: 'shareCardBtn', label: 'Unduh Kartu Prestasi Button', scenes: ['leaderboard', 'standalone_board', 'social'], kind: 'button' },
+        { id: 'backBtn', label: 'Footer Kembali Button', scenes: ['titles', 'leaderboard', 'hall', 'standalone_board', 'social', 'pause_journal_social'], kind: 'button' },
+        { id: 'closeBtn', label: 'Footer Tutup Button', scenes: ['titles', 'leaderboard', 'hall', 'standalone_board', 'social', 'pause_journal_social'], kind: 'button' }
+      ], { label: 'Social Hub', pasteFile: 'updateJS/49_bartle_infinite_progression.js', pasteObject: 'CONFIG.ELEMENTS.socialHub', groupKey: 'socialHub' });
+
+      UILayoutConfig.registerModuleElements('dailyQuests', CONFIG.ELEMENTS.dailyQuests, [
+        { id: 'panel', label: 'Daily Quests Panel', scenes: ['daily_quests'], kind: 'box' },
+        { id: 'title', label: 'Misi Harian Title', scenes: ['daily_quests'], kind: 'text' },
+        { id: 'streakBox', label: 'Streak Bonus Plaque', scenes: ['daily_quests'], kind: 'box' },
+        { id: 'streakDays', label: '7-Day Streak Pills', scenes: ['daily_quests'], kind: 'box' },
+        { id: 'questsGrid', label: 'Daily Quests 3-Col Grid', scenes: ['daily_quests'], kind: 'box' },
+        { id: 'backBtn', label: 'Footer Kembali Button', scenes: ['daily_quests'], kind: 'button' },
+        { id: 'closeBtn', label: 'Footer Tutup Button', scenes: ['daily_quests'], kind: 'button' }
+      ], { label: 'Daily Quests', pasteFile: 'updateJS/49_bartle_infinite_progression.js', pasteObject: 'CONFIG.ELEMENTS.dailyQuests', groupKey: 'dailyQuests' });
+
+      UILayoutConfig.registerModuleElements('pillarHub', CONFIG.ELEMENTS.pillarHub, [
+        { id: 'panel', label: 'Pillar & Profesi Panel', scenes: ['pillar_affinity', 'pillar_archetypes'], kind: 'box' },
+        { id: 'title', label: 'Pillar Hub Title', scenes: ['pillar_affinity', 'pillar_archetypes'], kind: 'text' },
+        { id: 'tabBar', label: 'Affinity / Archetype Tabs', scenes: ['pillar_affinity', 'pillar_archetypes'], kind: 'box' },
+        { id: 'affinityGrid', label: '5 Pillar Affinity Cards', scenes: ['pillar_affinity'], kind: 'box' },
+        { id: 'bonusCard', label: 'Passive Relic Bonus Card', scenes: ['pillar_affinity'], kind: 'box' },
+        { id: 'archetypesGrid', label: 'Bartle Archetypes Grid', scenes: ['pillar_archetypes'], kind: 'box' },
+        { id: 'backBtn', label: 'Footer Kembali Button', scenes: ['pillar_affinity', 'pillar_archetypes'], kind: 'button' },
+        { id: 'closeBtn', label: 'Footer Tutup Button', scenes: ['pillar_affinity', 'pillar_archetypes'], kind: 'button' }
+      ], { label: 'Pillar Hub', pasteFile: 'updateJS/49_bartle_infinite_progression.js', pasteObject: 'CONFIG.ELEMENTS.pillarHub', groupKey: 'pillarHub' });
+
+      UILayoutConfig.registerModuleElements('rematch', CONFIG.ELEMENTS.rematch, [
+        { id: 'panel', label: 'Rematch Arena Panel', scenes: ['rematch', 'pause_relic_shop'], kind: 'box' },
+        { id: 'title', label: 'Arena Rematch Title', scenes: ['rematch', 'pause_relic_shop'], kind: 'text' },
+        { id: 'subtitle', label: 'M-Coin Bonus Caption', scenes: ['rematch', 'pause_relic_shop'], kind: 'text' },
+        { id: 'modifiersRow', label: 'Exam Modifiers Checkboxes', scenes: ['rematch', 'pause_relic_shop'], kind: 'box' },
+        { id: 'guardiansGrid', label: 'Guardians Challenge Grid', scenes: ['rematch', 'pause_relic_shop'], kind: 'box' },
+        { id: 'backBtn', label: 'Footer Kembali Button', scenes: ['rematch', 'pause_relic_shop'], kind: 'button' },
+        { id: 'closeBtn', label: 'Footer Tutup Button', scenes: ['rematch', 'pause_relic_shop'], kind: 'button' }
+      ], { label: 'Boss Rematch', pasteFile: 'updateJS/49_bartle_infinite_progression.js', pasteObject: 'CONFIG.ELEMENTS.rematch', groupKey: 'rematch' });
+    }
   }
+  const _pnShow = (html) => {
+    if (typeof pn === 'function') pn(html);
+    if (typeof UILayoutConfig !== 'undefined' && UILayoutConfig.applyElements) {
+      UILayoutConfig.applyElements();
+    }
+  };
+  const _tagBackBtn = (html, mod) => html
+    ? html.replace('<button class="wood"', `<button class="wood" data-ui-el="${mod}.backBtn"`) : '';
   const _gridCols = (n) => (typeof UILayoutConfig !== 'undefined' && UILayoutConfig.buildGridCols)
     ? UILayoutConfig.buildGridCols(n)
     : (Number(n) === 2 ? '1fr 1fr' : (Number(n) === 3 ? '1fr 1fr 1fr' : `repeat(${Math.max(1, Math.round(n || 1))},minmax(0,1fr))`));
@@ -271,32 +407,32 @@ const InfiniteProgression = (() => {
       return `<div style="flex:1;text-align:center;padding:2px 1px;background:${active ? 'rgba(244,214,75,0.22)' : 'rgba(255,255,255,0.04)'};color:${active ? '#f4d64b' : '#7b8a8d'};border-radius:3px;font-weight:bold;font-size:9.5px;border:1px solid ${active ? '#f4d64b' : 'rgba(244,214,75,0.2)'}">H-${day}</div>`;
     }).join('');
 
-    const backHtml = (typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBackButtonHtml)
-      ? ProgressionSystem.getBackButtonHtml() : '';
+    const backHtml = _tagBackBtn((typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBackButtonHtml)
+      ? ProgressionSystem.getBackButtonHtml() : '', 'dailyQuests');
 
     const html = `
-      <div class="ui-fixed-panel"${dqStyle ? ` style="${dqStyle}"` : ''}>
+      <div class="ui-fixed-panel compass-themed-panel" data-ui-el="dailyQuests.panel"${dqStyle ? ` style="${dqStyle}"` : ''}>
         <div class="ui-fixed-body" style="justify-content:flex-start;gap:5px">
           <div>
-            <h3 class="ui-panel-title" style="margin:0 0 5px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:15px">${_ic('scroll',16,'#f4d64b')} Misi &amp; Hadiah Harian</h3>
+            <h3 class="ui-panel-title" data-ui-el="dailyQuests.title" style="margin:0 0 5px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:15px">${_ic('scroll',16,'#f4d64b')} Misi &amp; Hadiah Harian</h3>
             ${dailyLoginStrip}
-            <div style="${RUIN_CARD}padding:${Number(dqCfg.streakPaddingY != null ? dqCfg.streakPaddingY : 5)}px 9px;margin-bottom:6px">
+            <div data-ui-el="dailyQuests.streakBox" style="${RUIN_CARD}padding:${Number(dqCfg.streakPaddingY != null ? dqCfg.streakPaddingY : 5)}px 9px;margin-bottom:6px">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
                 <span style="font-size:10.5px;color:#f4d64b;font-weight:bold;display:inline-flex;align-items:center;gap:4px">${_ic('flame',12,'#f4d64b')} Runtutan: Hari ${streak.days} (Grace ${streak.graceUsed || 0}/2)</span>
                 <span style="font-size:10.5px;color:#1fd0c4;font-weight:bold;font-variant-numeric:tabular-nums">Pengali Energi: ×${mult}</span>
               </div>
-              <div style="display:flex;gap:4px">${streakPills}</div>
+              <div data-ui-el="dailyQuests.streakDays" style="display:flex;gap:4px">${streakPills}</div>
             </div>
           </div>
-          <div style="display:grid;grid-template-columns:${_gridCols(dqCfg.questCols || 3)};gap:${dqGap}px">
+          <div data-ui-el="dailyQuests.questsGrid" style="display:grid;grid-template-columns:${_gridCols(dqCfg.questCols || 3)};gap:${dqGap}px">
             ${questCards}
           </div>
         </div>
-        <div class="ui-fixed-footer">${backHtml}<button class="wood" onclick="cl()">Tutup</button></div>
+        <div class="ui-fixed-footer">${backHtml}<button class="wood" data-ui-el="dailyQuests.closeBtn" onclick="cl()">Tutup</button></div>
       </div>
     `;
 
-    if (typeof pn === 'function') pn(html);
+    _pnShow(html);
   }
 
   // ------------------- ACHIEVER: PILLAR AFFINITY & ARCHETYPE HUB -------------------
@@ -337,13 +473,13 @@ const InfiniteProgression = (() => {
     }).join('');
 
     const bonusCard = `
-      <div class="card" style="margin:0;padding:7px 9px;${RUIN_CARD}border-color:rgba(31,208,196,0.45);text-align:left;display:flex;flex-direction:column;justify-content:center">
+      <div class="card" data-ui-el="pillarHub.bonusCard" style="margin:0;padding:7px 9px;${RUIN_CARD}border-color:rgba(31,208,196,0.45);text-align:left;display:flex;flex-direction:column;justify-content:center">
         <b style="font-size:11px;color:#1fd0c4;margin-bottom:3px">Bonus Relik Pasif Pilar</b>
         <div style="font-size:10px;color:#d6dedc;line-height:1.38">Lv.3 (+5%) · Lv.6 (+6%) · Lv.10 (+7%)<br>Maks +20% per Pilar</div>
       </div>
     `;
 
-    return `<div style="display:grid;grid-template-columns:${_gridCols(pc.affinityCols || 3)};gap:${Number(pc.gridGapPx != null ? pc.gridGapPx : 7)}px">${cards}${bonusCard}</div>`;
+    return `<div data-ui-el="pillarHub.affinityGrid" style="display:grid;grid-template-columns:${_gridCols(pc.affinityCols || 3)};gap:${Number(pc.gridGapPx != null ? pc.gridGapPx : 7)}px">${cards}${bonusCard}</div>`;
   }
 
   function openPillarAffinity() {
@@ -353,21 +489,21 @@ const InfiniteProgression = (() => {
     }
     ensureState();
     lastPillarMode = 'standalone';
-    const backHtml = (typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBackButtonHtml)
-      ? ProgressionSystem.getBackButtonHtml() : '';
+    const backHtml = _tagBackBtn((typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBackButtonHtml)
+      ? ProgressionSystem.getBackButtonHtml() : '', 'pillarHub');
     const phStyle = _panelStyle('pillarHub');
 
     const html = `
-      <div class="ui-fixed-panel"${phStyle ? ` style="${phStyle}"` : ''}>
+      <div class="ui-fixed-panel compass-themed-panel" data-ui-el="pillarHub.panel"${phStyle ? ` style="${phStyle}"` : ''}>
         <div style="flex-shrink:0;margin-bottom:6px">
-          <h3 class="ui-panel-title" style="margin:0;display:inline-flex;align-items:center;justify-content:center;gap:8px">${_ic('pillar',17,'#f4d64b')} Afinitas Pilar Pohon Hayat</h3>
+          <h3 class="ui-panel-title" data-ui-el="pillarHub.title" style="margin:0;display:inline-flex;align-items:center;justify-content:center;gap:8px">${_ic('pillar',17,'#f4d64b')} Afinitas Pilar Pohon Hayat</h3>
         </div>
         <div class="ui-fixed-body" style="justify-content:flex-start">${renderPillarAffinityBody()}</div>
-        <div class="ui-fixed-footer">${backHtml}<button class="wood" onclick="cl()">Tutup</button></div>
+        <div class="ui-fixed-footer">${backHtml}<button class="wood" data-ui-el="pillarHub.closeBtn" onclick="cl()">Tutup</button></div>
       </div>
     `;
 
-    if (typeof pn === 'function') pn(html);
+    _pnShow(html);
   }
 
   // ------------------- ACHIEVER / EXPLORER: UNIFIED SHOP, BAG & SKILL TREE -------------------
@@ -391,6 +527,8 @@ const InfiniteProgression = (() => {
     return { success: false, reason: 'Modul ekonomi belum siap' };
   }
 
+  const PAPER_CARD = 'background:#f6ead0;border:2px solid #8b5e3c;border-radius:0;color:#2a180c;';
+
   function renderShopCatalogTab() {
     const catalog = (typeof EconomyProgression !== 'undefined' && EconomyProgression.getCatalog)
       ? EconomyProgression.getCatalog()
@@ -398,7 +536,7 @@ const InfiniteProgression = (() => {
     const slotLabels = (typeof EconomyProgression !== 'undefined' && EconomyProgression.CONFIG.SLOT_LABELS)
       ? EconomyProgression.CONFIG.SLOT_LABELS
       : { consumable: 'Konsumsi', head: 'Kepala', body: 'Tubuh', accessory: 'Aksesori' };
-    const coinIco = (typeof MathgicIcons !== 'undefined' && MathgicIcons.getMCoinSVG) ? MathgicIcons.getMCoinSVG(12) : _ic('mcoin', 12, '#ffd84a');
+    const coinIco = (typeof MathgicIcons !== 'undefined' && MathgicIcons.getMCoinSVG) ? MathgicIcons.getMCoinSVG(12) : _ic('mcoin', 12, '#7a4f0d');
     const perPage = 4;
     const totalPages = Math.max(1, Math.ceil(catalog.length / perPage));
     activeShopPage = Math.max(0, Math.min(totalPages - 1, activeShopPage || 0));
@@ -414,27 +552,27 @@ const InfiniteProgression = (() => {
       const mcPrice = item.mcoinPrice || Math.max(4, Math.ceil(item.price / 3));
       const canBuy = (S.mcoin || 0) >= mcPrice;
       return `
-        <div class="card" style="margin:0;padding:${scPy}px ${scPx}px;${RUIN_CARD}display:flex;flex-direction:column;justify-content:space-between;text-align:left">
+        <div class="card" style="margin:0;padding:${scPy}px ${scPx}px;${PAPER_CARD}display:flex;flex-direction:column;justify-content:space-between;text-align:left">
           <div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
-              <span style="font-size:9.5px;background:rgba(31,208,196,0.16);border:1px solid rgba(31,208,196,0.35);color:#1fd0c4;padding:1px 5px;border-radius:3px;font-weight:bold">${slotLabels[item.slot] || item.slot} · T${item.tier || 1}</span>
-              <span style="font-size:9.5px;background:rgba(244,214,75,0.14);border:1px solid rgba(244,214,75,0.35);color:#f4d64b;padding:1px 5px;border-radius:3px;font-weight:bold">Miliki: ${qty}</span>
+              <span style="font-size:9.5px;background:#e6d2aa;border:1px solid #234975;color:#234975;padding:1px 5px;border-radius:0;font-weight:bold">${slotLabels[item.slot] || item.slot} · T${item.tier || 1}</span>
+              <span style="font-size:9.5px;background:#e6f0df;border:1px solid #2d633b;color:#2d633b;padding:1px 5px;border-radius:0;font-weight:bold">Miliki: ${qty}</span>
             </div>
-            <b style="font-size:11.5px;color:#f5ebc6;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.name}</b>
-            <div style="font-size:10px;color:#b8c7c4;margin:2px 0 5px;line-height:1.3">${item.desc}</div>
+            <b style="font-size:11.5px;color:#2a180c;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.name}</b>
+            <div style="font-size:10px;color:#634328;margin:2px 0 5px;line-height:1.3">${item.desc}</div>
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;padding-top:5px;border-top:1px dashed rgba(244,214,75,0.22)">
-            <span style="font-size:11px;font-weight:bold;color:#ffd84a;display:inline-flex;align-items:center;gap:4px">${coinIco} ${mcPrice} M-Coin</span>
-            <button class="wood" ${canBuy ? '' : 'disabled'} onclick="InfiniteProgression.buyItem('${item.id}',{currency:'mcoin'})" style="font-size:10.5px;padding:2px 9px">Beli</button>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding-top:5px;border-top:1px dashed #b99968">
+            <span style="font-size:11px;font-weight:bold;color:#7a4f0d;display:inline-flex;align-items:center;gap:4px">${coinIco} ${mcPrice} M-Coin</span>
+            <button class="wood" ${canBuy ? '' : 'disabled'} onclick="InfiniteProgression.buyItem('${item.id}',{currency:'mcoin'})" style="font-size:10.5px;padding:2px 9px;${canBuy ? 'background:#2d633b!important;border-color:#1e4528!important;color:#fff7de!important;' : ''}">Beli</button>
           </div>
         </div>
       `;
     }).join('');
 
     return {
-      body: `<div style="display:grid;grid-template-columns:${_gridCols(sc.gridCols || 2)};gap:${Number(sc.gridGapPx != null ? sc.gridGapPx : 7)}px">${cards}</div>`,
+      body: `<div data-ui-el="shop.catalogGrid" style="display:grid;grid-template-columns:${_gridCols(sc.gridCols || 2)};gap:${Number(sc.gridGapPx != null ? sc.gridGapPx : 7)}px">${cards}</div>`,
       pager: totalPages > 1
-        ? `<span class="ui-pager"><button class="wood" ${activeShopPage <= 0 ? 'disabled' : ''} onclick="InfiniteProgression.openShop('shop',${activeShopPage - 1})" style="padding:3px 8px">&lt;</button><span>${activeShopPage + 1}/${totalPages}</span><button class="wood" ${activeShopPage >= totalPages - 1 ? 'disabled' : ''} onclick="InfiniteProgression.openShop('shop',${activeShopPage + 1})" style="padding:3px 8px">&gt;</button></span>`
+        ? `<span class="ui-pager" data-ui-el="shop.pager"><button class="wood" ${activeShopPage <= 0 ? 'disabled' : ''} onclick="InfiniteProgression.openShop('shop',${activeShopPage - 1})" style="padding:3px 8px">&lt;</button><span>${activeShopPage + 1}/${totalPages}</span><button class="wood" ${activeShopPage >= totalPages - 1 ? 'disabled' : ''} onclick="InfiniteProgression.openShop('shop',${activeShopPage + 1})" style="padding:3px 8px">&gt;</button></span>`
         : ''
     };
   }
@@ -448,15 +586,15 @@ const InfiniteProgression = (() => {
       { key: 'body', label: 'Slot Tubuh' },
       { key: 'accessory', label: 'Slot Aksesori' }
     ];
-    const coinIco = (typeof MathgicIcons !== 'undefined' && MathgicIcons.getMCoinSVG) ? MathgicIcons.getMCoinSVG(11) : _ic('mcoin', 11, '#ffd84a');
+    const coinIco = (typeof MathgicIcons !== 'undefined' && MathgicIcons.getMCoinSVG) ? MathgicIcons.getMCoinSVG(11) : _ic('mcoin', 11, '#7a4f0d');
 
     const slotCards = slotMeta.map(s => {
       const item = eq[s.key];
       return `
-        <div class="card" style="margin:0;padding:6px 8px;${RUIN_CARD}border-color:#f4d64b;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:4px">
+        <div class="card" style="margin:0;padding:6px 8px;${PAPER_CARD}border-color:${item ? '#2d633b' : '#8b5e3c'};text-align:left;display:flex;justify-content:space-between;align-items:center;gap:4px">
           <div style="min-width:0;flex:1">
-            <div style="font-size:9.5px;color:#f4d64b;font-weight:bold">${s.label}</div>
-            <div style="font-size:11px;font-weight:bold;color:#f5ebc6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item ? item.name : '<span style="opacity:0.55">Kosong</span>'}</div>
+            <div style="font-size:9.5px;color:#5c2f10;font-weight:bold">${s.label}</div>
+            <div style="font-size:11px;font-weight:bold;color:#2a180c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item ? item.name : '<span style="color:#634328">Kosong</span>'}</div>
           </div>
           ${item ? `<button class="wood" onclick="EconomyProgression.unequipItem('${s.key}');InfiniteProgression.openShop('bag')" style="font-size:9.5px;padding:2px 6px;flex-shrink:0">Lepas</button>` : ''}
         </div>
@@ -472,27 +610,27 @@ const InfiniteProgression = (() => {
       const cat = catList.find(c => c.id === item.id);
       const mcSell = cat ? (cat.mcoinSell || Math.max(2, Math.floor((cat.mcoinPrice || 6) * 0.6))) : 3;
       return `
-      <div class="card" style="margin:0;padding:6px 8px;${RUIN_CARD}text-align:left;display:flex;justify-content:space-between;align-items:center;gap:5px">
+      <div class="card" style="margin:0;padding:6px 8px;${PAPER_CARD}text-align:left;display:flex;justify-content:space-between;align-items:center;gap:5px">
         <div style="min-width:0;flex:1">
-          <b style="font-size:11px;color:#f5ebc6;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.name}${item.qty > 1 ? ` ×${item.qty}` : ''}</b>
-          <div style="font-size:9.5px;color:#ffd84a;display:flex;align-items:center;gap:3px">+${mcSell} ${coinIco} M-Coin</div>
+          <b style="font-size:11px;color:#2a180c;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.name}${item.qty > 1 ? ` ×${item.qty}` : ''}</b>
+          <div style="font-size:9.5px;color:#7a4f0d;display:flex;align-items:center;gap:3px;font-weight:700">+${mcSell} ${coinIco} M-Coin</div>
         </div>
         <div style="display:flex;gap:4px;flex-shrink:0">
-          ${['head', 'body', 'accessory'].includes(item.slot) ? `<button class="wood" onclick="EconomyProgression.equipItem('${item.uid}');InfiniteProgression.openShop('bag')" style="font-size:9.5px;padding:2px 7px">Pakai</button>` : ''}
+          ${['head', 'body', 'accessory'].includes(item.slot) ? `<button class="wood" onclick="EconomyProgression.equipItem('${item.uid}');InfiniteProgression.openShop('bag')" style="font-size:9.5px;padding:2px 7px;background:#234975!important;border-color:#152c47!important;color:#fff7de!important">Pakai</button>` : ''}
           <button class="wood" onclick="EconomyProgression.sellItem('${item.uid}',{currency:'mcoin'});InfiniteProgression.openShop('bag')" style="font-size:9.5px;padding:2px 7px">Jual</button>
         </div>
       </div>
-    `;}).join('') : '<div style="grid-column:1/-1;padding:18px;font-size:11px;color:#b8c7c4">Tas masih kosong. Beli relik pada tab Toko dengan M-Coin.</div>';
+    `;}).join('') : '<div style="grid-column:1/-1;padding:18px;font-size:11px;color:#634328">Tas masih kosong. Beli relik pada tab Toko dengan M-Coin.</div>';
 
     const sc = CONFIG.shop;
     const scGap = Number(sc.gridGapPx != null ? sc.gridGapPx : 7);
     return {
       body: `
-        <div style="display:grid;grid-template-columns:${_gridCols(sc.slotCols || 3)};gap:${Math.max(4, scGap - 1)}px;margin-bottom:7px">${slotCards}</div>
-        <div style="display:grid;grid-template-columns:${_gridCols(sc.gridCols || 2)};gap:${Math.max(4, scGap - 1)}px">${bagCards}</div>
+        <div data-ui-el="shop.slotGrid" style="display:grid;grid-template-columns:${_gridCols(sc.slotCols || 3)};gap:${Math.max(4, scGap - 1)}px;margin-bottom:7px">${slotCards}</div>
+        <div data-ui-el="shop.bagGrid" style="display:grid;grid-template-columns:${_gridCols(sc.gridCols || 2)};gap:${Math.max(4, scGap - 1)}px">${bagCards}</div>
       `,
       pager: totalPages > 1
-        ? `<span class="ui-pager"><button class="wood" ${activeBagPage <= 0 ? 'disabled' : ''} onclick="InfiniteProgression.openShop('bag',${activeBagPage - 1})" style="padding:3px 8px">&lt;</button><span>${activeBagPage + 1}/${totalPages}</span><button class="wood" ${activeBagPage >= totalPages - 1 ? 'disabled' : ''} onclick="InfiniteProgression.openShop('bag',${activeBagPage + 1})" style="padding:3px 8px">&gt;</button></span>`
+        ? `<span class="ui-pager" data-ui-el="shop.pager"><button class="wood" ${activeBagPage <= 0 ? 'disabled' : ''} onclick="InfiniteProgression.openShop('bag',${activeBagPage - 1})" style="padding:3px 8px">&lt;</button><span>${activeBagPage + 1}/${totalPages}</span><button class="wood" ${activeBagPage >= totalPages - 1 ? 'disabled' : ''} onclick="InfiniteProgression.openShop('bag',${activeBagPage + 1})" style="padding:3px 8px">&gt;</button></span>`
         : ''
     };
   }
@@ -512,22 +650,22 @@ const InfiniteProgression = (() => {
       const canAfford = (S.mcoin || 0) >= cost;
 
       return `
-        <div style="${RUIN_CARD}padding:7px 8px;text-align:left;display:flex;flex-direction:column;justify-content:space-between">
+        <div style="${PAPER_CARD}padding:7px 8px;text-align:left;display:flex;flex-direction:column;justify-content:space-between">
           <div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
-              <b style="font-size:10.5px;color:#f4d64b">${b.name}</b>
-              <span style="font-size:9.5px;font-weight:bold;color:#1fd0c4">${curLvl}/3</span>
+              <b style="font-size:10.5px;color:#5c2f10">${b.name}</b>
+              <span style="font-size:9.5px;font-weight:bold;color:#234975">${curLvl}/3</span>
             </div>
             ${b.nodes.map((node, i) => `
-              <div style="font-size:9.5px;padding:1.5px 0;color:${i < curLvl ? '#6bcb77' : '#9ab0ad'};line-height:1.25">
-                ${i < curLvl ? _ic('check',9,'#6bcb77') : '○'} <b>${node.name}</b>: ${node.desc}
+              <div style="font-size:9.5px;padding:1.5px 0;color:${i < curLvl ? '#2d633b' : '#634328'};line-height:1.25">
+                ${i < curLvl ? _ic('check',9,'#2d633b') : '○'} <b>${node.name}</b>: ${node.desc}
               </div>
             `).join('')}
           </div>
           <div style="margin-top:5px;text-align:right">
             ${curLvl < 3
-              ? `<button class="wood" ${canAfford ? '' : 'disabled'} onclick="if(typeof EconomyProgression!=='undefined')EconomyProgression.upgradeSkill('${bKey}',{currency:'mcoin'});InfiniteProgression.openShop('skills')" style="font-size:9.5px;padding:2px 7px">Naik (${cost} ${coinIco})</button>`
-              : '<span style="font-size:9.5px;font-weight:bold;color:#1fd0c4">MAKSIMAL</span>'}
+              ? `<button class="wood" ${canAfford ? '' : 'disabled'} onclick="if(typeof EconomyProgression!=='undefined')EconomyProgression.upgradeSkill('${bKey}',{currency:'mcoin'});InfiniteProgression.openShop('skills')" style="font-size:9.5px;padding:2px 7px;${canAfford ? 'background:#2d633b!important;border-color:#1e4528!important;color:#fff7de!important;' : ''}">Naik (${cost} ${coinIco})</button>`
+              : '<span style="font-size:9.5px;font-weight:bold;color:#2d633b">MAKSIMAL</span>'}
           </div>
         </div>
       `;
@@ -535,8 +673,8 @@ const InfiniteProgression = (() => {
 
     const sc = CONFIG.shop;
     return {
-      body: `<div class="bartle-grid-3" style="display:grid;grid-template-columns:${_gridCols(sc.skillCols || 3)};gap:${Number(sc.gridGapPx != null ? sc.gridGapPx : 7)}px">${branchHtml}</div>`,
-      extraFooter: `<button class="wood" onclick="if(typeof EconomyProgression!=='undefined')EconomyProgression.respecSkills({currency:'mcoin'});InfiniteProgression.openShop('skills')" style="font-size:10.5px;padding:4px 10px">Reset Keahlian</button>`
+      body: `<div class="bartle-grid-3" data-ui-el="shop.skillGrid" style="display:grid;grid-template-columns:${_gridCols(sc.skillCols || 3)};gap:${Number(sc.gridGapPx != null ? sc.gridGapPx : 7)}px">${branchHtml}</div>`,
+      extraFooter: `<button class="wood" data-ui-el="shop.resetSkillBtn" onclick="if(typeof EconomyProgression!=='undefined')EconomyProgression.respecSkills({currency:'mcoin'});InfiniteProgression.openShop('skills')" style="font-size:10.5px;padding:4px 10px">Reset Keahlian</button>`
     };
   }
 
@@ -555,7 +693,7 @@ const InfiniteProgression = (() => {
       { id: 'skills', label: 'Pohon Keahlian' }
     ];
     const tabBtns = tabs.map(t => `
-      <button class="wood" onclick="InfiniteProgression.openShop('${t.id}',0)" style="font-size:10.5px;padding:4px 9px;${activeShopTab === t.id ? 'border:1.5px solid #f4d64b!important;color:#f4d64b!important;font-weight:bold;' : 'opacity:0.78;'}">${t.label}</button>
+      <button class="wood" onclick="InfiniteProgression.openShop('${t.id}',0)" style="font-size:10.5px;padding:4px 9px;${activeShopTab === t.id ? 'background:#234975!important;border:2px solid #152c47!important;color:#fff7de!important;font-weight:bold;' : 'opacity:0.86;'}">${t.label}</button>
     `).join('');
     const coinIco = (typeof MathgicIcons !== 'undefined' && MathgicIcons.getMCoinSVG) ? MathgicIcons.getMCoinSVG(13) : _ic('mcoin', 13, '#ffd84a');
 
@@ -563,32 +701,36 @@ const InfiniteProgression = (() => {
       ? renderBagEquipmentTab()
       : (activeShopTab === 'skills' ? renderSkillTreeTab() : renderShopCatalogTab());
 
-    const backHtml = (typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBackButtonHtml)
-      ? ProgressionSystem.getBackButtonHtml() : '';
+    const backHtml = _tagBackBtn((typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBackButtonHtml)
+      ? ProgressionSystem.getBackButtonHtml() : '', 'shop');
     const shopStyle = _panelStyle('shop');
 
-    const html = `
-      <div class="ui-fixed-panel"${shopStyle ? ` style="${shopStyle}"` : ''}>
+    let html = `
+      <div class="ui-fixed-panel" data-ui-el="shop.panel"${shopStyle ? ` style="${shopStyle}"` : ''}>
         <div style="flex-shrink:0;margin-bottom:6px">
-          <h3 class="ui-panel-title" style="margin:0 0 5px;display:inline-flex;align-items:center;justify-content:center;gap:7px">${_ic('relic',16,'#f4d64b')} Toko Relik &amp; Bakat</h3>
+          <h3 class="ui-panel-title" data-ui-el="shop.title" style="margin:0 0 5px;display:inline-flex;align-items:center;justify-content:center;gap:7px;color:#5c2f10">${_ic('relic',16,'#5c2f10')} Toko Relik &amp; Bakat</h3>
           <div style="display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:nowrap">
-            <div style="font-size:11px;font-weight:bold;color:#ffd84a;background:rgba(20,16,6,0.92);border:1.5px solid #f4d64b;padding:3px 8px;border-radius:4px;display:inline-flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums">
+            <div data-ui-el="shop.mcoinBadge" style="font-size:11px;font-weight:bold;color:#ffd84a;background:#3b2415;border:2px solid #8b5e3c;padding:3px 8px;border-radius:0;display:inline-flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums">
               ${coinIco} ${S.mcoin || 0}M
             </div>
-            <div style="font-size:10.5px;font-weight:bold;color:#1fd0c4;background:rgba(4,16,24,0.92);border:1px solid rgba(31,208,196,0.35);padding:3px 8px;border-radius:4px;display:inline-flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums">
-              ${_ic('shard',11,'#1fd0c4')} ${S.mat || 0}
+            <div data-ui-el="shop.shardBadge" style="font-size:10.5px;font-weight:bold;color:#2d633b;background:#e6d2aa;border:2px solid #8b5e3c;padding:3px 8px;border-radius:0;display:inline-flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums">
+              ${_ic('shard',11,'#2d633b')} ${S.mat || 0}
             </div>
-            ${tabBtns}
+            <div data-ui-el="shop.tabBar" style="display:inline-flex;align-items:center;gap:6px">${tabBtns}</div>
           </div>
         </div>
         <div class="ui-fixed-body" style="justify-content:flex-start">
           ${tabRes.body}
         </div>
-        <div class="ui-fixed-footer">${tabRes.pager || ''}${tabRes.extraFooter || ''}${backHtml}<button class="wood" onclick="cl()">Tutup</button></div>
+        <div class="ui-fixed-footer">${tabRes.pager || ''}${tabRes.extraFooter || ''}${backHtml}<button class="wood" data-ui-el="shop.closeBtn" onclick="cl()">Tutup</button></div>
       </div>
     `;
 
-    if (typeof pn === 'function') pn(html);
+    if (typeof FieldWindow !== 'undefined' && FieldWindow.shouldWrap && FieldWindow.shouldWrap('shop')) {
+      html = FieldWindow.wrapHtml('shop', html);
+    }
+
+    _pnShow(html);
   }
 
   // ------------------- EXPLORER: HERO ARCHETYPES & PILLAR HUB -------------------
@@ -607,7 +749,7 @@ const InfiniteProgression = (() => {
         <div class="card" style="${RUIN_CARD}margin:0;padding:${Number(pc.cardPaddingPx != null ? pc.cardPaddingPx : 8) + 2}px;${isSel ? 'border:1.5px solid #1fd0c4;background:rgba(15,48,54,0.85);' : ''}display:flex;flex-direction:column;justify-content:space-between;text-align:center">
           <div>
             <div style="margin:0 auto 5px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(244,214,75,0.4);background:rgba(244,214,75,0.08)">${_ic(a.iconKey, 18, isSel ? '#1fd0c4' : '#f4d64b')}</div>
-            <b style="font-size:12.5px;color:#f4d64b;font-family:'Cinzel',serif">${a.name}</b>
+            <b style="font-size:13.5px;color:#f4d64b;font-family:var(--f-title,'Pixellari',monospace)">${a.name}</b>
             <div style="font-size:10.5px;color:#c6ddd8;margin:5px 0;line-height:1.38">${a.desc}</div>
           </div>
           <div style="margin-top:6px">
@@ -618,7 +760,7 @@ const InfiniteProgression = (() => {
         </div>
       `;
     }).join('');
-    return `<div style="display:grid;grid-template-columns:${_gridCols(pc.archetypeCols || 3)};gap:${Number(pc.gridGapPx != null ? pc.gridGapPx : 7) + 1}px">${cards}</div>`;
+    return `<div data-ui-el="pillarHub.archetypesGrid" style="display:grid;grid-template-columns:${_gridCols(pc.archetypeCols || 3)};gap:${Number(pc.gridGapPx != null ? pc.gridGapPx : 7) + 1}px">${cards}</div>`;
   }
 
   function setArchetype(id) {
@@ -634,21 +776,21 @@ const InfiniteProgression = (() => {
   function openArchetypes() {
     ensureState();
     lastPillarMode = 'standalone';
-    const backHtml = (typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBackButtonHtml)
-      ? ProgressionSystem.getBackButtonHtml() : '';
+    const backHtml = _tagBackBtn((typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBackButtonHtml)
+      ? ProgressionSystem.getBackButtonHtml() : '', 'pillarHub');
     const phStyle = _panelStyle('pillarHub');
 
     const html = `
-      <div class="ui-fixed-panel"${phStyle ? ` style="${phStyle}"` : ''}>
+      <div class="ui-fixed-panel compass-themed-panel" data-ui-el="pillarHub.panel"${phStyle ? ` style="${phStyle}"` : ''}>
         <div style="flex-shrink:0;margin-bottom:6px">
-          <h3 class="ui-panel-title" style="margin:0;display:inline-flex;align-items:center;justify-content:center;gap:8px">${_ic('user', 17, '#f4d64b')} Profesi Cendekiawan</h3>
+          <h3 class="ui-panel-title" data-ui-el="pillarHub.title" style="margin:0;display:inline-flex;align-items:center;justify-content:center;gap:8px">${_ic('user', 17, '#f4d64b')} Profesi Cendekiawan</h3>
         </div>
         <div class="ui-fixed-body" style="justify-content:flex-start">${renderArchetypesBody()}</div>
-        <div class="ui-fixed-footer">${backHtml}<button class="wood" onclick="cl()">Tutup</button></div>
+        <div class="ui-fixed-footer">${backHtml}<button class="wood" data-ui-el="pillarHub.closeBtn" onclick="cl()">Tutup</button></div>
       </div>
     `;
 
-    if (typeof pn === 'function') pn(html);
+    _pnShow(html);
   }
 
   function openPillarHub(tab) {
@@ -660,24 +802,24 @@ const InfiniteProgression = (() => {
       { id: 'archetypes', label: 'Profesi & Arketipe' }
     ];
     const tabBtns = tabs.map(t => `
-      <button class="wood" onclick="InfiniteProgression.openPillarHub('${t.id}')" style="font-size:11px;padding:4px 12px;${activePillarHubTab === t.id ? 'border:1.5px solid #f4d64b!important;color:#f4d64b!important;font-weight:bold;' : 'opacity:0.78;'}">${t.label}</button>
+      <button class="wood" onclick="InfiniteProgression.openPillarHub('${t.id}')" style="font-size:11px;padding:4px 12px;${activePillarHubTab === t.id ? 'border:1.5px solid #f4d64b;color:#f4d64b;font-weight:bold;' : 'opacity:0.78;'}">${t.label}</button>
     `).join('');
     const bodyHtml = activePillarHubTab === 'archetypes' ? renderArchetypesBody() : renderPillarAffinityBody();
-    const backHtml = (typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBackButtonHtml)
-      ? ProgressionSystem.getBackButtonHtml() : '';
+    const backHtml = _tagBackBtn((typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBackButtonHtml)
+      ? ProgressionSystem.getBackButtonHtml() : '', 'pillarHub');
     const phStyle = _panelStyle('pillarHub');
 
     const html = `
-      <div class="ui-fixed-panel"${phStyle ? ` style="${phStyle}"` : ''}>
+      <div class="ui-fixed-panel compass-themed-panel" data-ui-el="pillarHub.panel"${phStyle ? ` style="${phStyle}"` : ''}>
         <div style="flex-shrink:0;margin-bottom:6px">
-          <h3 class="ui-panel-title" style="margin:0 0 5px;display:inline-flex;align-items:center;justify-content:center;gap:8px">${_ic('pillar', 17, '#f4d64b')} Pilar &amp; Profesi Arjuna</h3>
-          <div style="display:flex;justify-content:center;gap:6px">${tabBtns}</div>
+          <h3 class="ui-panel-title" data-ui-el="pillarHub.title" style="margin:0 0 5px;display:inline-flex;align-items:center;justify-content:center;gap:8px">${_ic('pillar', 17, '#f4d64b')} Pilar &amp; Profesi Arjuna</h3>
+          <div data-ui-el="pillarHub.tabBar" style="display:flex;justify-content:center;gap:6px">${tabBtns}</div>
         </div>
         <div class="ui-fixed-body" style="justify-content:flex-start">${bodyHtml}</div>
-        <div class="ui-fixed-footer">${backHtml}<button class="wood" onclick="cl()">Tutup</button></div>
+        <div class="ui-fixed-footer">${backHtml}<button class="wood" data-ui-el="pillarHub.closeBtn" onclick="cl()">Tutup</button></div>
       </div>
     `;
-    if (typeof pn === 'function') pn(html);
+    _pnShow(html);
   }
 
   // ------------------- KILLER: COMBAT STREAK & SPECIAL MENTIONS -------------------
@@ -733,19 +875,19 @@ const InfiniteProgression = (() => {
     const rows = allEntries.slice(0, 8).map((r, idx) => `
       <div style="display:flex;justify-content:space-between;align-items:center;padding:${rPy}px ${rPx}px;margin:0;min-width:0;${r.isPlayer ? 'background:rgba(31,208,196,0.12);border:1.5px solid #1fd0c4;' : RUIN_CARD}border-radius:4px">
         <div style="display:flex;align-items:center;gap:6px;min-width:0;flex:1">
-          <span style="font-weight:800;font-size:11px;color:${idx < 3 ? '#f4d64b' : '#8ab3ae'};width:22px;flex-shrink:0;font-family:'IBM Plex Mono',monospace">#${idx + 1}</span>
+          <span style="font-weight:800;font-size:12px;color:${idx < 3 ? '#f4d64b' : '#8ab3ae'};width:24px;flex-shrink:0;font-family:var(--f-math,'Perfect DOS VGA 437',monospace)">#${idx + 1}</span>
           <div style="text-align:left;min-width:0;flex:1">
             <b style="font-size:11px;color:#f5db67;display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.name} ${r.isPlayer ? _ic('star', 10, '#f4d64b') + ' (ANDA)' : ''}</b>
             <div style="font-size:9.5px;color:#b9c8c5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.title}</div>
           </div>
         </div>
         <div style="text-align:right;flex-shrink:0;margin-left:6px">
-          <div style="font-size:10.5px;font-weight:bold;color:#1fd0c4;font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums">${r.score.toLocaleString()} Pts</div>
+          <div style="font-size:11.5px;font-weight:bold;color:#1fd0c4;font-family:var(--f-math,'Perfect DOS VGA 437',monospace);font-variant-numeric:tabular-nums">${r.score.toLocaleString()} Pts</div>
         </div>
       </div>
     `).join('');
 
-    return `<div style="display:grid;grid-template-columns:${_gridCols(soc.leaderboardCols || 2)};gap:${rGap}px">${rows}</div>`;
+    return `<div data-ui-el="socialHub.leaderboardGrid" style="display:grid;grid-template-columns:${_gridCols(soc.leaderboardCols || 2)};gap:${rGap}px">${rows}</div>`;
   }
 
   function openLeaderboard() {
@@ -755,24 +897,24 @@ const InfiniteProgression = (() => {
     }
     ensureState();
     lastSocialMode = 'standalone';
-    const backHtml = (typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBackButtonHtml)
-      ? ProgressionSystem.getBackButtonHtml() : '';
+    const backHtml = _tagBackBtn((typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBackButtonHtml)
+      ? ProgressionSystem.getBackButtonHtml() : '', 'socialHub');
     const socStyle = _panelStyle('socialHub');
 
     const html = `
-      <div class="ui-fixed-panel"${socStyle ? ` style="${socStyle}"` : ''}>
+      <div class="ui-fixed-panel compass-themed-panel" data-ui-el="socialHub.panel"${socStyle ? ` style="${socStyle}"` : ''}>
         <div style="flex-shrink:0;margin-bottom:6px">
-          <h3 class="ui-panel-title" style="margin:0;display:inline-flex;align-items:center;gap:8px">${_ic('trophy', 17, '#f4d64b')} Papan Peringkat Cendekiawan</h3>
+          <h3 class="ui-panel-title" data-ui-el="socialHub.title" style="margin:0;display:inline-flex;align-items:center;gap:8px">${_ic('trophy', 17, '#f4d64b')} Papan Peringkat Cendekiawan</h3>
         </div>
         <div class="ui-fixed-body" style="justify-content:flex-start">${renderLeaderboardBody()}</div>
         <div class="ui-fixed-footer">
-          <button class="wood" onclick="InfiniteProgression.downloadShareCard()" style="display:inline-flex;align-items:center;gap:5px">${_ic('scroll', 13, '#f4d64b')} Unduh Kartu Prestasi</button>
-          ${backHtml}<button class="wood" onclick="cl()">Tutup</button>
+          <button class="wood" data-ui-el="socialHub.shareCardBtn" onclick="InfiniteProgression.downloadShareCard()" style="display:inline-flex;align-items:center;gap:5px">${_ic('scroll', 13, '#f4d64b')} Unduh Kartu Prestasi</button>
+          ${backHtml}<button class="wood" data-ui-el="socialHub.closeBtn" onclick="cl()">Tutup</button>
         </div>
       </div>
     `;
 
-    if (typeof pn === 'function') pn(html);
+    _pnShow(html);
   }
 
   function downloadShareCard() {
@@ -806,7 +948,7 @@ const InfiniteProgression = (() => {
       const isEquipped = curTitle === t.name;
       return `
         <div class="card" style="${RUIN_CARD}margin:0;padding:10px 12px;${isEquipped ? 'border:1.5px solid #f4d64b;background:rgba(244,214,75,0.09);' : ''}text-align:left">
-          <b style="font-size:12px;color:#f5db67;font-family:'Cinzel',serif">${t.name}</b>
+          <b style="font-size:13px;color:#f5db67;font-family:var(--f-title,'Pixellari',monospace)">${t.name}</b>
           <div style="font-size:10px;color:#b9c8c5;margin:4px 0 8px">${t.req}</div>
           <div>
             ${isEquipped
@@ -817,7 +959,7 @@ const InfiniteProgression = (() => {
       `;
     }).join('');
     const soc = CONFIG.socialHub;
-    return `<div style="display:grid;grid-template-columns:${_gridCols(soc.titlesCols || 2)};gap:${Math.max(4, Number(soc.rowGapPx != null ? soc.rowGapPx : 4) + 4)}px">${cards}</div>`;
+    return `<div data-ui-el="socialHub.titlesGrid" style="display:grid;grid-template-columns:${_gridCols(soc.titlesCols || 2)};gap:${Math.max(4, Number(soc.rowGapPx != null ? soc.rowGapPx : 4) + 4)}px">${cards}</div>`;
   }
 
   function openTitles() {
@@ -827,21 +969,21 @@ const InfiniteProgression = (() => {
     }
     ensureState();
     lastSocialMode = 'standalone';
-    const backHtml = (typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBackButtonHtml)
-      ? ProgressionSystem.getBackButtonHtml() : '';
+    const backHtml = _tagBackBtn((typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBackButtonHtml)
+      ? ProgressionSystem.getBackButtonHtml() : '', 'socialHub');
     const socStyle = _panelStyle('socialHub');
 
     const html = `
-      <div class="ui-fixed-panel"${socStyle ? ` style="${socStyle}"` : ''}>
+      <div class="ui-fixed-panel compass-themed-panel" data-ui-el="socialHub.panel"${socStyle ? ` style="${socStyle}"` : ''}>
         <div style="flex-shrink:0;margin-bottom:6px">
-          <h3 class="ui-panel-title" style="margin:0;display:inline-flex;align-items:center;gap:8px">${_ic('medal', 17, '#f4d64b')} Gelar Kehormatan Cendekiawan</h3>
+          <h3 class="ui-panel-title" data-ui-el="socialHub.title" style="margin:0;display:inline-flex;align-items:center;gap:8px">${_ic('medal', 17, '#f4d64b')} Gelar Kehormatan Cendekiawan</h3>
         </div>
         <div class="ui-fixed-body" style="justify-content:flex-start">${renderTitlesBody()}</div>
-        <div class="ui-fixed-footer">${backHtml}<button class="wood" onclick="cl()">Tutup</button></div>
+        <div class="ui-fixed-footer">${backHtml}<button class="wood" data-ui-el="socialHub.closeBtn" onclick="cl()">Tutup</button></div>
       </div>
     `;
 
-    if (typeof pn === 'function') pn(html);
+    _pnShow(html);
   }
 
   function setTitle(name) {
@@ -876,7 +1018,7 @@ const InfiniteProgression = (() => {
       <div style="${RUIN_CARD}padding:4px 8px;margin-bottom:4px;text-align:left">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1px">
           <div style="display:flex;align-items:center;gap:5px;font-size:10.5px">${_ic(p.avatar || 'user', 12, '#f4d64b')} <b style="color:#f5db67">${p.author}</b> <small style="color:#8ab3ae">(${p.title})</small></div>
-          <small style="color:#789592;font-size:9.5px;font-family:'IBM Plex Mono',monospace">${p.date}</small>
+          <small style="color:#789592;font-size:10px;font-family:var(--f-math,'Perfect DOS VGA 437',monospace)">${p.date}</small>
         </div>
         <p style="font-size:10px;color:#e9dfc7;margin:1px 0 3px;line-height:1.25">${p.content}</p>
         <div style="display:flex;justify-content:space-between;align-items:center">
@@ -892,14 +1034,14 @@ const InfiniteProgression = (() => {
 
     return {
       body: `
-        <div style="display:flex;gap:6px;margin-bottom:4px">
+        <div data-ui-el="socialHub.hallComposer" style="display:flex;gap:6px;margin-bottom:4px">
           <input type="text" id="player-reflection-input" placeholder="Tulis catatan refleksi..." style="flex:1;padding:3px 8px;font-size:10.5px;background:rgba(2,12,19,0.9);color:#f5db67;border:1px solid rgba(244,214,75,0.4);border-radius:4px" />
           <button class="wood" onclick="const inp=document.getElementById('player-reflection-input');if(inp&&typeof SocialGuild!=='undefined'){SocialGuild.postReflection(inp.value);${reopenCall}}" style="font-size:10px;padding:3px 10px">Kirim</button>
         </div>
-        <div>${postsHtml}</div>
+        <div data-ui-el="socialHub.hallFeed">${postsHtml}</div>
       `,
       pager: totalPages > 1
-        ? `<span class="ui-pager"><button class="wood" ${activeHallPage <= 0 ? 'disabled' : ''} onclick="${navCall(activeHallPage - 1)}" style="padding:3px 8px">&lt;</button><span>${activeHallPage + 1}/${totalPages}</span><button class="wood" ${activeHallPage >= totalPages - 1 ? 'disabled' : ''} onclick="${navCall(activeHallPage + 1)}" style="padding:3px 8px">&gt;</button></span>`
+        ? `<span class="ui-pager" data-ui-el="socialHub.pager"><button class="wood" ${activeHallPage <= 0 ? 'disabled' : ''} onclick="${navCall(activeHallPage - 1)}" style="padding:3px 8px">&lt;</button><span>${activeHallPage + 1}/${totalPages}</span><button class="wood" ${activeHallPage >= totalPages - 1 ? 'disabled' : ''} onclick="${navCall(activeHallPage + 1)}" style="padding:3px 8px">&gt;</button></span>`
         : ''
     };
   }
@@ -908,21 +1050,21 @@ const InfiniteProgression = (() => {
     ensureState();
     lastSocialMode = 'standalone';
     if (typeof page === 'number') activeHallPage = page;
-    const backHtml = (typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBackButtonHtml)
-      ? ProgressionSystem.getBackButtonHtml() : '';
+    const backHtml = _tagBackBtn((typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBackButtonHtml)
+      ? ProgressionSystem.getBackButtonHtml() : '', 'socialHub');
     const hallRes = renderClanHallBody();
     const socStyle = _panelStyle('socialHub');
 
     const html = `
-      <div class="ui-fixed-panel"${socStyle ? ` style="${socStyle}"` : ''}>
+      <div class="ui-fixed-panel compass-themed-panel" data-ui-el="socialHub.panel"${socStyle ? ` style="${socStyle}"` : ''}>
         <div style="flex-shrink:0;margin-bottom:6px">
-          <h3 class="ui-panel-title" style="margin:0;display:inline-flex;align-items:center;gap:8px">${_ic('temple', 17, '#f4d64b')} Aula Cendekiawan</h3>
+          <h3 class="ui-panel-title" data-ui-el="socialHub.title" style="margin:0;display:inline-flex;align-items:center;gap:8px">${_ic('temple', 17, '#f4d64b')} Aula Cendekiawan</h3>
         </div>
         <div class="ui-fixed-body" style="justify-content:flex-start">${hallRes.body}</div>
-        <div class="ui-fixed-footer">${hallRes.pager}${backHtml}<button class="wood" onclick="cl()">Tutup</button></div>
+        <div class="ui-fixed-footer">${hallRes.pager}${backHtml}<button class="wood" data-ui-el="socialHub.closeBtn" onclick="cl()">Tutup</button></div>
       </div>
     `;
-    if (typeof pn === 'function') pn(html);
+    _pnShow(html);
   }
 
   function openSocialHub(tab, page) {
@@ -936,14 +1078,14 @@ const InfiniteProgression = (() => {
       { id: 'hall', label: 'Aula Cendekiawan' }
     ];
     const tabBtns = tabs.map(t => `
-      <button class="wood" onclick="InfiniteProgression.openSocialHub('${t.id}',0)" style="font-size:11px;padding:4px 11px;${activeSocialHubTab === t.id ? 'border:1.5px solid #f4d64b!important;color:#f4d64b!important;font-weight:bold;' : 'opacity:0.78;'}">${t.label}</button>
+      <button class="wood" onclick="InfiniteProgression.openSocialHub('${t.id}',0)" style="font-size:11px;padding:4px 11px;${activeSocialHubTab === t.id ? 'border:1.5px solid #f4d64b;color:#f4d64b;font-weight:bold;' : 'opacity:0.78;'}">${t.label}</button>
     `).join('');
 
     let bodyHtml = '';
     let extraFooter = '';
     if (activeSocialHubTab === 'leaderboard') {
       bodyHtml = renderLeaderboardBody();
-      extraFooter = `<button class="wood" onclick="InfiniteProgression.downloadShareCard()" style="display:inline-flex;align-items:center;gap:5px">${_ic('scroll', 13, '#f4d64b')} Unduh Kartu Prestasi</button>`;
+      extraFooter = `<button class="wood" data-ui-el="socialHub.shareCardBtn" onclick="InfiniteProgression.downloadShareCard()" style="display:inline-flex;align-items:center;gap:5px">${_ic('scroll', 13, '#f4d64b')} Unduh Kartu Prestasi</button>`;
     } else if (activeSocialHubTab === 'hall') {
       const hallRes = renderClanHallBody();
       bodyHtml = hallRes.body;
@@ -952,21 +1094,21 @@ const InfiniteProgression = (() => {
       bodyHtml = renderTitlesBody();
     }
 
-    const backHtml = (typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBackButtonHtml)
-      ? ProgressionSystem.getBackButtonHtml() : '';
+    const backHtml = _tagBackBtn((typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBackButtonHtml)
+      ? ProgressionSystem.getBackButtonHtml() : '', 'socialHub');
     const socStyle = _panelStyle('socialHub');
 
     const html = `
-      <div class="ui-fixed-panel"${socStyle ? ` style="${socStyle}"` : ''}>
+      <div class="ui-fixed-panel compass-themed-panel" data-ui-el="socialHub.panel"${socStyle ? ` style="${socStyle}"` : ''}>
         <div style="flex-shrink:0;margin-bottom:6px">
-          <h3 class="ui-panel-title" style="margin:0 0 5px;display:inline-flex;align-items:center;gap:8px">${_ic('medal', 17, '#f4d64b')} Gelar &amp; Peringkat Cendekiawan</h3>
-          <div style="display:flex;justify-content:center;gap:6px;flex-wrap:nowrap">${tabBtns}</div>
+          <h3 class="ui-panel-title" data-ui-el="socialHub.title" style="margin:0 0 5px;display:inline-flex;align-items:center;gap:8px">${_ic('medal', 17, '#f4d64b')} Gelar &amp; Peringkat Cendekiawan</h3>
+          <div data-ui-el="socialHub.tabBar" style="display:flex;justify-content:center;gap:6px;flex-wrap:nowrap">${tabBtns}</div>
         </div>
         <div class="ui-fixed-body" style="justify-content:flex-start">${bodyHtml}</div>
-        <div class="ui-fixed-footer">${extraFooter}${backHtml}<button class="wood" onclick="cl()">Tutup</button></div>
+        <div class="ui-fixed-footer">${extraFooter}${backHtml}<button class="wood" data-ui-el="socialHub.closeBtn" onclick="cl()">Tutup</button></div>
       </div>
     `;
-    if (typeof pn === 'function') pn(html);
+    _pnShow(html);
   }
 
   function launchRematch(guardianId) {
@@ -1008,32 +1150,32 @@ const InfiniteProgression = (() => {
     const listHtml = guardians.map(g => `
       <div style="${RUIN_CARD}padding:${rmPy}px ${rmPx}px;display:flex;justify-content:space-between;align-items:center;gap:6px">
         <div style="text-align:left;min-width:0;flex:1">
-          <b style="font-size:11px;color:#f5db67;font-family:'Cinzel',serif;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${g.name}</b>
+          <b style="font-size:12.5px;color:#f5db67;font-family:var(--f-title,'Pixellari',monospace);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${g.name}</b>
           <div style="font-size:9.5px;color:#b9c8c5;margin-top:1px">${g.title} · HP ${g.baseHp} · ${wins[g.id] || 0}x</div>
         </div>
         <button class="wood" onclick="InfiniteProgression.launchRematch('${g.id}')" style="font-size:10px;padding:3px 9px;flex-shrink:0">Tantang</button>
       </div>
     `).join('');
-    const backHtml = (typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBackButtonHtml)
-      ? ProgressionSystem.getBackButtonHtml() : '';
+    const backHtml = _tagBackBtn((typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getBackButtonHtml)
+      ? ProgressionSystem.getBackButtonHtml() : '', 'rematch');
     const rmStyle = _panelStyle('rematch');
 
     const html = `
-      <div class="ui-fixed-panel"${rmStyle ? ` style="${rmStyle}"` : ''}>
+      <div class="ui-fixed-panel compass-themed-panel" data-ui-el="rematch.panel"${rmStyle ? ` style="${rmStyle}"` : ''}>
         <div style="flex-shrink:0;margin-bottom:5px">
-          <h3 class="ui-panel-title" style="margin:0 0 3px;display:inline-flex;align-items:center;gap:7px">${_ic('crossedSwords', 16, '#f4d64b')} Arena Rematch Guardian</h3>
-          <div style="font-size:10.5px;color:#1fd0c4">Menang Rematch: +5 M-Coin (+2 per pengubah aktif).</div>
+          <h3 class="ui-panel-title" data-ui-el="rematch.title" style="margin:0 0 3px;display:inline-flex;align-items:center;gap:7px">${_ic('crossedSwords', 16, '#f4d64b')} Arena Rematch Guardian</h3>
+          <div data-ui-el="rematch.subtitle" style="font-size:10.5px;color:#1fd0c4">Menang Rematch: +5 M-Coin (+2 per pengubah aktif).</div>
         </div>
         <div class="ui-fixed-body" style="justify-content:flex-start">
-          ${modsHtml ? `<div style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-bottom:7px">${modsHtml}</div>` : ''}
-          <div style="display:grid;grid-template-columns:${_gridCols(rm.gridCols || 2)};gap:${Number(rm.gridGapPx != null ? rm.gridGapPx : 6)}px">
+          ${modsHtml ? `<div data-ui-el="rematch.modifiersRow" style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-bottom:7px">${modsHtml}</div>` : ''}
+          <div data-ui-el="rematch.guardiansGrid" style="display:grid;grid-template-columns:${_gridCols(rm.gridCols || 2)};gap:${Number(rm.gridGapPx != null ? rm.gridGapPx : 6)}px">
             ${listHtml}
           </div>
         </div>
-        <div class="ui-fixed-footer">${backHtml}<button class="wood" onclick="cl()">Tutup</button></div>
+        <div class="ui-fixed-footer">${backHtml}<button class="wood" data-ui-el="rematch.closeBtn" onclick="cl()">Tutup</button></div>
       </div>
     `;
-    if (typeof pn === 'function') pn(html);
+    _pnShow(html);
   }
 
   function openSkillTree() {

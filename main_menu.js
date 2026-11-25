@@ -55,9 +55,147 @@ const MainMenu = (() => {
       staggerMs: 35,
       staggerCap: 8,
     },
+    ELEMENTS: null,
   };
-  if (typeof UILayoutConfig !== 'undefined' && UILayoutConfig.syncTo) {
-    UILayoutConfig.syncTo('mainMenu', CONFIG.layout);
+  const _mkEl = (kind, ov) => (typeof UILayoutConfig !== 'undefined' && UILayoutConfig.makeElementDefaults)
+    ? UILayoutConfig.makeElementDefaults(kind, ov)
+    : Object.assign({ anchor: 'center', x: 0, y: 0, scale: 1, rotation: 0, opacity: 1, visible: true, zIndex: 0 }, ov || {});
+
+  const MM_ALL_SCENES = ['pause_idle', 'pause_sys_audio', 'compass_depth2', 'pause_journal_social', 'pause_relic_shop', 'pause_nav_route', 'title_idle', 'title_depth2'];
+  const MM_PAUSE_SCENES = ['pause_idle', 'pause_sys_audio', 'compass_depth2', 'pause_journal_social', 'pause_relic_shop', 'pause_nav_route'];
+  const MM_TITLE_SCENES = ['title_idle', 'title_depth2'];
+  const MM_SUB_SCENES = ['pause_sys_audio', 'compass_depth2', 'pause_journal_social', 'pause_relic_shop', 'pause_nav_route', 'title_depth2'];
+
+  CONFIG.ELEMENTS = {
+    menuHeader: _mkEl('box', { anchor: 'top-center', zIndex: 10 }),
+    brandMark: _mkEl('badge', { anchor: 'center' }),
+    brandText: _mkEl('text', { anchor: 'center-left' }),
+    quickSfx: _mkEl('button', { anchor: 'center' }),
+    quickBgm: _mkEl('button', { anchor: 'center' }),
+    quickKeys: _mkEl('button', { anchor: 'center' }),
+    pauseCurrency: _mkEl('text', { anchor: 'center-right' }),
+    pauseClose: _mkEl('button', { anchor: 'top-right' }),
+    signalDot: _mkEl('icon', { anchor: 'center' }),
+    signalStatus: _mkEl('text', { anchor: 'center-right' }),
+    camera: _mkEl('box', { anchor: 'center' }),
+    radarSweep: _mkEl('ring', { anchor: 'center' }),
+    constellationOrbit: _mkEl('ring', { anchor: 'center' }),
+    constellationStars: _mkEl('canvas', { anchor: 'center' }),
+    constellationWeb: _mkEl('ring', { anchor: 'center' }),
+    dialOuterCircle: _mkEl('ring', { anchor: 'center' }),
+    dialInnerCircle: _mkEl('ring', { anchor: 'center' }),
+    dialTicks: _mkEl('ring', { anchor: 'center' }),
+    dialDegreeLabels: _mkEl('text', { anchor: 'center' }),
+    outerRing: _mkEl('ring', { anchor: 'center' }),
+    innerRing: _mkEl('ring', { anchor: 'center' }),
+    coordTop: _mkEl('text', { anchor: 'top-center' }),
+    coordBottom: _mkEl('text', { anchor: 'bottom-center' }),
+    needle: _mkEl('needle', { anchor: 'center', zIndex: 2 }),
+    needleNorth: _mkEl('needle', { anchor: 'bottom-center' }),
+    needleSouth: _mkEl('needle', { anchor: 'top-center' }),
+    pivotHub: _mkEl('icon', { anchor: 'center', zIndex: 4 }),
+    centerReadout: _mkEl('box', { anchor: 'center', zIndex: 3 }),
+    readoutIndex: _mkEl('text', { anchor: 'top-center' }),
+    readoutTitle: _mkEl('text', { anchor: 'center' }),
+    readoutSub: _mkEl('text', { anchor: 'bottom-center' }),
+    sector_map: _mkEl('button', { anchor: 'top-center', zIndex: 8 }),
+    sector_journal: _mkEl('button', { anchor: 'center-right', zIndex: 8 }),
+    sectorBadge_journal: _mkEl('badge', { anchor: 'top-right', zIndex: 12 }),
+    sector_codex: _mkEl('button', { anchor: 'bottom-right', zIndex: 8 }),
+    sector_relic: _mkEl('button', { anchor: 'bottom-left', zIndex: 8 }),
+    sector_system: _mkEl('button', { anchor: 'center-left', zIndex: 8 }),
+    title_start: _mkEl('button', { anchor: 'top-center', zIndex: 8 }),
+    title_settings: _mkEl('button', { anchor: 'center-right', zIndex: 8 }),
+    title_credit: _mkEl('button', { anchor: 'bottom-right', zIndex: 8 }),
+    title_import: _mkEl('button', { anchor: 'bottom-left', zIndex: 8 }),
+    title_load: _mkEl('button', { anchor: 'center-left', zIndex: 8 }),
+    subPanel: _mkEl('box', { anchor: 'center', zIndex: 16 }),
+    subBreadcrumb: _mkEl('text', { anchor: 'top-left' }),
+    subRoomTitle: _mkEl('text', { anchor: 'top-left' }),
+    subBtnList: _mkEl('box', { anchor: 'center' }),
+    subLeafBox: _mkEl('box', { anchor: 'center' }),
+    mmInlineHost: _mkEl('box', { anchor: 'center' }),
+    subPrevBtn: _mkEl('button', { anchor: 'bottom-left' }),
+    subBackBtn: _mkEl('button', { anchor: 'bottom-left' }),
+    subRootBtn: _mkEl('button', { anchor: 'bottom-center' }),
+    subGhost: _mkEl('box', { anchor: 'center-left', zIndex: 14 }),
+    subGhostEyebrow: _mkEl('text', { anchor: 'top-left' }),
+    subGhostItems: _mkEl('box', { anchor: 'center' }),
+    menuFooter: _mkEl('box', { anchor: 'bottom-center', zIndex: 10 }),
+    footerLeft: _mkEl('text', { anchor: 'bottom-left' }),
+    footerCenter: _mkEl('text', { anchor: 'bottom-center' }),
+    footerVersion: _mkEl('text', { anchor: 'bottom-right' }),
+  };
+
+  if (typeof UILayoutConfig !== 'undefined') {
+    if (UILayoutConfig.syncTo) UILayoutConfig.syncTo('mainMenu', CONFIG.layout);
+    if (UILayoutConfig.registerModuleElements) {
+      UILayoutConfig.registerModuleElements('mainMenu', CONFIG.ELEMENTS, [
+        { id: 'menuHeader', label: 'Top Header Bar', scenes: MM_ALL_SCENES, kind: 'box' },
+        { id: 'brandMark', label: 'Brand Logo Diamond (M)', scenes: MM_ALL_SCENES, kind: 'badge' },
+        { id: 'brandText', label: 'Brand Title & Subtitle', scenes: MM_ALL_SCENES, kind: 'text' },
+        { id: 'quickSfx', label: 'Quick SFX Toggle', scenes: MM_PAUSE_SCENES, kind: 'button' },
+        { id: 'quickBgm', label: 'Quick BGM Toggle', scenes: MM_PAUSE_SCENES, kind: 'button' },
+        { id: 'quickKeys', label: 'Quick Controls Button', scenes: MM_PAUSE_SCENES, kind: 'button' },
+        { id: 'pauseCurrency', label: 'Continent & M-Coin Strip', scenes: MM_PAUSE_SCENES, kind: 'text' },
+        { id: 'pauseClose', label: 'Kembali [Esc] Button', scenes: MM_PAUSE_SCENES, kind: 'button' },
+        { id: 'signalDot', label: 'Signal Pulse Dot', scenes: MM_TITLE_SCENES, kind: 'icon' },
+        { id: 'signalStatus', label: 'Signal Online Label', scenes: MM_TITLE_SCENES, kind: 'text' },
+        { id: 'camera', label: 'Compass Camera Stage', scenes: MM_ALL_SCENES, kind: 'box' },
+        { id: 'radarSweep', label: 'Radar Sweep Glow', scenes: MM_ALL_SCENES, kind: 'ring', baseTransform: 'translate(-50%, -50%)' },
+        { id: 'constellationOrbit', label: 'Constellation Orbit Ellipses', scenes: MM_ALL_SCENES, kind: 'ring', svgCenter: [200, 200] },
+        { id: 'constellationStars', label: 'Background Starfield Dots', scenes: MM_ALL_SCENES, kind: 'canvas', svgCenter: [200, 200] },
+        { id: 'constellationWeb', label: 'Pentagon Constellation Web', scenes: MM_ALL_SCENES, kind: 'ring', svgCenter: [200, 200] },
+        { id: 'dialOuterCircle', label: 'Degree Dial Outer Ring', scenes: MM_ALL_SCENES, kind: 'ring', svgCenter: [200, 200] },
+        { id: 'dialInnerCircle', label: 'Degree Dial Inner Ring', scenes: MM_ALL_SCENES, kind: 'ring', svgCenter: [200, 200] },
+        { id: 'dialTicks', label: 'Degree Dial Tick Marks', scenes: MM_ALL_SCENES, kind: 'ring', svgCenter: [200, 200] },
+        { id: 'dialDegreeLabels', label: 'Degree Numerals (000-315)', scenes: MM_ALL_SCENES, kind: 'text', svgCenter: [200, 200] },
+        { id: 'outerRing', label: 'Outer Compass Ring Bezel', scenes: MM_ALL_SCENES, kind: 'ring' },
+        { id: 'innerRing', label: 'Inner Dashed Ring', scenes: MM_ALL_SCENES, kind: 'ring' },
+        { id: 'coordTop', label: 'Top Coordinate (N 00)', scenes: MM_ALL_SCENES, kind: 'text', baseTransform: 'translateX(-50%)' },
+        { id: 'coordBottom', label: 'Bottom Coordinate (S 42)', scenes: MM_ALL_SCENES, kind: 'text', baseTransform: 'translateX(-50%)' },
+        { id: 'needle', label: 'Compass Needle Container', scenes: MM_ALL_SCENES, kind: 'needle', baseTransform: 'translate(-50%, -50%)' },
+        { id: 'needleNorth', label: 'Needle North Pointer', scenes: MM_ALL_SCENES, kind: 'needle', baseTransform: 'translateX(-50%)' },
+        { id: 'needleSouth', label: 'Needle South Counterweight', scenes: MM_ALL_SCENES, kind: 'needle', baseTransform: 'translateX(-50%)' },
+        { id: 'pivotHub', label: 'Center Brass Pivot Axle', scenes: MM_ALL_SCENES, kind: 'icon', baseTransform: 'translate(-50%, -50%)' },
+        { id: 'centerReadout', label: 'Center Hub Readout', scenes: MM_ALL_SCENES, kind: 'box', baseTransform: 'translateX(-50%)' },
+        { id: 'readoutIndex', label: 'Center Index Digits', scenes: MM_ALL_SCENES, kind: 'text' },
+        { id: 'readoutTitle', label: 'Center Title Headline', scenes: MM_ALL_SCENES, kind: 'text' },
+        { id: 'readoutSub', label: 'Center Instruction Prompt', scenes: MM_ALL_SCENES, kind: 'text' },
+        { id: 'sector_map', label: '01 Navigasi Button', scenes: MM_PAUSE_SCENES, kind: 'button', baseTransform: 'translate(-50%, -50%)' },
+        { id: 'sector_journal', label: '02 Misi & Prestasi Button', scenes: MM_PAUSE_SCENES, kind: 'button', baseTransform: 'translate(-50%, -50%)' },
+        { id: 'sectorBadge_journal', label: '02 Unclaimed Badge Pill', selector: '[data-mm="radial-menu"] .menu-node[data-id="journal"] .mm-node-badge', scenes: MM_PAUSE_SCENES, kind: 'badge' },
+        { id: 'sector_codex', label: '03 Kodeks Button', scenes: MM_PAUSE_SCENES, kind: 'button', baseTransform: 'translate(-50%, -50%)' },
+        { id: 'sector_relic', label: '04 Perlengkapan Button', scenes: MM_PAUSE_SCENES, kind: 'button', baseTransform: 'translate(-50%, -50%)' },
+        { id: 'sector_system', label: '05 Pengaturan Button', scenes: MM_PAUSE_SCENES, kind: 'button', baseTransform: 'translate(-50%, -50%)' },
+        { id: 'title_start', label: '01 Start Game Button', scenes: MM_TITLE_SCENES, kind: 'button', baseTransform: 'translate(-50%, -50%)' },
+        { id: 'title_settings', label: '02 Settings Button', scenes: MM_TITLE_SCENES, kind: 'button', baseTransform: 'translate(-50%, -50%)' },
+        { id: 'title_credit', label: '03 Credit Button', scenes: MM_TITLE_SCENES, kind: 'button', baseTransform: 'translate(-50%, -50%)' },
+        { id: 'title_import', label: '04 Import Save Button', scenes: MM_TITLE_SCENES, kind: 'button', baseTransform: 'translate(-50%, -50%)' },
+        { id: 'title_load', label: '05 Load Save Button', scenes: MM_TITLE_SCENES, kind: 'button', baseTransform: 'translate(-50%, -50%)' },
+        { id: 'subPanel', label: 'Active Sub-Menu Panel', scenes: MM_SUB_SCENES, kind: 'box', baseTransform: 'translate(-50%, -50%)' },
+        { id: 'subBreadcrumb', label: 'Sub-Menu Breadcrumb', scenes: MM_SUB_SCENES, kind: 'text' },
+        { id: 'subRoomTitle', label: 'Sub-Room Title', scenes: MM_SUB_SCENES, kind: 'text' },
+        { id: 'subBtnList', label: 'Sub-Menu Button List', scenes: MM_SUB_SCENES, kind: 'box' },
+        { id: 'subLeafBox', label: 'Leaf Controls Card', selector: '[data-mm="sub-panel"] .mm-leaf-box', scenes: ['pause_sys_audio', 'compass_depth2', 'title_depth2'], kind: 'box' },
+        { id: 'mmInlineHost', label: 'Inline Embedded Host', scenes: ['pause_nav_route', 'pause_journal_social', 'pause_relic_shop'], kind: 'box' },
+        { id: 'subPrevBtn', label: 'Step Back Arrow [<]', scenes: MM_SUB_SCENES, kind: 'button' },
+        { id: 'subBackBtn', label: 'Kembali [Esc] Button', scenes: MM_SUB_SCENES, kind: 'button' },
+        { id: 'subRootBtn', label: 'Kompas Utama Button', scenes: MM_SUB_SCENES, kind: 'button' },
+        { id: 'subGhost', label: 'Previous-Depth Ghost Column', scenes: MM_SUB_SCENES, kind: 'box', baseTransform: 'translate(-50%, -50%)' },
+        { id: 'subGhostEyebrow', label: 'Ghost Column Parent Title', scenes: MM_SUB_SCENES, kind: 'text' },
+        { id: 'subGhostItems', label: 'Ghost Sibling Options List', scenes: MM_SUB_SCENES, kind: 'box' },
+        { id: 'menuFooter', label: 'Bottom Footer Bar', scenes: MM_ALL_SCENES, kind: 'box' },
+        { id: 'footerLeft', label: 'Footer Left Prompt', scenes: MM_ALL_SCENES, kind: 'text' },
+        { id: 'footerCenter', label: 'Footer Center Hint', scenes: MM_ALL_SCENES, kind: 'text' },
+        { id: 'footerVersion', label: 'Version Readout (V 2.5.00)', scenes: MM_ALL_SCENES, kind: 'text' },
+      ], {
+        label: 'Compass Menu',
+        pasteFile: 'main_menu.js',
+        pasteObject: 'CONFIG.ELEMENTS',
+        groupKey: 'layout'
+      });
+    }
   }
 
   // Exact 5-point polar symmetry (R = 42.5% from 50%,50% center)
@@ -91,7 +229,6 @@ const MainMenu = (() => {
       subs: [
         { id: 'nav_audio_display', label: 'Audio & Display', hasChildren: true },
         { id: 'nav_accessibility', label: 'Accessibility', hasChildren: true },
-        { id: 'nav_wardrobe', label: 'Lemari Arjuna', hasChildren: true },
         { id: 'nav_system', label: 'Sistem & Simpanan', hasChildren: true },
       ],
     },
@@ -156,7 +293,6 @@ const MainMenu = (() => {
       subs: [
         { id: 'open_full_map', label: 'Peta Dunia' },
         { id: 'progression_route', label: 'Jalur Progresi' },
-        { id: 'theta_guide', label: 'Tanya Theta' },
         { id: 'return_island', label: 'Lanjut Bermain' },
       ],
     },
@@ -172,13 +308,12 @@ const MainMenu = (() => {
       subPos: { left: 62, top: 50, align: 'left' },
       subs: [
         { id: 'daily_quests', label: 'Misi & Hadiah Harian', priority: 1 },
-        { id: 'achievements', label: 'Prestasi', priority: 2 },
-        { id: 'social_hub', label: 'Gelar & Peringkat', priority: 3 },
+        { id: 'achievements', label: 'Daftar Prestasi', priority: 2 },
       ],
     },
     {
       id: 'codex',
-      label: 'Kodeks',
+      label: 'Cendekiawan',
       code: '03',
       deg: 144,
       x: 75.0,
@@ -187,14 +322,13 @@ const MainMenu = (() => {
       anchorY: -0.06,
       subPos: { left: 62, top: 52, align: 'left' },
       subs: [
-        { id: 'open_codex', label: 'Kodeks Rumus [C]', priority: 1 },
-        { id: 'mistake_book', label: 'Buku Kesalahan', priority: 2 },
-        { id: 'pillar_hub', label: 'Pilar & Profesi', priority: 3 },
+        { id: 'pillar_hub', label: 'Pilar & Profesi', priority: 1 },
+        { id: 'social_hub', label: 'Gelar, Peringkat & Aula', priority: 2 },
       ],
     },
     {
       id: 'relic',
-      label: 'Perlengkapan',
+      label: 'Tantangan',
       code: '04',
       deg: 216,
       x: 25.0,
@@ -203,9 +337,8 @@ const MainMenu = (() => {
       anchorY: -0.06,
       subPos: { left: 38, top: 52, align: 'right' },
       subs: [
-        { id: 'wardrobe_boutique', label: 'Lemari Arjuna', priority: 1 },
-        { id: 'relic_shop', label: 'Toko Relik & Bakat', priority: 2 },
-        { id: 'boss_rematch', label: 'Arena Rematch', priority: 3 },
+        { id: 'boss_rematch', label: 'Arena Rematch', priority: 1 },
+        { id: 'expedition_records', label: 'Catatan Ekspedisi', priority: 2 },
       ],
     },
     {
@@ -236,7 +369,6 @@ const MainMenu = (() => {
       items: [
         { id: 'nav_audio_display', label: 'Audio & Display', hasChildren: true },
         { id: 'nav_accessibility', label: 'Accessibility', hasChildren: true },
-        { id: 'nav_wardrobe', label: 'Lemari Arjuna', hasChildren: true },
         { id: 'nav_system', label: 'Sistem & Simpanan', hasChildren: true },
       ],
     },
@@ -283,14 +415,6 @@ const MainMenu = (() => {
         { id: 'leaf_keybindings', label: 'Peta Tombol Navigasi', hasChildren: true },
       ],
     },
-    nav_wardrobe: {
-      title: 'Lemari Arjuna',
-      items: [
-        { id: 'leaf_wardrobe_body', label: 'Wujud Putra / Putri', hasChildren: true },
-        { id: 'leaf_wardrobe_hat', label: 'Hiasan Kepala', hasChildren: true },
-        { id: 'leaf_wardrobe_cos', label: 'Busana & Jubah', hasChildren: true },
-      ],
-    },
     nav_system: {
       title: 'Sistem & Simpanan',
       items: [
@@ -314,20 +438,39 @@ const MainMenu = (() => {
   let keyBound = false;
   let needleRafPending = false;
 
-  const EXTRA_BRANCH_NODES = {
-    journal_hub: {
-      title: 'Jurnal Cendekiawan',
-      items: [
-        { id: 'daily_quests', label: 'Misi & Hadiah Harian' },
-        { id: 'pillar_affinity', label: 'Afinitas Pohon' },
-        { id: 'leaderboard', label: 'Papan Peringkat' },
-        { id: 'clan_hall', label: 'Aula Cendekiawan' },
-        { id: 'archetypes', label: 'Profesi & Arketipe' },
-        { id: 'titles', label: 'Gelar Kehormatan' },
-        { id: 'boss_rematch', label: 'Arena Rematch' },
-      ],
-    },
-  };
+  const EXTRA_BRANCH_NODES = {};
+
+  function buildExpeditionRecordsHtml() {
+    const continents = (typeof S !== 'undefined' && S && Array.isArray(S.c)) ? S.c : [];
+    const names = (typeof T !== 'undefined' && T && Array.isArray(T.cn)) ? T.cn : ['Benua 1', 'Benua 2', 'Benua 3', 'Benua 4', 'Benua 5'];
+    const targets = (typeof CF !== 'undefined' && CF && Array.isArray(CF.target)) ? CF.target : [6e4, 1.5e5, 2.5e5, 9e5, 2.4e6];
+    const fmtFn = (typeof fmt === 'function') ? fmt : (n => String(Math.round(Number(n || 0))));
+    const rows = names.map((nm, idx) => {
+      const c = continents[idx] || {};
+      const cleared = Array.isArray(c.cl) ? c.cl.filter(Boolean).length : 0;
+      const pzDone = Array.isArray(c.pz) ? c.pz.length : 0;
+      const best = (Array.isArray(c.best) && c.best.length) ? Math.max(...c.best.map(x => Number(x || 0))) : 0;
+      const pct = Math.min(100, Math.round(((Number(c.cnt || 0)) / (targets[idx] || 1)) * 100));
+      const status = c.act ? 'Pulih' : `${pct}% (${fmtFn(c.cnt || 0)})`;
+      return `<div class="card" style="margin:0;padding:5px 8px;display:flex;justify-content:space-between;align-items:center;gap:6px">
+        <div style="min-width:0;flex:1">
+          <b style="font-size:11px;color:${c.act ? '#FFF2B4' : '#E5CD82'}">${idx + 1}. ${nm}</b>
+          <div style="font-size:9.5px;color:rgb(206 224 236 / 0.78)">Pohon: ${status} · Cendekiawan: ${pzDone}/3 · Tier: ${cleared}/5</div>
+        </div>
+        <span style="font-size:10px;color:#7EC8E3;font-weight:700;white-space:nowrap">Rekor ${best} pt</span>
+      </div>`;
+    }).join('');
+    const hasEnding = typeof S !== 'undefined' && S && (S.seenEnding || S.worldRestored || (continents.length && continents.every(x => x && x.act)));
+    const epilogBtn = hasEnding
+      ? `<button type="button" onclick="MainMenu.closePauseCompass();if(typeof Cutscenes!=='undefined'&&Cutscenes.play)Cutscenes.play('ending',()=>{if(typeof setScr==='function')setScr('world')})" style="margin-top:6px">Putar Epilog Fajar Kelima Pohon</button>`
+      : `<div style="font-size:9.5px;color:rgb(206 224 236 / 0.68);margin-top:4px">Aktifkan kelima Pohon Yggdrasil untuk membuka Epilog Dunia.</div>`;
+    return `<div class="ui-fixed-panel compass-themed-panel" data-ui-el="rematch.panel">
+      <div class="ui-fixed-body" style="justify-content:flex-start;gap:5px">
+        <div style="display:flex;flex-direction:column;gap:4px">${rows}</div>
+        <div style="text-align:center">${epilogBtn}</div>
+      </div>
+    </div>`;
+  }
 
   const INLINE_OPENERS = {
     archive: () => `
@@ -340,24 +483,17 @@ const MainMenu = (() => {
       </div>
     `,
     progression_route: () => { if (typeof ProgressionSystem !== 'undefined') ProgressionSystem.openRouteMap(); },
-    theta_guide: () => { if (typeof ThetaCompanion !== 'undefined') ThetaCompanion.openGuide('mcoin', { fromMenu: true }); },
-    wardrobe_boutique: () => { if (typeof MCoinWardrobe !== 'undefined') MCoinWardrobe.openWardrobe(); },
     daily_quests: () => { if (typeof InfiniteProgression !== 'undefined') InfiniteProgression.openDailyQuests(); },
     social_hub: () => { if (typeof InfiniteProgression !== 'undefined') InfiniteProgression.openSocialHub('titles'); },
     leaderboard: () => { if (typeof InfiniteProgression !== 'undefined') InfiniteProgression.openLeaderboard(); },
     clan_hall: () => { if (typeof InfiniteProgression !== 'undefined') InfiniteProgression.openClanHall(); },
-    open_codex: () => {
-      if (typeof cdx === 'function') cdx();
-      else if (typeof Overlay !== 'undefined' && Overlay.openCodex) Overlay.openCodex();
-    },
     pillar_hub: () => { if (typeof InfiniteProgression !== 'undefined') InfiniteProgression.openPillarHub('affinity'); },
     pillar_affinity: () => { if (typeof InfiniteProgression !== 'undefined') InfiniteProgression.openPillarAffinity(); },
-    mistake_book: () => { if (typeof reviewBook === 'function') reviewBook(); },
     achievements: () => { if (typeof openAchievements === 'function') openAchievements(); },
-    relic_shop: () => { if (typeof InfiniteProgression !== 'undefined') InfiniteProgression.openShop(); },
     archetypes: () => { if (typeof InfiniteProgression !== 'undefined') InfiniteProgression.openArchetypes(); },
     titles: () => { if (typeof InfiniteProgression !== 'undefined') InfiniteProgression.openTitles(); },
     boss_rematch: () => { if (typeof InfiniteProgression !== 'undefined') InfiniteProgression.openRematch(); },
+    expedition_records: () => buildExpeditionRecordsHtml(),
   };
 
   function runInlineOpener(id) {
@@ -458,7 +594,8 @@ const MainMenu = (() => {
   }
 
   function buildDialSvg() {
-    let ticks = '';
+    let tickLines = '';
+    let tickLabels = '';
     for (let d = 0; d < 360; d += 5) {
       const major = d % 45 === 0;
       const mid = d % 15 === 0;
@@ -471,20 +608,21 @@ const MainMenu = (() => {
       const y2 = (200 + Math.sin(rad) * r2).toFixed(1);
       const opacity = major ? '0.52' : (mid ? '0.30' : '0.16');
       const sw = major ? '1.2' : '0.8';
-      ticks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#E5CD82" stroke-opacity="${opacity}" stroke-width="${sw}" />`;
+      tickLines += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#E5CD82" stroke-opacity="${opacity}" stroke-width="${sw}" />`;
 
       if (major) {
         const lr = 116;
         const lx = (200 + Math.cos(rad) * lr).toFixed(1);
         const ly = (200 + Math.sin(rad) * lr).toFixed(1);
         const label = String(d).padStart(3, '0');
-        ticks += `<text x="${lx}" y="${ly}" fill="#E5CD82" fill-opacity="0.48" font-size="8.5" font-family="'IBM Plex Mono', monospace" text-anchor="middle" dominant-baseline="central">${label}</text>`;
+        tickLabels += `<text x="${lx}" y="${ly}" fill="#E5CD82" fill-opacity="0.48" font-size="8.5" font-family="'Perfect DOS VGA 437', monospace" text-anchor="middle" dominant-baseline="central">${label}</text>`;
       }
     }
     return `<svg class="degree-dial" viewBox="0 0 400 400" aria-hidden="true">
-      <circle cx="200" cy="200" r="144" fill="none" stroke="rgba(229, 205, 130, 0.28)" stroke-width="0.9" />
-      <circle cx="200" cy="200" r="128" fill="none" stroke="rgba(126, 200, 227, 0.20)" stroke-width="0.8" />
-      ${ticks}
+      <g data-ui-el="mainMenu.dialOuterCircle"><circle cx="200" cy="200" r="144" fill="none" stroke="rgba(229, 205, 130, 0.28)" stroke-width="0.9" /></g>
+      <g data-ui-el="mainMenu.dialInnerCircle"><circle cx="200" cy="200" r="128" fill="none" stroke="rgba(126, 200, 227, 0.20)" stroke-width="0.8" /></g>
+      <g data-ui-el="mainMenu.dialTicks">${tickLines}</g>
+      <g data-ui-el="mainMenu.dialDegreeLabels">${tickLabels}</g>
     </svg>`;
   }
 
@@ -524,11 +662,13 @@ const MainMenu = (() => {
       stars += `<circle cx="${sx}" cy="${sy}" r="${rad}" fill="${col}" fill-opacity="${op}" />`;
     }
     return `<svg class="constellation-map" viewBox="0 0 400 400" aria-hidden="true">
-      <circle cx="200" cy="200" r="168" fill="none" stroke="rgba(229, 205, 130, 0.16)" stroke-width="0.8" stroke-dasharray="2 6" />
-      <ellipse cx="200" cy="200" rx="146" ry="72" transform="rotate(-18 200 200)" fill="none" stroke="rgba(60, 91, 111, 0.34)" stroke-width="0.7" />
-      <ellipse cx="200" cy="200" rx="146" ry="72" transform="rotate(54 200 200)" fill="none" stroke="rgba(60, 91, 111, 0.28)" stroke-width="0.7" />
-      ${stars}
-      ${web}
+      <g data-ui-el="mainMenu.constellationOrbit">
+        <circle cx="200" cy="200" r="168" fill="none" stroke="rgba(229, 205, 130, 0.16)" stroke-width="0.8" stroke-dasharray="2 6" />
+        <ellipse cx="200" cy="200" rx="146" ry="72" transform="rotate(-18 200 200)" fill="none" stroke="rgba(60, 91, 111, 0.34)" stroke-width="0.7" />
+        <ellipse cx="200" cy="200" rx="146" ry="72" transform="rotate(54 200 200)" fill="none" stroke="rgba(60, 91, 111, 0.28)" stroke-width="0.7" />
+      </g>
+      <g data-ui-el="mainMenu.constellationStars">${stars}</g>
+      <g data-ui-el="mainMenu.constellationWeb">${web}</g>
     </svg>`;
   }
 
@@ -573,7 +713,7 @@ const MainMenu = (() => {
         --mm-pad: 0.25em;
         --mm-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
         color: var(--gold);
-        font-family: "IBM Plex Mono", monospace;
+        font-family: var(--f-vhs, "EAS VHS", monospace);
         font-size-adjust: from-font;
         font-variant-numeric: tabular-nums;
         font-synthesis: none;
@@ -666,7 +806,7 @@ const MainMenu = (() => {
         display: flex;
         align-items: center;
         gap: 0.9em;
-        font-family: "Cinzel", serif;
+        font-family: var(--f-logo, "Cinzel", serif);
         font-kerning: normal;
         font-size: clamp(0.85rem, 2.1cqmin, 1.35rem);
         line-height: 1.1;
@@ -678,8 +818,8 @@ const MainMenu = (() => {
         display: block;
         margin-bottom: 0.25em;
         color: rgb(229 205 130 / 0.65);
-        font: 400 0.45em/1 "IBM Plex Mono", monospace;
-        letter-spacing: 0.34em;
+        font: 400 0.48em/1 var(--f-vhs, "EAS VHS", monospace);
+        letter-spacing: 0.26em;
       }
 
       .brand-mark {
@@ -955,25 +1095,27 @@ const MainMenu = (() => {
 
       .readout-index {
         color: rgb(126 200 227 / 0.85);
-        font-size: clamp(0.45rem, 1.05cqmin, 0.68rem);
-        letter-spacing: 0.3em;
+        font-family: var(--f-arcade, "Press Start 2P", monospace);
+        font-size: clamp(0.42rem, 0.92cqmin, 0.6rem);
+        letter-spacing: 0.2em;
       }
 
       .center-readout strong {
-        margin: 0.2em 0 0.25em;
-        font: 500 clamp(0.95rem, 2.5cqmin, 1.45rem)/1.15 "Cinzel", serif;
+        margin: 0.22em 0 0.28em;
+        font: 500 clamp(0.68rem, 1.48cqmin, 0.94rem)/1.25 var(--f-arcade, "Press Start 2P", monospace);
         font-kerning: normal;
         text-wrap: balance;
-        letter-spacing: 0.14em;
+        letter-spacing: 0.08em;
         text-transform: uppercase;
         color: var(--starlight);
         text-shadow: 0 0.15em 1em oklch(0.14 0.04 254);
       }
 
       .center-readout small {
-        color: rgb(206 224 236 / 0.68);
-        font-size: clamp(0.44rem, 0.95cqmin, 0.62rem);
-        letter-spacing: 0.13em;
+        color: rgb(206 224 236 / 0.72);
+        font-family: var(--f-body, "Pixel Arial 11", monospace);
+        font-size: clamp(0.46rem, 0.95cqmin, 0.62rem);
+        letter-spacing: 0.08em;
         text-transform: uppercase;
       }
 
@@ -993,7 +1135,7 @@ const MainMenu = (() => {
         padding: 1.4% 2%;
         border: 0;
         background: transparent;
-        transform: translate(-50%, -50%) !important;
+        transform: translate(-50%, -50%);
         cursor: pointer;
         text-align: center;
         text-transform: uppercase;
@@ -1007,11 +1149,11 @@ const MainMenu = (() => {
 
       :is(#ov, #mm-pause-overlay) .game-menu .menu-node:hover:not(.menu-node--selected),
       :is(#ov, #mm-pause-overlay) .game-menu .menu-node:focus-visible:not(.menu-node--selected) {
-        transform: translate(-50%, -50%) !important;
+        transform: translate(-50%, -50%);
       }
 
       :is(#ov, #mm-pause-overlay) .game-menu .menu-node:active:not(.menu-node--selected) {
-        transform: translate(-50%, -50%) !important;
+        transform: translate(-50%, -50%);
       }
 
       .menu-node--sector .node-index {
@@ -1039,17 +1181,18 @@ const MainMenu = (() => {
 
       .node-index {
         margin-bottom: 0.35em;
-        color: rgb(126 200 227 / 0.68);
-        font-size: clamp(0.44rem, 0.95cqmin, 0.62rem);
-        letter-spacing: 0.2em;
+        color: rgb(126 200 227 / 0.78);
+        font-family: var(--f-arcade, "Press Start 2P", monospace);
+        font-size: clamp(0.4rem, 0.85cqmin, 0.56rem);
+        letter-spacing: 0.14em;
         transition: color 220ms ease;
       }
 
       .node-label {
         white-space: nowrap;
-        font: 500 clamp(0.65rem, 1.45cqmin, 0.88rem)/1.2 "Cinzel", serif;
+        font: 500 clamp(0.68rem, 1.38cqmin, 0.92rem)/1.2 var(--f-title, "Pixellari", monospace);
         font-kerning: normal;
-        letter-spacing: 0.13em;
+        letter-spacing: 0.08em;
         color: var(--gold);
         text-shadow: 0 0.15em 0.6em oklch(0.14 0.04 254);
         transition: color 220ms ease, text-shadow 220ms ease;
@@ -1170,9 +1313,9 @@ const MainMenu = (() => {
         padding: 0.45em 0.65em;
         border-left: 2px solid var(--border-gold);
         background: linear-gradient(90deg, rgb(21 52 72 / 0.28), transparent);
-        font-family: "Cinzel", serif;
-        font-size: clamp(0.54rem, 1.15cqmin, 0.72rem);
-        letter-spacing: 0.06em;
+        font-family: var(--f-title, "Pixellari", monospace);
+        font-size: clamp(0.6rem, 1.25cqmin, 0.8rem);
+        letter-spacing: 0.05em;
         text-transform: uppercase;
         color: rgb(206 224 236 / 0.74);
         white-space: nowrap;
@@ -1208,8 +1351,9 @@ const MainMenu = (() => {
       .sub-menu-room--center { align-items: center; text-align: center; transform-origin: top center; }
 
       .sub-room-eyebrow {
-        font-size: clamp(0.44rem, 0.96cqmin, 0.63rem);
-        letter-spacing: 0.1em;
+        font-family: var(--f-vhs, "EAS VHS", monospace);
+        font-size: clamp(0.46rem, 1cqmin, 0.65rem);
+        letter-spacing: 0.08em;
         line-height: 1.25;
         text-transform: uppercase;
         text-align: left;
@@ -1224,12 +1368,12 @@ const MainMenu = (() => {
       }
 
       .sub-room-title {
-        font-family: "Cinzel", serif;
+        font-family: var(--f-title, "Pixellari", monospace);
         font-kerning: normal;
         text-wrap: balance;
-        font-size: clamp(0.82rem, 1.8cqmin, 1.08rem);
+        font-size: clamp(0.76rem, 1.56cqmin, 1rem);
         line-height: 1.2;
-        letter-spacing: 0.16em;
+        letter-spacing: 0.08em;
         color: var(--starlight);
         text-transform: uppercase;
         margin: 0;
@@ -1248,15 +1392,15 @@ const MainMenu = (() => {
         align-items: center;
         justify-content: space-between;
         gap: 10px;
-        padding: 0.72em 1.05em !important;
+        padding: 0.52em 0.9em !important;
         border: 0 !important;
         border-left: 2px solid rgb(229 205 130 / 0.5) !important;
         background: linear-gradient(90deg, rgb(21 52 72 / 0.55), rgb(10 25 47 / 0.12)) !important;
-        font-family: "Cinzel", serif !important;
+        font-family: var(--f-title, "Pixellari", monospace) !important;
         font-kerning: normal;
-        font-size: clamp(0.76rem, 1.85cqmin, 1.02rem) !important;
+        font-size: clamp(0.7rem, 1.42cqmin, 0.9rem) !important;
         line-height: 1.2 !important;
-        letter-spacing: 0.14em;
+        letter-spacing: 0.06em;
         text-transform: uppercase;
         text-align: inherit;
         white-space: nowrap;
@@ -1267,8 +1411,45 @@ const MainMenu = (() => {
         transition: border-color 140ms ease, color 140ms ease, background 140ms ease, transform 160ms var(--mm-ease-out);
       }
 
+      .sub-btn-copy {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        min-width: 0;
+      }
+
+      .sub-menu-room--right .sub-btn-copy {
+        align-items: flex-end;
+        text-align: right;
+      }
+
+      .sub-menu-room--center .sub-btn-copy {
+        align-items: center;
+        text-align: center;
+      }
+
+      .sub-btn-title {
+        display: block;
+      }
+
+      .sub-btn-desc {
+        display: block;
+        font-family: var(--f-body, "Pixel Arial 11", monospace);
+        font-size: clamp(0.48rem, 0.96cqmin, 0.62rem);
+        letter-spacing: 0.02em;
+        text-transform: none;
+        color: rgb(206 224 236 / 0.78);
+        font-weight: 400;
+        line-height: 1.25;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+      }
+
       .sub-btn-chev {
-        font-family: "IBM Plex Mono", monospace;
+        font-family: var(--f-math, "Perfect DOS VGA 437", monospace);
         font-size: 0.82em;
         color: var(--cyan);
         opacity: 0.82;
@@ -1380,9 +1561,9 @@ const MainMenu = (() => {
         align-items: center;
         justify-content: space-between;
         gap: 3%;
-        padding: 6px 0;
+        padding: 5px 0;
         border-bottom: 1px solid var(--border-subtle);
-        font-size: clamp(0.7rem, 1.55cqmin, 0.88rem);
+        font-size: clamp(0.62rem, 1.26cqmin, 0.76rem);
         line-height: 1.35;
         color: oklch(0.93 0.012 248);
       }
@@ -1418,8 +1599,8 @@ const MainMenu = (() => {
         border: 1px solid rgb(229 205 130 / 0.52) !important;
         background: rgb(21 52 72 / 0.85) !important;
         color: var(--starlight) !important;
-        font-family: "IBM Plex Mono", monospace !important;
-        font-size: clamp(0.66rem, 1.4cqmin, 0.8rem) !important;
+        font-family: var(--f-math, "Perfect DOS VGA 437", monospace) !important;
+        font-size: clamp(0.66rem, 1.4cqmin, 0.82rem) !important;
         line-height: 1.2 !important;
         letter-spacing: 0.08em;
         text-align: center;
@@ -1551,9 +1732,9 @@ const MainMenu = (() => {
         box-sizing: border-box;
         color: oklch(0.93 0.012 248);
         text-align: left;
-        font-family: "IBM Plex Mono", monospace;
-        font-size: clamp(0.7rem, 1.55cqmin, 0.86rem);
-        line-height: 1.5;
+        font-family: var(--f-body, "Pixel Arial 11", monospace);
+        font-size: clamp(0.64rem, 1.32cqmin, 0.78rem);
+        line-height: 1.45;
       }
 
       .mm-inline-host .ui-panel-title {
@@ -1566,7 +1747,7 @@ const MainMenu = (() => {
       }
 
       .mm-inline-host h3, .mm-inline-host h2 {
-        font-family: "Cinzel", serif;
+        font-family: var(--f-title, "Pixellari", monospace);
         font-kerning: normal;
         text-wrap: balance;
         color: var(--starlight);
@@ -1582,19 +1763,19 @@ const MainMenu = (() => {
         min-height: 0 !important;
         white-space: nowrap !important;
         line-height: 1.2 !important;
-        padding: 4px 10px !important;
+        padding: 4px 10px;
         border: 1px solid var(--border-gold) !important;
         border-radius: calc(var(--mm-r-outer) - var(--mm-pad)) !important;
         background: rgb(21 52 72 / 0.82) !important;
         color: var(--starlight) !important;
-        font-size: 0.92em !important;
+        font-size: 0.92em;
         cursor: pointer;
         margin: 0.2em !important;
         transition: transform 140ms var(--mm-ease-out), border-color 180ms ease;
       }
 
       .mm-inline-host button:active:not(:disabled) {
-        transform: scale(0.96) !important;
+        transform: scale(0.96);
       }
 
       .mm-inline-host .card {
@@ -1629,7 +1810,7 @@ const MainMenu = (() => {
         display: inline-flex !important;
         align-items: center;
         flex-shrink: 0;
-        font-family: "IBM Plex Mono", monospace !important;
+        font-family: var(--f-vhs, "EAS VHS", monospace) !important;
         font-size: clamp(0.55rem, 1.25cqmin, 0.74rem) !important;
         letter-spacing: 0.14em;
         text-transform: uppercase;
@@ -1711,8 +1892,13 @@ const MainMenu = (() => {
         position: absolute;
         width: 1px;
         height: 1px;
+        padding: 0;
+        border: 0;
         overflow: hidden;
         clip: rect(0 0 0 0);
+        clip-path: inset(50%);
+        opacity: 0;
+        pointer-events: none;
         white-space: nowrap;
       }
 
@@ -2144,9 +2330,13 @@ const MainMenu = (() => {
         const targetY = leanY * vh;
         const txPct = ((targetX - dx * zoom) / cw) * 100;
         const tyPct = ((targetY - dy * zoom) / ch) * 100;
-        cam.style.transform = `translate3d(calc(${txPct.toFixed(2)}% + ${ox}px), calc(${tyPct.toFixed(2)}% + ${oy}px), 0) scale(${zoom})`;
+        const camTf = `translate3d(calc(${txPct.toFixed(2)}% + ${ox}px), calc(${tyPct.toFixed(2)}% + ${oy}px), 0) scale(${zoom})`;
+        if (cam.dataset) cam.dataset.uiBaseTransform = camTf;
+        cam.style.transform = camTf;
       } else {
-        cam.style.transform = (ox || oy) ? `translate3d(${ox}px, ${oy}px, 0) scale(1)` : 'translate3d(0%, 0%, 0) scale(1)';
+        const camTf = (ox || oy) ? `translate3d(${ox}px, ${oy}px, 0) scale(1)` : 'translate3d(0%, 0%, 0) scale(1)';
+        if (cam.dataset) cam.dataset.uiBaseTransform = camTf;
+        cam.style.transform = camTf;
       }
     }
 
@@ -2164,6 +2354,9 @@ const MainMenu = (() => {
         btn.classList.toggle('menu-node--selected', Boolean(selectedItem && selectedItem.id === id));
         btn.classList.toggle('menu-node--dim', Boolean(selectedItem && selectedItem.id !== id));
       });
+      if (typeof UILayoutConfig !== 'undefined' && UILayoutConfig.applyElements) {
+        UILayoutConfig.applyElements(sc, { moduleKeys: ['mainMenu'] });
+      }
     }
   }
 
@@ -2263,76 +2456,8 @@ const MainMenu = (() => {
         <div class="mm-ctrl-row"><span>Gerak / Navigasi</span><b style="color:#FFF2B4">WASD / Panah</b></div>
         <div class="mm-ctrl-row"><span>Lari Cepat (Dash)</span><b style="color:#FFF2B4">Shift / Spasi</b></div>
         <div class="mm-ctrl-row"><span>Interaksi NPC &amp; Pohon</span><b style="color:#FFF2B4">Tombol E</b></div>
-        <div class="mm-ctrl-row"><span>Peta Dunia / Kodeks</span><b style="color:#FFF2B4">M / C</b></div>
+        <div class="mm-ctrl-row"><span>Peta / Buku &amp; Tas / Kodeks</span><b style="color:#FFF2B4">M / B / C</b></div>
         <div class="mm-ctrl-row"><span>Kompas Ekspedisi</span><b style="color:#FFF2B4">Esc / P</b></div>
-      </div>`;
-    }
-    if (leafId === 'leaf_wardrobe_body') {
-      const hg = s.heroGender === 'f' ? 'f' : 'm';
-      const hh = s.heroHat || 'none';
-      const hc = s.heroCos || 'none';
-      const previewSvg = (typeof Sprites !== 'undefined' && Sprites.getSVG) ? Sprites.getSVG(hg === 'f' ? 'arjuna_f' : 'arjuna_m', { hat: hh, cos: hc, face: 'f' }, 72) : '';
-      return `<div class="mm-leaf-box">
-        <div class="mm-preview-row">
-          <div class="mm-preview-frame">${previewSvg}</div>
-          <div class="mm-preview-col">
-            <div class="mm-preview-title">Pilih Wujud Arjuna Aksara</div>
-            <div class="mm-btn-grid">
-              <button type="button" class="mm-ctrl-btn ${hg === 'm' ? 'active' : ''}" style="--i:0" onclick="SETTINGS.heroGender='m';saveSettings();${rerenderCall}">Arjuna (Putra)</button>
-              <button type="button" class="mm-ctrl-btn ${hg === 'f' ? 'active' : ''}" style="--i:1" onclick="SETTINGS.heroGender='f';saveSettings();${rerenderCall}">Arjuna (Putri)</button>
-            </div>
-          </div>
-        </div>
-      </div>`;
-    }
-    if (leafId === 'leaf_wardrobe_hat') {
-      const hh = s.heroHat || 'none';
-      const hatLabels = { none: 'Tanpa Topi', fascinator: 'Mahkota Hias', horns: 'Tanduk Kosmik', halo: 'Lingkaran Halo', cap: 'Topi Penjelajah', diver: 'Helm Selam' };
-      const hatKeys = ['none', ...((typeof Sprites !== 'undefined' && Sprites.HATS) ? Object.keys(Sprites.HATS) : ['fascinator', 'horns', 'halo', 'cap', 'diver'])];
-      const bal = (typeof S !== 'undefined' && S) ? (S.mcoin || 0) : 0;
-      const wardUnlocked = !pauseOpen || (typeof ProgressionSystem === 'undefined' || ProgressionSystem.isFeatureUnlocked('wardrobe'));
-      if (!wardUnlocked && typeof ProgressionSystem !== 'undefined') {
-        return ProgressionSystem.renderLockedPreviewHtml('wardrobe');
-      }
-      return `<div class="mm-leaf-box">
-        <div class="mm-ctrl-row"><span>Saldo Belanja: <b style="color:#ffd84a">${bal} M-Coin</b></span><button type="button" class="mm-ctrl-btn" onclick="MainMenu.handleSubAction('wardrobe_boutique')">Butik Lengkap</button></div>
-        <div class="mm-btn-grid">
-          ${hatKeys.map((k, idx) => {
-            const owned = (typeof MCoinWardrobe !== 'undefined' && MCoinWardrobe.isOwned) ? MCoinWardrobe.isOwned('hat', k) : true;
-            const cat = (typeof MCoinWardrobe !== 'undefined' && MCoinWardrobe.getCatalogItem) ? MCoinWardrobe.getCatalogItem('hat', k) : null;
-            const price = cat ? cat.price : 0;
-            const lbl = owned ? (hatLabels[k] || k) : `${hatLabels[k] || k} (${price}M)`;
-            const onclickCode = owned
-              ? `if(typeof MCoinWardrobe!=='undefined'){MCoinWardrobe.equipCosmetic('hat','${k}');}else{SETTINGS.heroHat='${k}';saveSettings();}${rerenderCall}`
-              : `if(typeof MCoinWardrobe!=='undefined'){MCoinWardrobe.buyCosmetic('hat','${k}');}${rerenderCall}`;
-            return `<button type="button" class="mm-ctrl-btn ${hh === k && owned ? 'active' : ''}" style="--i:${idx}" onclick="${onclickCode}">${lbl}</button>`;
-          }).join('')}
-        </div>
-      </div>`;
-    }
-    if (leafId === 'leaf_wardrobe_cos') {
-      const hc = s.heroCos || 'none';
-      const cosKeys = ['none', ...((typeof Sprites !== 'undefined' && Sprites.COS) ? Object.keys(Sprites.COS) : ['peacock', 'diver', 'streetwear', 'devil', 'angel'])];
-      const bal = (typeof S !== 'undefined' && S) ? (S.mcoin || 0) : 0;
-      const wardUnlocked = !pauseOpen || (typeof ProgressionSystem === 'undefined' || ProgressionSystem.isFeatureUnlocked('wardrobe'));
-      if (!wardUnlocked && typeof ProgressionSystem !== 'undefined') {
-        return ProgressionSystem.renderLockedPreviewHtml('wardrobe');
-      }
-      return `<div class="mm-leaf-box">
-        <div class="mm-ctrl-row"><span>Saldo Belanja: <b style="color:#ffd84a">${bal} M-Coin</b></span><button type="button" class="mm-ctrl-btn" onclick="MainMenu.handleSubAction('wardrobe_boutique')">Butik Lengkap</button></div>
-        <div class="mm-btn-grid">
-          ${cosKeys.map((k, idx) => {
-            const owned = (typeof MCoinWardrobe !== 'undefined' && MCoinWardrobe.isOwned) ? MCoinWardrobe.isOwned('cos', k) : true;
-            const cat = (typeof MCoinWardrobe !== 'undefined' && MCoinWardrobe.getCatalogItem) ? MCoinWardrobe.getCatalogItem('cos', k) : null;
-            const baseLabel = k === 'none' ? 'Jubah Bawaan' : ((typeof Sprites !== 'undefined' && Sprites.COS && Sprites.COS[k] && Sprites.COS[k].n) || k);
-            const price = cat ? cat.price : 0;
-            const lbl = owned ? baseLabel : `${baseLabel} (${price}M)`;
-            const onclickCode = owned
-              ? `if(typeof MCoinWardrobe!=='undefined'){MCoinWardrobe.equipCosmetic('cos','${k}');}else{SETTINGS.heroCos='${k}';saveSettings();}${rerenderCall}`
-              : `if(typeof MCoinWardrobe!=='undefined'){MCoinWardrobe.buyCosmetic('cos','${k}');}${rerenderCall}`;
-            return `<button type="button" class="mm-ctrl-btn ${hc === k && owned ? 'active' : ''}" style="--i:${idx}" onclick="${onclickCode}">${lbl}</button>`;
-          }).join('')}
-        </div>
       </div>`;
     }
     if (leafId === 'leaf_perf_mode') {
@@ -2542,7 +2667,7 @@ const MainMenu = (() => {
     ghost.style.left = `${ghostLeft}%`;
     ghost.style.top = `${ghostTop}%`;
     ghost.setAttribute('title', `Kembali ke ${prevLevel.title}`);
-    ghost.innerHTML = `<div class="sub-ghost-eyebrow">${prevLevel.title}</div>${itemsHtml}`;
+    ghost.innerHTML = `<div class="sub-ghost-eyebrow" data-ui-el="mainMenu.subGhostEyebrow">${prevLevel.title}</div><div data-ui-el="mainMenu.subGhostItems" style="display:flex;flex-direction:column;gap:0.7cqh">${itemsHtml}</div>`;
     ghost.onclick = (e) => {
       if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
       const targetItem = (e && e.target && typeof e.target.closest === 'function')
@@ -2559,6 +2684,69 @@ const MainMenu = (() => {
       }
       popSubLevel();
     };
+  }
+
+  function getSubItemSummary(subId) {
+    const s = (typeof SETTINGS !== 'undefined' && SETTINGS) ? SETTINGS : {};
+    const sfxOn = typeof Sfx !== 'undefined' && Sfx.isEnabled ? Sfx.isEnabled() : true;
+    const bgmInfo = (typeof MathgicAudio !== 'undefined' && MathgicAudio.getBgmInfo) ? MathgicAudio.getBgmInfo() : { enabled: true, volume: 0.45 };
+    const bVol = Math.round((bgmInfo.volume != null ? bgmInfo.volume : 0.45) * 100);
+    const activeTrees = (typeof S !== 'undefined' && S && Array.isArray(S.c)) ? S.c.filter(x => x && x.act).length : 0;
+    const curC = (typeof S !== 'undefined' && S && S.cur != null) ? S.cur : 0;
+    const cname = (typeof T !== 'undefined' && T.cn && T.cn[curC]) ? T.cn[curC] : 'Lembah Rasio';
+
+    if (subId === 'continue' || subId === 'resume_local') return hasProgress() ? `${cname} / ${activeTrees}/5 Pohon` : 'Belum ada progres';
+    if (subId === 'new_game') return 'Mulai perjalanan baru';
+    if (subId === 'nav_audio_display') return `SFX ${sfxOn ? 'On' : 'Off'} / ${s.fontPx || 15}px`;
+    if (subId === 'nav_accessibility') return `Minimap ${s.minimap !== 0 ? 'On' : 'Off'}`;
+    if (subId === 'nav_system') return `Render ${s.perfMode === 1 ? 'Hemat' : (s.perfMode === 0 ? 'Tinggi' : 'Auto')}`;
+    if (subId === 'archive') return 'Info & kredit musik';
+    if (subId === 'intro') return 'Putar ulang adegan awal';
+    if (subId === 'choose_file') return 'Muat file save (.json)';
+    if (subId === 'export_save') return 'Unduh cadangan progres';
+    if (subId === 'wipe_local') return 'Hapus data di perangkat';
+    if (subId === 'open_full_map') return `${activeTrees}/5 benua pulih`;
+    if (subId === 'progression_route') {
+      if (typeof ProgressionSystem !== 'undefined' && ProgressionSystem.ROUTE) {
+        const cnt = ProgressionSystem.ROUTE.filter(r => ProgressionSystem.isFeatureUnlocked(r.id)).length;
+        return `${cnt}/${ProgressionSystem.ROUTE.length} fitur terbuka`;
+      }
+      return '8 tahap ekspedisi';
+    }
+    if (subId === 'return_island') return `Tutup kompas ke ${cname}`;
+    if (subId === 'daily_quests') {
+      const done = (typeof S !== 'undefined' && S && S.bartle && S.bartle.questsDone) ? Object.keys(S.bartle.questsDone).length : 0;
+      const days = (typeof S !== 'undefined' && S && S.bartle && S.bartle.streak && S.bartle.streak.days) || 0;
+      return `Streak H-${days} / ${done}/3 selesai`;
+    }
+    if (subId === 'achievements') {
+      const got = (typeof S !== 'undefined' && S && S.ach) ? Object.keys(S.ach).length : 0;
+      const tot = (typeof ACH_LIST !== 'undefined' && Array.isArray(ACH_LIST)) ? ACH_LIST.length : 10;
+      return `${got}/${tot} prestasi`;
+    }
+    if (subId === 'pillar_hub') {
+      const p0 = (typeof S !== 'undefined' && S && S.bartle && S.bartle.affinity && S.bartle.affinity.p0) ? S.bartle.affinity.p0.level : 1;
+      return `Pilar I Lv.${p0} / Arketipe`;
+    }
+    if (subId === 'social_hub') {
+      const title = (typeof S !== 'undefined' && S && S.bartle && S.bartle.titles && S.bartle.titles.active) || 'Pelajar Rasio';
+      return title;
+    }
+    if (subId === 'boss_rematch') {
+      const wins = (typeof S !== 'undefined' && S && S.bartle && S.bartle.rematchWins) ? Object.values(S.bartle.rematchWins).reduce((a, b) => a + Number(b || 0), 0) : 0;
+      return `Duel Penjaga / ${wins}x menang`;
+    }
+    if (subId === 'expedition_records') return `${activeTrees}/5 Pohon & skor terbaik`;
+    if (subId === 'leaf_quick_audio') return `SFX ${sfxOn ? 'On' : 'Off'} / BGM ${bgmInfo.enabled ? bVol + '%' : 'Off'}`;
+    if (subId === 'leaf_quick_controls') return `Keypad: ${s.handMode === 'right' ? 'Kanan' : (s.handMode === 'left' ? 'Kiri' : 'Tengah')}`;
+    if (subId === 'leaf_quick_display') {
+      const fn = (typeof DEV_FONTS !== 'undefined' && typeof curFontIdx !== 'undefined' && DEV_FONTS[curFontIdx]) ? DEV_FONTS[curFontIdx].name.split(' ')[0] : 'Pixel';
+      return `${fn} / ${s.fontPx || 15}px`;
+    }
+    if (subId === 'leaf_quick_gameplay') return `Minimap ${s.minimap !== 0 ? 'On' : 'Off'} / Pembahasan ${s.directExp !== 0 ? 'On' : 'Off'}`;
+    if (subId === 'leaf_quick_data') return 'CSV, tips & reset data';
+    if (subId === 'exit_title') return 'Kembali ke layar awal';
+    return '';
   }
 
   function renderTopStackLevel() {
@@ -2608,7 +2796,7 @@ const MainMenu = (() => {
           return (a.priority || 99) - (b.priority || 99);
         });
       }
-      bodyHtml = itemsToRender.map((sub, idx) => {
+      bodyHtml = `<div class="sub-btn-list" data-ui-el="mainMenu.subBtnList" style="display:flex;flex-direction:column;gap:0.9cqh;width:100%">` + itemsToRender.map((sub, idx) => {
         const disabled = sub.requiresProg && !prog ? 'disabled' : '';
         const featId = (pauseOpen && typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getFeatureIdForMenu)
           ? ProgressionSystem.getFeatureIdForMenu(sub.id) : null;
@@ -2623,24 +2811,28 @@ const MainMenu = (() => {
           : (itemCount > 0 ? `<span class="sub-btn-pill sub-btn-pill--new">+${itemCount}</span>` : '');
         const chev = sub.hasChildren ? `<span class="sub-btn-chev" aria-hidden="true">&gt;</span>` : '';
         const metaHtml = (pill || chev) ? `<span class="sub-btn-meta">${pill}${chev}</span>` : '';
-        return `<button type="button" class="sub-btn${isLocked ? ' sub-btn--locked' : ''}" style="--i:${idx}" data-sub="${sub.id}" ${disabled}><span>${sub.label}</span>${metaHtml}</button>`;
-      }).join('');
+        const summary = isLocked && typeof ProgressionSystem !== 'undefined' && ProgressionSystem.getLockedReason
+          ? ProgressionSystem.getLockedReason(featId)
+          : getSubItemSummary(sub.id);
+        const descHtml = summary ? `<small class="sub-btn-desc">${summary}</small>` : '';
+        return `<button type="button" class="sub-btn${isLocked ? ' sub-btn--locked' : ''}" style="--i:${idx}" data-sub="${sub.id}" ${disabled}><span class="sub-btn-copy"><span class="sub-btn-title">${sub.label}</span>${descHtml}</span>${metaHtml}</button>`;
+      }).join('') + `</div>`;
     } else if (top.type === 'leaf') {
-      bodyHtml = `<div class="sub-room-title">${top.title}</div>${renderLeafHtml(top.leafId)}`;
+      bodyHtml = `<div class="sub-room-title" data-ui-el="mainMenu.subRoomTitle">${top.title}</div>${renderLeafHtml(top.leafId)}`;
     } else if (top.type === 'inline') {
-      bodyHtml = `<div class="sub-room-title">${top.title}</div><div class="mm-inline-host" id="mm-inline-host">${top.html || ''}</div>`;
+      bodyHtml = `<div class="sub-room-title" data-ui-el="mainMenu.subRoomTitle">${top.title}</div><div class="mm-inline-host" id="mm-inline-host" data-ui-el="mainMenu.mmInlineHost">${top.html || ''}</div>`;
     }
 
     const prevTitle = subStack.length > 1 ? subStack[subStack.length - 2].title : 'Kompas Utama';
     const backBtnTitle = `Kembali 1 tingkat ke ${prevTitle} [Esc / Panah Kiri]`;
     const backLabel = subStack.length > 1 ? 'Kembali [Esc]' : 'Kembali ke Kompas [Esc]';
     panel.innerHTML = `
-      <div class="sub-room-eyebrow">${selectedItem.code} \u00b7 Bearing ${String(selectedItem.deg).padStart(3, '0')}\u00b0 \u00b7 ${trail}</div>
+      <div class="sub-room-eyebrow" data-ui-el="mainMenu.subBreadcrumb">${selectedItem.code} \u00b7 Bearing ${String(selectedItem.deg).padStart(3, '0')}\u00b0 \u00b7 ${trail}</div>
       ${bodyHtml}
       <div class="sub-nav-actions">
-        <button type="button" class="sub-back-btn sub-step-btn" data-mm="sub-prev" title="${backBtnTitle}" aria-label="${backBtnTitle}">${renderNavChevronSvg('left')}</button>
-        <button type="button" class="sub-back-btn" data-mm="sub-back"${pauseOpen ? '' : ' id="mm-sub-back"'}>${backLabel}</button>
-        ${subStack.length > 1 ? `<button type="button" class="sub-back-btn" data-mm="sub-root">Kompas Utama</button>` : ''}
+        <button type="button" class="sub-back-btn sub-step-btn" data-mm="sub-prev" data-ui-el="mainMenu.subPrevBtn" title="${backBtnTitle}" aria-label="${backBtnTitle}">${renderNavChevronSvg('left')}</button>
+        <button type="button" class="sub-back-btn" data-mm="sub-back" data-ui-el="mainMenu.subBackBtn"${pauseOpen ? '' : ' id="mm-sub-back"'}>${backLabel}</button>
+        ${subStack.length > 1 ? `<button type="button" class="sub-back-btn" data-mm="sub-root" data-ui-el="mainMenu.subRootBtn">Kompas Utama</button>` : ''}
       </div>
     `;
 
@@ -2648,6 +2840,9 @@ const MainMenu = (() => {
     renderPrevGhostLevel();
     syncUniformButtonWidths(scopeRoot());
     if (pauseOpen) refreshBadgesAndHeader();
+    if (typeof UILayoutConfig !== 'undefined' && UILayoutConfig.applyElements) {
+      UILayoutConfig.applyElements(scopeRoot() || panel, { moduleKeys: ['mainMenu'] });
+    }
 
     const levelKey = `${selectedItem.id}|${top.id || top.leafId || ''}|${subStack.length}`;
     lastAnimatedLevelKey = levelKey;
@@ -2772,6 +2967,9 @@ const MainMenu = (() => {
       host.innerHTML = html;
       syncUniformButtonWidths(scopeRoot());
       if (pauseOpen) refreshBadgesAndHeader();
+      if (typeof UILayoutConfig !== 'undefined' && UILayoutConfig.applyElements) {
+        UILayoutConfig.applyElements(scopeRoot() || host);
+      }
       return true;
     }
     renderTopStackLevel();
@@ -2972,15 +3170,25 @@ const MainMenu = (() => {
         const delta = ((targetAngle - angle + 540) % 360) - 180;
         angle += delta;
 
+        const applyNeedleRot = (nEl) => {
+          if (!nEl) return;
+          const base = `translate(-50%, -50%) rotate(${angle}deg)`;
+          if (nEl.dataset) nEl.dataset.uiBaseTransform = base;
+          nEl.style.transform = base;
+          if (typeof UILayoutConfig !== 'undefined' && UILayoutConfig.applyElement && UILayoutConfig.getElementMeta) {
+            const def = UILayoutConfig.getElementDefaults('mainMenu', 'needle');
+            const meta = UILayoutConfig.getElementMeta('mainMenu', 'needle');
+            if (def && meta) UILayoutConfig.applyElement(nEl, CONFIG.ELEMENTS.needle, def, meta);
+          }
+        };
         const scheduleRaf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : null;
         if (!scheduleRaf) {
-          needle.style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
+          applyNeedleRot(needle);
         } else if (!needleRafPending) {
           needleRafPending = true;
           scheduleRaf(() => {
             needleRafPending = false;
-            const n = mmEl('needle');
-            if (n) n.style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
+            applyNeedleRot(mmEl('needle'));
           });
         }
 
@@ -3120,6 +3328,7 @@ const MainMenu = (() => {
         else {
           const sp = document.createElement('span');
           sp.className = 'mm-node-badge';
+          sp.setAttribute('data-ui-el', `mainMenu.sectorBadge_${id}`);
           sp.textContent = String(secCnt);
           lbl.appendChild(sp);
         }
@@ -3214,6 +3423,14 @@ const MainMenu = (() => {
     if (leafId) handleSubAction(leafId);
   }
 
+  function openPauseToSub(sectorId, subId) {
+    if (!pauseOpen) openPauseCompass();
+    const item = PAUSE_ITEMS.find(m => m.id === sectorId);
+    if (!item) return;
+    openSubMenu(item);
+    if (subId) handleSubAction(subId);
+  }
+
   function buildCompassShellHtml(opts) {
     const isPause = Boolean(opts && opts.isPause);
     const items = isPause ? PAUSE_ITEMS : MENU_ITEMS;
@@ -3224,12 +3441,14 @@ const MainMenu = (() => {
       ? ProgressionSystem.getBadgeBreakdown() : { bySector: {} };
     const nodesHtml = items.map(item => {
       const secCnt = (bd.bySector && bd.bySector[item.id]) || 0;
-      const badge = secCnt > 0 ? `<span class="mm-node-badge">${secCnt}</span>` : '';
+      const badge = secCnt > 0 ? `<span data-ui-el="mainMenu.sectorBadge_${item.id}" class="mm-node-badge">${secCnt}</span>` : '';
+      const elKey = isPause ? `sector_${item.id}` : `title_${item.id}`;
       return `
       <button
         type="button"
         class="menu-node"
         data-id="${item.id}"
+        data-ui-el="mainMenu.${elKey}"
         style="left: ${item.x}%; top: ${item.y}%"
       >
         <span class="node-index">${item.code}</span>
@@ -3249,15 +3468,15 @@ const MainMenu = (() => {
 
     const headerRight = isPause
       ? `<div class="system-state">
-          <button type="button" id="mm-quick-sfx" class="mm-header-btn mm-quick-btn${sfxOn ? ' active' : ''}" onclick="if(typeof Sfx!=='undefined'&&Sfx.toggle)Sfx.toggle();MainMenu.refreshBadgesAndHeader()">SFX: ${sfxOn ? 'On' : 'Off'}</button>
-          <button type="button" id="mm-quick-bgm" class="mm-header-btn mm-quick-btn${bgmInfo.enabled ? ' active' : ''}" onclick="if(typeof MathgicAudio!=='undefined'&&MathgicAudio.toggleBgm)MathgicAudio.toggleBgm();MainMenu.refreshBadgesAndHeader()">BGM: ${bgmInfo.enabled ? 'On' : 'Off'}</button>
-          <button type="button" id="mm-quick-keys" class="mm-header-btn mm-quick-btn" onclick="MainMenu.openQuickSetting('leaf_quick_controls')">Kontrol</button>
-          <span id="mm-pause-currency">${cname} \u00b7 ${mcoinVal} M-Coin \u00b7 ${matVal} Serpihan</span>
-          <button type="button" id="mm-pause-close" class="mm-header-btn">Kembali [Esc]</button>
+          <button type="button" id="mm-quick-sfx" data-ui-el="mainMenu.quickSfx" class="mm-header-btn mm-quick-btn${sfxOn ? ' active' : ''}" onclick="if(typeof Sfx!=='undefined'&&Sfx.toggle)Sfx.toggle();MainMenu.refreshBadgesAndHeader()">SFX: ${sfxOn ? 'On' : 'Off'}</button>
+          <button type="button" id="mm-quick-bgm" data-ui-el="mainMenu.quickBgm" class="mm-header-btn mm-quick-btn${bgmInfo.enabled ? ' active' : ''}" onclick="if(typeof MathgicAudio!=='undefined'&&MathgicAudio.toggleBgm)MathgicAudio.toggleBgm();MainMenu.refreshBadgesAndHeader()">BGM: ${bgmInfo.enabled ? 'On' : 'Off'}</button>
+          <button type="button" id="mm-quick-keys" data-ui-el="mainMenu.quickKeys" class="mm-header-btn mm-quick-btn" onclick="MainMenu.openQuickSetting('leaf_quick_controls')">Kontrol</button>
+          <span id="mm-pause-currency" data-ui-el="mainMenu.pauseCurrency">${cname} \u00b7 ${mcoinVal} M-Coin \u00b7 ${matVal} Serpihan</span>
+          <button type="button" id="mm-pause-close" data-ui-el="mainMenu.pauseClose" class="mm-header-btn">Kembali [Esc]</button>
         </div>`
       : `<div class="system-state">
-          <span class="signal-dot"></span>
-          <span>Constellation Bearing Online</span>
+          <span class="signal-dot" data-ui-el="mainMenu.signalDot"></span>
+          <span data-ui-el="mainMenu.signalStatus">Constellation Bearing Online</span>
           ${isRes && typeof openResearchPidModal === 'function' ? `<button type="button" class="mm-header-btn" onclick="openResearchPidModal()">PID</button>` : ''}
         </div>`;
 
@@ -3265,10 +3484,10 @@ const MainMenu = (() => {
       <main class="game-menu">
         <div class="grain" aria-hidden="true"></div>
 
-        <header class="menu-header">
+        <header class="menu-header" data-ui-el="mainMenu.menuHeader">
           <div class="brand">
-            <span class="brand-mark"><span>M</span></span>
-            <span>
+            <span class="brand-mark" data-ui-el="mainMenu.brandMark"><span>M</span></span>
+            <span data-ui-el="mainMenu.brandText">
               <small>${isPause ? 'Navigasi Ekspedisi' : 'Expedition'}</small>
               Mathgic
             </span>
@@ -3277,28 +3496,28 @@ const MainMenu = (() => {
         </header>
 
         <section${idAttr('viewport')} data-mm="viewport" class="viewport" aria-label="${isPause ? 'In-game compass menu' : 'Main game menu'}">
-          <div${idAttr('camera')} data-mm="camera" class="camera">
+          <div${idAttr('camera')} data-mm="camera" data-ui-el="mainMenu.camera" class="camera">
             <div${idAttr('compass')} data-mm="compass" class="compass-shell">
-              <div class="radar-sweep" aria-hidden="true"></div>
+              <div class="radar-sweep" data-ui-el="mainMenu.radarSweep" aria-hidden="true"></div>
               ${starSvg}
               ${dialSvg}
-              <div class="outer-ring" aria-hidden="true"></div>
-              <div class="inner-ring" aria-hidden="true"></div>
-              <div class="coordinates coordinates--top" aria-hidden="true">N 00°00'00</div>
-              <div class="coordinates coordinates--bottom" aria-hidden="true">S 42°19'08</div>
+              <div class="outer-ring" data-ui-el="mainMenu.outerRing" aria-hidden="true"></div>
+              <div class="inner-ring" data-ui-el="mainMenu.innerRing" aria-hidden="true"></div>
+              <div class="coordinates coordinates--top" data-ui-el="mainMenu.coordTop" aria-hidden="true">N 00°00'00</div>
+              <div class="coordinates coordinates--bottom" data-ui-el="mainMenu.coordBottom" aria-hidden="true">S 42°19'08</div>
 
-              <div${idAttr('needle')} data-mm="needle" class="needle" style="transform: translate(-50%, -50%) rotate(${angle}deg)" aria-hidden="true">
-                <span class="needle-north"></span>
-                <span class="needle-south"></span>
+              <div${idAttr('needle')} data-mm="needle" data-ui-el="mainMenu.needle" data-ui-base-transform="translate(-50%, -50%) rotate(${angle}deg)" class="needle" style="transform: translate(-50%, -50%) rotate(${angle}deg)" aria-hidden="true">
+                <span class="needle-north" data-ui-el="mainMenu.needleNorth"></span>
+                <span class="needle-south" data-ui-el="mainMenu.needleSouth"></span>
               </div>
-              <div class="pivot" aria-hidden="true">
+              <div class="pivot" data-ui-el="mainMenu.pivotHub" aria-hidden="true">
                 <span></span>
               </div>
 
-              <div${idAttr('center-readout')} data-mm="center-readout" class="center-readout" aria-live="polite">
-                <span${idAttr('readout-index')} data-mm="readout-index" class="readout-index">00</span>
-                <strong${idAttr('readout-title')} data-mm="readout-title">${isPause ? 'Kompas Ekspedisi' : 'Main Menu'}</strong>
-                <small${idAttr('readout-sub')} data-mm="readout-sub">${message}</small>
+              <div${idAttr('center-readout')} data-mm="center-readout" data-ui-el="mainMenu.centerReadout" class="center-readout" aria-live="polite">
+                <span${idAttr('readout-index')} data-mm="readout-index" data-ui-el="mainMenu.readoutIndex" class="readout-index">00</span>
+                <strong${idAttr('readout-title')} data-mm="readout-title" data-ui-el="mainMenu.readoutTitle">${isPause ? 'Kompas Ekspedisi' : 'Main Menu'}</strong>
+                <small${idAttr('readout-sub')} data-mm="readout-sub" data-ui-el="mainMenu.readoutSub">${message}</small>
               </div>
 
               <nav${idAttr('radial-menu')} data-mm="radial-menu" class="radial-menu" aria-label="Game options">
@@ -3307,14 +3526,14 @@ const MainMenu = (() => {
             </div>
           </div>
 
-          <div${idAttr('sub-ghost')} data-mm="sub-ghost" class="sub-menu-ghost" aria-hidden="true"></div>
-          <div${idAttr('sub-panel')} data-mm="sub-panel" class="sub-menu-room" aria-live="polite"></div>
+          <div${idAttr('sub-ghost')} data-mm="sub-ghost" data-ui-el="mainMenu.subGhost" class="sub-menu-ghost" aria-hidden="true"></div>
+          <div${idAttr('sub-panel')} data-mm="sub-panel" data-ui-el="mainMenu.subPanel" class="sub-menu-room" aria-live="polite"></div>
         </section>
 
-        <footer class="menu-footer">
-          <span>${isPause ? 'Arahkan kompas ke sektor tujuan' : 'Move pointer to calibrate bearing'}</span>
-          <span class="footer-center">${isPause ? 'Klik sektor untuk sub-menu · Esc tutup' : 'Click sector to open · Esc to close'}</span>
-          <span>V 2.5.00</span>
+        <footer class="menu-footer" data-ui-el="mainMenu.menuFooter">
+          <span data-ui-el="mainMenu.footerLeft">${isPause ? 'Arahkan kompas ke sektor tujuan' : 'Move pointer to calibrate bearing'}</span>
+          <span class="footer-center" data-ui-el="mainMenu.footerCenter">${isPause ? 'Klik sektor untuk sub-menu · Esc tutup' : 'Click sector to open · Esc to close'}</span>
+          <span data-ui-el="mainMenu.footerVersion">V 2.5.00</span>
         </footer>
 
         ${isPause ? '' : '<input id="mm-save-file" class="visually-hidden" type="file" accept=".sav,.json" />'}
@@ -3362,6 +3581,9 @@ const MainMenu = (() => {
     ov.innerHTML = buildCompassShellHtml({ isPause: true });
     ov.style.display = 'flex';
     if (typeof devr === 'function') devr();
+    if (typeof ThetaCompanion !== 'undefined' && ThetaCompanion.refreshDock) {
+      ThetaCompanion.refreshDock();
+    }
     bindCompassNodes(ov);
     applyLayoutConfig();
     observeMenuResize(ov);
@@ -3437,6 +3659,7 @@ const MainMenu = (() => {
     refreshCurrentLevel,
     refreshBadgesAndHeader,
     openQuickSetting,
+    openPauseToSub,
     isInlineViewOpen,
     updateInlineHtml,
     getSubStack,

@@ -21,24 +21,26 @@
         <h3>Theta Stage Preview</h3>
         <span class="dbg-meta" id="stage-readout">Stage: 1024x576</span>
       </div>
+      <div class="dbg-scene-bar">
+        <span class="dbg-scene-lbl">Scene / State</span>
+        <div class="dbg-ctl" id="view-bar"></div>
+      </div>
       <div class="stage-frame" id="stage-frame"><div id="st" class="dbg-stage"></div></div>
-      <div class="dbg-ctl" id="view-bar"></div>
       <div class="dbg-ctl" id="preset-bar"></div>
     </div>
 
     <div class="dbg-card">
       <div class="dbg-head">
-        <h3><code>ThetaCompanion.CONFIG.ui</code></h3>
+        <h3><code>CONFIG.ELEMENTS</code> (Theta)</h3>
         <span class="dbg-toast" id="toast"></span>
       </div>
-      <div class="dbg-tabs" id="tabs"></div>
       <div class="dbg-panel-body" id="panel-body"></div>
       <div class="dbg-ctl" style="border-top:1px solid var(--dbg-line);padding-top:9px">
-        <button class="dbg-btn accent" id="btn-copy">Copy Tab JSON</button>
-        <button class="dbg-btn" id="btn-reset-tab">Reset Tab Defaults</button>
+        <button class="dbg-btn" id="btn-reset-tab">Reset Scene Defaults</button>
         <button class="dbg-btn" id="btn-undo">&#8630; Undo</button>
         <button class="dbg-btn" id="btn-redo">&#8631; Redo</button>
       </div>
+      <div class="dbg-export-box" id="dbg-export-box"></div>
     </div>
   </div>
 
@@ -102,6 +104,7 @@
   UIDebugger.create({
     config: rootCfg,
     defaults: JSON.parse(JSON.stringify(rootCfg)),
+    moduleKeys: ['theta'],
     views: [
       { id: 'dock_expanded', label: 'Dock Expanded' },
       { id: 'dock_minimized', label: 'Dock Minimized' },
@@ -109,35 +112,31 @@
       { id: 'guide_relics', label: 'Guide (Relik)' },
       { id: 'guide_step_only', label: 'Guide (Compact)' }
     ],
-    tabs: [
+    groupControls: [
       {
-        id: 'dock', label: 'Overworld Dock', exportPath: 'theta',
-        groups: [{ title: 'Bottom-Left Theta Dock', fields: [
-          { label: 'Dock Width (px)', path: 'theta.dockWidthPx', min: 180, max: 460, step: 2 },
-          { label: 'Dock Height (px)', path: 'theta.dockHeightPx', min: 44, max: 130, step: 2 },
-          { label: 'Dock Bottom (px)', path: 'theta.dockBottomPx', min: 2, max: 220, step: 2 },
-          { label: 'Dock Left (px)', path: 'theta.dockLeftPx', min: 2, max: 320, step: 2 },
-          { label: 'Dock Scale', path: 'theta.dockScale', min: 0.6, max: 1.5, step: 0.02 },
-          { label: 'Avatar Size (px)', path: 'theta.avatarSizePx', min: 22, max: 72, step: 2 }
-        ]}]
+        title: 'Overworld Theta Dock Multipliers',
+        scenes: ['dock_expanded', 'dock_minimized'],
+        fields: [
+          { label: 'Dock Width (px)', path: 'theta.dockWidthPx', min: 180, max: 460, step: 2, unit: 'px' },
+          { label: 'Dock Height (px)', path: 'theta.dockHeightPx', min: 44, max: 130, step: 2, unit: 'px' },
+          { label: 'Dock Bottom (px)', path: 'theta.dockBottomPx', min: 2, max: 220, step: 2, unit: 'px' },
+          { label: 'Dock Left (px)', path: 'theta.dockLeftPx', min: 2, max: 320, step: 2, unit: 'px' },
+          { label: 'Dock Scale', path: 'theta.dockScale', min: 0.6, max: 1.5, step: 0.02, unit: 'x' },
+          { label: 'Avatar Size (px)', path: 'theta.avatarSizePx', min: 22, max: 72, step: 2, unit: 'px' }
+        ]
       },
       {
-        id: 'guide', label: 'Guide Modal', exportPath: 'theta',
-        groups: [{ title: 'Panduan Theta Panel', fields: [
-          { label: 'Guide Scale', path: 'theta.guideScale', min: 0.5, max: 1.5, step: 0.02 },
-          { label: 'Guide Offset X (px)', path: 'theta.guideOffsetX', min: -300, max: 300, step: 2 },
-          { label: 'Guide Offset Y (px)', path: 'theta.guideOffsetY', min: -250, max: 250, step: 2 },
-          { label: 'Topic Box Height (px)', path: 'theta.topicBoxHeightPx', min: 48, max: 220, step: 4 },
-          { label: 'Font Scale', path: 'theta.fontScale', min: 0.7, max: 1.5, step: 0.05 }
-        ]}]
-      },
-      {
-        id: 'modal', label: 'Outer Frame', exportPath: 'modal',
-        groups: [{ title: 'Outer .ui-fixed-panel Container', fields: [
-          { label: 'Max Width (px)', path: 'modal.maxWidthPx', min: 420, max: 1000, step: 10 },
-          { label: 'Height (px)', path: 'modal.heightPx', min: 260, max: 660, step: 5 },
-          { label: 'Modal Scale', path: 'modal.scale', min: 0.5, max: 1.5, step: 0.02 }
-        ]}]
+        title: 'Panduan Theta Modal Multipliers',
+        scenes: ['guide_mcoin', 'guide_relics', 'guide_step_only'],
+        fields: [
+          { label: 'Guide Scale', path: 'theta.guideScale', min: 0.5, max: 1.5, step: 0.02, unit: 'x' },
+          { label: 'Guide Offset X', path: 'theta.guideOffsetX', min: -300, max: 300, step: 2, unit: 'px' },
+          { label: 'Guide Offset Y', path: 'theta.guideOffsetY', min: -250, max: 250, step: 2, unit: 'px' },
+          { label: 'Topic Box Height', path: 'theta.topicBoxHeightPx', min: 48, max: 220, step: 4, unit: 'px' },
+          { label: 'Font Scale', path: 'theta.fontScale', min: 0.7, max: 1.5, step: 0.05, unit: 'x' },
+          { label: 'Modal Max W (px)', path: 'modal.maxWidthPx', min: 420, max: 1000, step: 10, unit: 'px' },
+          { label: 'Modal Height (px)', path: 'modal.heightPx', min: 260, max: 660, step: 5, unit: 'px' }
+        ]
       }
     ],
     onViewChange: showThetaView,

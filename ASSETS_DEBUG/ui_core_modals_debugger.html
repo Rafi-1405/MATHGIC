@@ -25,24 +25,26 @@
         <h3>Core Modals &amp; Overlay Preview</h3>
         <span class="dbg-meta" id="stage-readout">Stage: 1024x576</span>
       </div>
+      <div class="dbg-scene-bar">
+        <span class="dbg-scene-lbl">Scene / State</span>
+        <div class="dbg-ctl" id="view-bar"></div>
+      </div>
       <div class="stage-frame" id="stage-frame"><div id="st" class="dbg-stage"></div></div>
-      <div class="dbg-ctl" id="view-bar"></div>
       <div class="dbg-ctl" id="preset-bar"></div>
     </div>
 
     <div class="dbg-card">
       <div class="dbg-head">
-        <h3><code>coreModals</code>, <code>modal</code> &amp; <code>Overlay.CONFIG.ui</code></h3>
+        <h3><code>CONFIG.ELEMENTS</code> (Core Modals &amp; Overlay)</h3>
         <span class="dbg-toast" id="toast"></span>
       </div>
-      <div class="dbg-tabs" id="tabs"></div>
       <div class="dbg-panel-body" id="panel-body"></div>
       <div class="dbg-ctl" style="border-top:1px solid var(--dbg-line);padding-top:9px">
-        <button class="dbg-btn accent" id="btn-copy">Copy Tab JSON</button>
-        <button class="dbg-btn" id="btn-reset-tab">Reset Tab Defaults</button>
+        <button class="dbg-btn" id="btn-reset-tab">Reset Scene Defaults</button>
         <button class="dbg-btn" id="btn-undo">&#8630; Undo</button>
         <button class="dbg-btn" id="btn-redo">&#8631; Redo</button>
       </div>
+      <div class="dbg-export-box" id="dbg-export-box"></div>
     </div>
   </div>
 
@@ -80,24 +82,24 @@
     const cm = rootCfg.coreModals;
     if (v === 'settings') {
       const st = UILayoutConfig.buildPanelStyleAttr({ scale: cm.settingsScale, offsetX: cm.settingsOffsetX, offsetY: cm.settingsOffsetY });
-      pn(`<div class="ui-fixed-panel"${st ? ` style="${st}"` : ''}>
-        <h3 class="ui-panel-title" style="margin:0 0 6px;color:#ffd84a">Pengaturan Ekspedisi</h3>
-        <div class="ui-fixed-body" style="gap:6px">
+      pn(`<div class="ui-fixed-panel" data-ui-el="coreModals.modalPanel"${st ? ` style="${st}"` : ''}>
+        <h3 class="ui-panel-title" data-ui-el="coreModals.modalTitle" style="margin:0 0 6px;color:#ffd84a">Pengaturan Ekspedisi</h3>
+        <div class="ui-fixed-body" data-ui-el="coreModals.modalBody" style="gap:6px">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-            <div style="padding:8px 10px;background:rgba(4,16,24,0.86);border:1px solid #1fd0c444;border-radius:6px;text-align:left">
+            <div data-ui-el="coreModals.settingsAudioCard" style="padding:8px 10px;background:rgba(4,16,24,0.86);border:1px solid #1fd0c444;border-radius:6px;text-align:left">
               <b style="font-size:12px;color:#ffd84a">Audio &amp; Suara</b>
               <p style="font-size:10.5px;margin:4px 0 0;color:#d8ece6">SFX Aktif · BGM Volume 45%</p>
             </div>
-            <div style="padding:8px 10px;background:rgba(4,16,24,0.86);border:1px solid #1fd0c444;border-radius:6px;text-align:left">
+            <div data-ui-el="coreModals.settingsDisplayCard" style="padding:8px 10px;background:rgba(4,16,24,0.86);border:1px solid #1fd0c444;border-radius:6px;text-align:left">
               <b style="font-size:12px;color:#ffd84a">Tampilan &amp; Aksesibilitas</b>
               <p style="font-size:10.5px;margin:4px 0 0;color:#d8ece6">Font 15px · Reduce Motion OFF</p>
             </div>
           </div>
-          <div style="padding:8px 10px;background:rgba(4,16,24,0.86);border:1px solid #ffd84a33;border-radius:6px;text-align:left;font-size:11px;color:#e9dfc7">
+          <div data-ui-el="coreModals.settingsKeysCard" style="padding:8px 10px;background:rgba(4,16,24,0.86);border:1px solid #ffd84a33;border-radius:6px;text-align:left;font-size:11px;color:#e9dfc7">
             Pintasan Kontrol: WASD / Panah (Gerak) · Shift (Dash) · E (Interaksi) · H (Kodeks) · Esc (Kompas)
           </div>
         </div>
-        <div class="ui-fixed-footer"><button class="wood" onclick="cl()">Tutup</button></div>
+        <div class="ui-fixed-footer" data-ui-el="coreModals.modalFooter"><button class="wood" onclick="cl()">Tutup</button></div>
       </div>`);
       return;
     }
@@ -110,10 +112,12 @@
           <div><b style="font-size:11.5px;color:#ffd84a">${a.name}</b><div style="font-size:10px;color:#c7ddd8">${a.desc}</div></div>
           <span style="font-size:10px;font-weight:800;color:#ffd84a;white-space:nowrap">+${a.mcoin} M</span>
         </div>`).join('');
-      pn(`<div class="ui-fixed-panel">
-        <h3 class="ui-panel-title" style="margin:0 0 6px;color:#ffd84a">Daftar Prestasi (${list.length}/${(window.ACH_LIST || []).length})</h3>
-        <div class="ui-fixed-body" style="display:grid;grid-template-columns:${cols};gap:${cm.achievementsGapPx || 6}px;align-content:start">${cards}</div>
-        <div class="ui-fixed-footer"><button class="wood">Kembali</button><button class="wood">Lanjut &gt;</button></div>
+      pn(`<div class="ui-fixed-panel" data-ui-el="coreModals.modalPanel">
+        <h3 class="ui-panel-title" data-ui-el="coreModals.modalTitle" style="margin:0 0 6px;color:#ffd84a">Daftar Prestasi (${list.length}/${(window.ACH_LIST || []).length})</h3>
+        <div class="ui-fixed-body" data-ui-el="coreModals.modalBody">
+          <div data-ui-el="coreModals.achievementsGrid" style="display:grid;grid-template-columns:${cols};gap:${cm.achievementsGapPx || 6}px;align-content:start">${cards}</div>
+        </div>
+        <div class="ui-fixed-footer" data-ui-el="coreModals.modalFooter"><button class="wood">Kembali</button><button class="wood">Lanjut &gt;</button></div>
       </div>`);
       return;
     }
@@ -121,10 +125,12 @@
     if (v === 'codex') {
       const n = Math.max(1, Math.min(8, Number(cm.codexPerPage || 4)));
       const items = (window.CS[0] || ['sin θ = y/r', 'cos θ = x/r', 'tan θ = y/x']).concat(['sin²θ + cos²θ = 1', 'sin 30° = 1/2', 'cos 60° = 1/2']).slice(0, n);
-      pn(`<div class="ui-fixed-panel">
-        <h3 class="ui-panel-title" style="margin:0 0 6px;color:#ffd84a">Kodeks Rumus (${items.length}/halaman)</h3>
-        <div class="ui-fixed-body" style="display:flex;flex-direction:column;gap:5px;justify-content:flex-start">${items.map(k => csH(k)).join('')}</div>
-        <div class="ui-fixed-footer"><button class="wood" onclick="cl()">Tutup</button></div>
+      pn(`<div class="ui-fixed-panel" data-ui-el="coreModals.modalPanel">
+        <h3 class="ui-panel-title" data-ui-el="coreModals.modalTitle" style="margin:0 0 6px;color:#ffd84a">Kodeks Rumus (${items.length}/halaman)</h3>
+        <div class="ui-fixed-body" data-ui-el="coreModals.modalBody">
+          <div data-ui-el="coreModals.codexFormulaList" style="display:flex;flex-direction:column;gap:5px;justify-content:flex-start">${items.map(k => csH(k)).join('')}</div>
+        </div>
+        <div class="ui-fixed-footer" data-ui-el="coreModals.modalFooter"><button class="wood" onclick="cl()">Tutup</button></div>
       </div>`);
       return;
     }
@@ -133,16 +139,18 @@
       const n = Math.max(1, Number(cm.reviewPerPage || 2));
       const src = window.reviewSample || window.S.review;
       const items = Array.from({ length: n }, (_, i) => src[i % src.length]);
-      pn(`<div class="ui-fixed-panel">
-        <h3 class="ui-panel-title" style="margin:0 0 6px;color:#ffd84a">Buku Catatan Kesalahan (${n}/hal)</h3>
-        <div class="ui-fixed-body" style="display:flex;flex-direction:column;gap:6px">
-          ${items.map(it => `<div style="padding:7px 9px;background:rgba(4,16,24,0.9);border:1px solid #f4d64b44;border-radius:6px;text-align:left">
-            <b style="font-size:11.5px;color:#ffd84a">${it.q}</b>
-            <div style="font-size:10.5px;color:#ff8a8a;margin-top:2px">Jawaban Anda: ${it.dr} · Kunci: <span style="color:#6bcb77">${it.ans}</span></div>
-            <div style="font-size:10px;color:#d6ece8;margin-top:2px">${it.x}</div>
-          </div>`).join('')}
+      pn(`<div class="ui-fixed-panel" data-ui-el="coreModals.modalPanel">
+        <h3 class="ui-panel-title" data-ui-el="coreModals.modalTitle" style="margin:0 0 6px;color:#ffd84a">Buku Catatan Kesalahan (${n}/hal)</h3>
+        <div class="ui-fixed-body" data-ui-el="coreModals.modalBody">
+          <div data-ui-el="coreModals.reviewCardsList" style="display:flex;flex-direction:column;gap:6px">
+            ${items.map(it => `<div style="padding:7px 9px;background:rgba(4,16,24,0.9);border:1px solid #f4d64b44;border-radius:6px;text-align:left">
+              <b style="font-size:11.5px;color:#ffd84a">${it.q}</b>
+              <div style="font-size:10.5px;color:#ff8a8a;margin-top:2px">Jawaban Anda: ${it.dr} · Kunci: <span style="color:#6bcb77">${it.ans}</span></div>
+              <div style="font-size:10px;color:#d6ece8;margin-top:2px">${it.x}</div>
+            </div>`).join('')}
+          </div>
         </div>
-        <div class="ui-fixed-footer"><button class="wood" onclick="cl()">Tutup</button></div>
+        <div class="ui-fixed-footer" data-ui-el="coreModals.modalFooter"><button class="wood" onclick="cl()">Tutup</button></div>
       </div>`);
       return;
     }
@@ -151,17 +159,17 @@
       const maxW = Number(cm.pillarAltarMaxWidthPx || 840);
       const sc = Number(cm.pillarAltarScale != null ? cm.pillarAltarScale : 1);
       const oy = Number(cm.pillarAltarOffsetY || 0);
-      pn(`<div style="width:min(${maxW}px,100%);margin:0 auto;transform:translateY(${oy}px) scale(${sc});transform-origin:center center;text-align:center">
-        <h3 style="margin:0 0 8px;color:#ffd84a">Altar Pohon Yggdrasil — Lembah Rasio</h3>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left">
+      pn(`<div data-ui-el="coreModals.pillarAltarCard" style="width:min(${maxW}px,100%);margin:0 auto;transform:translateY(${oy}px) scale(${sc});transform-origin:center center;text-align:center">
+        <h3 data-ui-el="coreModals.pillarAltarHeader" style="margin:0 0 8px;color:#ffd84a">Altar Pohon Yggdrasil — Lembah Rasio</h3>
+        <div data-ui-el="coreModals.pillarAltarTools" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left">
           <div style="padding:10px;background:rgba(4,16,24,0.9);border:1px solid #1fd0c455;border-radius:6px">
             <b style="color:#1fd0c4">Resonator Lv.2</b><div style="font-size:11px;color:#d8ece6">Laju Dasar: +12/dtk</div>
           </div>
-          <div style="padding:10px;background:rgba(4,16,24,0.9);border:1px solid #ffd84a55;border-radius:6px">
+          <div data-ui-el="coreModals.pillarAltarWave" style="padding:10px;background:rgba(4,16,24,0.9);border:1px solid #ffd84a55;border-radius:6px">
             <b style="color:#ffd84a">Energi Pohon: 32.40K / 60.00K</b><div style="font-size:11px;color:#d8ece6">Gunakan Serpihan Kristal (50)</div>
           </div>
         </div>
-        <div style="margin-top:10px"><button class="wood">Aktifkan Pohon</button> <button class="wood" onclick="cl()">Tutup</button></div>
+        <div data-ui-el="coreModals.pillarAltarNote" style="margin-top:10px"><button class="wood">Aktifkan Pohon</button> <button class="wood" onclick="cl()">Tutup</button></div>
       </div>`);
       return;
     }
@@ -177,7 +185,7 @@
       const hud = document.getElementById('hud');
       if (hud) {
         hud.style.display = 'flex';
-        hud.innerHTML = `<div class="hud-panel hud-quest" id="dbg-tut-target"><div class="hud-col"><span class="hud-tag">MISI AKTIF</span><span class="hud-quest-title">Gerbang Runtuhan Timur</span></div></div>`;
+        hud.innerHTML = `<div class="hud-panel hud-quest" id="dbg-tut-target" data-ui-el="overworldHud.questPanel"><div class="hud-col" data-ui-el="overworldHud.questText"><span class="hud-tag">MISI AKTIF</span><span class="hud-quest-title">Gerbang Runtuhan Timur</span></div></div>`;
       }
       Overlay.startTutorial({
         id: 'dbg_preview_tut',
@@ -195,6 +203,7 @@
   UIDebugger.create({
     config: rootCfg,
     defaults: JSON.parse(JSON.stringify(rootCfg)),
+    moduleKeys: ['coreModals', 'overlay', 'overworldHud'],
     views: [
       { id: 'settings', label: 'Settings' },
       { id: 'achievements', label: 'Achievements' },
@@ -204,58 +213,72 @@
       { id: 'overlay_card', label: 'Overlay Modal' },
       { id: 'tutorial', label: 'Spotlight Tutorial' }
     ],
-    tabs: [
+    groupControls: [
       {
-        id: 'coreModals', label: 'coreModals', exportPath: 'coreModals',
-        groups: [
-          { title: 'Settings Panel', fields: [
-            { label: 'Settings Scale', path: 'coreModals.settingsScale', min: 0.5, max: 1.5, step: 0.02 },
-            { label: 'Settings Offset X', path: 'coreModals.settingsOffsetX', min: -300, max: 300, step: 2 },
-            { label: 'Settings Offset Y', path: 'coreModals.settingsOffsetY', min: -250, max: 250, step: 2 }
-          ]},
-          { title: 'Achievements, Codex & Review Counts', fields: [
-            { label: 'Achievements Cols', path: 'coreModals.achievementsCols', min: 1, max: 4, step: 1 },
-            { label: 'Achievements Gap (px)', path: 'coreModals.achievementsGapPx', min: 2, max: 20, step: 1 },
-            { label: 'Achievements / Page', path: 'coreModals.achievementsPerPage', min: 2, max: 12, step: 1 },
-            { label: 'Codex Items / Page', path: 'coreModals.codexPerPage', min: 1, max: 8, step: 1 },
-            { label: 'Review Cards / Page', path: 'coreModals.reviewPerPage', min: 1, max: 6, step: 1 }
-          ]},
-          { title: 'Pillar Altar Layout', fields: [
-            { label: 'Altar Max Width (px)', path: 'coreModals.pillarAltarMaxWidthPx', min: 480, max: 1100, step: 10 },
-            { label: 'Altar Scale', path: 'coreModals.pillarAltarScale', min: 0.5, max: 1.5, step: 0.02 },
-            { label: 'Altar Offset Y (px)', path: 'coreModals.pillarAltarOffsetY', min: -220, max: 220, step: 2 }
-          ]}
+        title: 'Settings Panel Multipliers',
+        scenes: ['settings'],
+        fields: [
+          { label: 'Settings Scale', path: 'coreModals.settingsScale', min: 0.5, max: 1.5, step: 0.02, unit: 'x' },
+          { label: 'Settings Offset X', path: 'coreModals.settingsOffsetX', min: -300, max: 300, step: 2, unit: 'px' },
+          { label: 'Settings Offset Y', path: 'coreModals.settingsOffsetY', min: -250, max: 250, step: 2, unit: 'px' }
         ]
       },
       {
-        id: 'overlay', label: 'Overlay.CONFIG.ui', exportPath: 'overlay',
-        groups: [
-          { title: 'Overlay Modal Frame', fields: [
-            { label: 'Modal Max Width (px)', path: 'overlay.modalMaxWidthPx', min: 400, max: 1100, step: 10 },
-            { label: 'Modal Scale', path: 'overlay.modalScale', min: 0.5, max: 1.5, step: 0.02 },
-            { label: 'Modal Offset X (px)', path: 'overlay.modalOffsetX', min: -300, max: 300, step: 2 },
-            { label: 'Modal Offset Y (px)', path: 'overlay.modalOffsetY', min: -250, max: 250, step: 2 }
-          ]},
-          { title: 'Spotlight Tutorial Card & World Map', fields: [
-            { label: 'Tutorial Width (px)', path: 'overlay.tutorialCardWidthPx', min: 260, max: 680, step: 10 },
-            { label: 'Tutorial Offset X', path: 'overlay.tutorialOffsetX', min: -300, max: 300, step: 2 },
-            { label: 'Tutorial Offset Y', path: 'overlay.tutorialOffsetY', min: -250, max: 250, step: 2 },
-            { label: 'Map Topbar Pad Y', path: 'overlay.mapTopbarPadY', min: 2, max: 32, step: 1 },
-            { label: 'Map Topbar Pad X', path: 'overlay.mapTopbarPadX', min: 4, max: 60, step: 2 },
-            { label: 'World Map Max W', path: 'overlay.worldMapMaxWidthPx', min: 640, max: 1400, step: 10 }
-          ]}
+        title: 'Achievements Grid Multipliers',
+        scenes: ['achievements'],
+        fields: [
+          { label: 'Achievements Cols', path: 'coreModals.achievementsCols', min: 1, max: 4, step: 1 },
+          { label: 'Achievements Gap', path: 'coreModals.achievementsGapPx', min: 2, max: 20, step: 1, unit: 'px' },
+          { label: 'Achievements / Pg', path: 'coreModals.achievementsPerPage', min: 2, max: 12, step: 1 }
         ]
       },
       {
-        id: 'modal', label: 'Shared #pn Frame', exportPath: 'modal',
-        groups: [{ title: 'Global Modal Frame', fields: [
-          { label: 'Max Width (px)', path: 'modal.maxWidthPx', min: 420, max: 1000, step: 10 },
-          { label: 'Height (px)', path: 'modal.heightPx', min: 260, max: 660, step: 5 },
-          { label: 'Modal Scale', path: 'modal.scale', min: 0.5, max: 1.5, step: 0.02 },
-          { label: 'Offset X (px)', path: 'modal.offsetX', min: -300, max: 300, step: 2 },
-          { label: 'Offset Y (px)', path: 'modal.offsetY', min: -200, max: 200, step: 2 },
-          { label: 'Font Scale', path: 'modal.fontScale', min: 0.7, max: 1.5, step: 0.05 }
-        ]}]
+        title: 'Codex & Review Page Density',
+        scenes: ['codex', 'review'],
+        fields: [
+          { label: 'Codex Items / Pg', path: 'coreModals.codexPerPage', min: 1, max: 8, step: 1 },
+          { label: 'Review Cards / Pg', path: 'coreModals.reviewPerPage', min: 1, max: 6, step: 1 }
+        ]
+      },
+      {
+        title: 'Pillar Altar Multipliers',
+        scenes: ['pillar'],
+        fields: [
+          { label: 'Altar Max Width', path: 'coreModals.pillarAltarMaxWidthPx', min: 480, max: 1100, step: 10, unit: 'px' },
+          { label: 'Altar Scale', path: 'coreModals.pillarAltarScale', min: 0.5, max: 1.5, step: 0.02, unit: 'x' },
+          { label: 'Altar Offset Y', path: 'coreModals.pillarAltarOffsetY', min: -220, max: 220, step: 2, unit: 'px' }
+        ]
+      },
+      {
+        title: 'Overlay Modal Multipliers',
+        scenes: ['overlay_card'],
+        fields: [
+          { label: 'Modal Max Width', path: 'overlay.modalMaxWidthPx', min: 400, max: 1100, step: 10, unit: 'px' },
+          { label: 'Modal Scale', path: 'overlay.modalScale', min: 0.5, max: 1.5, step: 0.02, unit: 'x' },
+          { label: 'Modal Offset X', path: 'overlay.modalOffsetX', min: -300, max: 300, step: 2, unit: 'px' },
+          { label: 'Modal Offset Y', path: 'overlay.modalOffsetY', min: -250, max: 250, step: 2, unit: 'px' }
+        ]
+      },
+      {
+        title: 'Spotlight Tutorial Multipliers',
+        scenes: ['tutorial'],
+        fields: [
+          { label: 'Tutorial Width', path: 'overlay.tutorialCardWidthPx', min: 260, max: 680, step: 10, unit: 'px' },
+          { label: 'Tutorial Offset X', path: 'overlay.tutorialOffsetX', min: -300, max: 300, step: 2, unit: 'px' },
+          { label: 'Tutorial Offset Y', path: 'overlay.tutorialOffsetY', min: -250, max: 250, step: 2, unit: 'px' }
+        ]
+      },
+      {
+        title: 'Shared #pn Frame Multipliers',
+        scenes: ['settings', 'achievements', 'codex', 'review', 'pillar', 'overlay_card'],
+        fields: [
+          { label: 'Max Width (px)', path: 'modal.maxWidthPx', min: 420, max: 1000, step: 10, unit: 'px' },
+          { label: 'Height (px)', path: 'modal.heightPx', min: 260, max: 660, step: 5, unit: 'px' },
+          { label: 'Modal Scale', path: 'modal.scale', min: 0.5, max: 1.5, step: 0.02, unit: 'x' },
+          { label: 'Offset X (px)', path: 'modal.offsetX', min: -300, max: 300, step: 2, unit: 'px' },
+          { label: 'Offset Y (px)', path: 'modal.offsetY', min: -200, max: 200, step: 2, unit: 'px' },
+          { label: 'Font Scale', path: 'modal.fontScale', min: 0.7, max: 1.5, step: 0.05, unit: 'x' }
+        ]
       }
     ],
     onViewChange: showCoreModalView,

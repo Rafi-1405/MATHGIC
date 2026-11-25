@@ -20,10 +20,68 @@ const ProgressionSystem = (() => {
       toastRightPx: 14,
       toastMaxWidthPx: 360,
       toastScale: 1
-    }
+    },
+    ELEMENTS: null
   };
-  if (typeof UILayoutConfig !== 'undefined' && UILayoutConfig.syncTo) {
-    UILayoutConfig.syncTo('progression', CONFIG.ui);
+  const _mkEl = (kind, ov) => (typeof UILayoutConfig !== 'undefined' && UILayoutConfig.makeElementDefaults)
+    ? UILayoutConfig.makeElementDefaults(kind, ov)
+    : Object.assign({ anchor: 'center', x: 0, y: 0, scale: 1, rotation: 0, opacity: 1, visible: true, zIndex: 0 }, ov || {});
+
+  const PR_ROUTE_SCENES = ['route', 'pause_nav_route'];
+  CONFIG.ELEMENTS = {
+    routePanel: _mkEl('box'),
+    routeTitle: _mkEl('text', { anchor: 'top-left' }),
+    routeCounter: _mkEl('text', { anchor: 'top-right' }),
+    routeProgressBar: _mkEl('bar', { anchor: 'top-center' }),
+    routeGrid: _mkEl('box'),
+    routeBackBtn: _mkEl('button', { anchor: 'bottom-left' }),
+    routeCloseBtn: _mkEl('button', { anchor: 'bottom-right' }),
+    spotlightCard: _mkEl('box'),
+    spotlightKicker: _mkEl('text', { anchor: 'top-left' }),
+    spotlightBadgeIcon: _mkEl('icon'),
+    spotlightTitle: _mkEl('text'),
+    spotlightThetaRow: _mkEl('box'),
+    spotlightPortrait: _mkEl('icon'),
+    spotlightSpeech: _mkEl('text'),
+    spotlightHow: _mkEl('box'),
+    spotlightOpenBtn: _mkEl('button', { anchor: 'bottom-center' }),
+    unlockToastStack: _mkEl('box', { anchor: 'bottom-right', x: 14, y: 56, zIndex: 27 }),
+    unlockToastCard: _mkEl('box', { anchor: 'bottom-right' }),
+    unlockToastIcon: _mkEl('icon'),
+    unlockToastBody: _mkEl('text')
+  };
+
+  if (typeof UILayoutConfig !== 'undefined') {
+    if (UILayoutConfig.syncTo) UILayoutConfig.syncTo('progression', CONFIG.ui);
+    if (UILayoutConfig.registerModuleElements) {
+      UILayoutConfig.registerModuleElements('progression', CONFIG.ELEMENTS, [
+        { id: 'routePanel', label: 'Route Map Panel Frame', scenes: PR_ROUTE_SCENES, kind: 'box' },
+        { id: 'routeTitle', label: 'Jalur Progresi Title', scenes: PR_ROUTE_SCENES, kind: 'text' },
+        { id: 'routeCounter', label: 'Unlocked Counter (X/8)', scenes: PR_ROUTE_SCENES, kind: 'text' },
+        { id: 'routeProgressBar', label: 'Overall Unlock Bar', scenes: PR_ROUTE_SCENES, kind: 'bar' },
+        { id: 'routeGrid', label: '8 Milestones 2-Col Grid', scenes: PR_ROUTE_SCENES, kind: 'box' },
+        { id: 'routeBackBtn', label: 'Route Footer Kembali Button', scenes: PR_ROUTE_SCENES, kind: 'button' },
+        { id: 'routeCloseBtn', label: 'Route Footer Tutup Button', scenes: PR_ROUTE_SCENES, kind: 'button' },
+        { id: 'spotlightCard', label: 'Forced Spotlight Card', scenes: ['spotlight'], kind: 'box' },
+        { id: 'spotlightKicker', label: 'Spotlight Phase Kicker', scenes: ['spotlight'], kind: 'text' },
+        { id: 'spotlightBadgeIcon', label: 'Feature Badge Icon', scenes: ['spotlight'], kind: 'icon' },
+        { id: 'spotlightTitle', label: 'Feature Headline & Req', scenes: ['spotlight'], kind: 'text' },
+        { id: 'spotlightThetaRow', label: 'Theta Pitch Container', scenes: ['spotlight'], kind: 'box' },
+        { id: 'spotlightPortrait', label: 'Theta 68px Portrait', scenes: ['spotlight'], kind: 'icon' },
+        { id: 'spotlightSpeech', label: 'Theta Dialogue Bubble', scenes: ['spotlight'], kind: 'text' },
+        { id: 'spotlightHow', label: 'How Feature Works Banner', scenes: ['spotlight'], kind: 'box' },
+        { id: 'spotlightOpenBtn', label: 'Primary CTA Button', scenes: ['spotlight'], kind: 'button' },
+        { id: 'unlockToastStack', label: 'Bottom-Right Toast Stack', scenes: ['toast'], kind: 'box' },
+        { id: 'unlockToastCard', label: 'Unlock Achievement Toast', scenes: ['toast'], kind: 'box' },
+        { id: 'unlockToastIcon', label: 'Toast Feature Icon', scenes: ['toast'], kind: 'icon' },
+        { id: 'unlockToastBody', label: 'Toast Achievement Text', scenes: ['toast'], kind: 'text' }
+      ], {
+        label: 'Progression & Unlocks',
+        pasteFile: 'updateJS/67_progression_unlocks.js',
+        pasteObject: 'CONFIG.ELEMENTS',
+        groupKey: 'progression'
+      });
+    }
   }
 
   const ROUTE = [
@@ -157,13 +215,8 @@ const ProgressionSystem = (() => {
   ];
 
   const FEATURE_TO_PAUSE_ID = {
-    open_codex: 'codex',
-    mistake_book: 'codex',
     daily_quests: 'daily_quests',
-    wardrobe_boutique: 'wardrobe',
-    nav_wardrobe: 'wardrobe',
     achievements: 'achievements',
-    relic_shop: 'relic_shop',
     pillar_affinity: 'pillar_affinity',
     archetypes: 'pillar_affinity',
     pillar_hub: 'pillar_affinity',
@@ -172,6 +225,20 @@ const ProgressionSystem = (() => {
     clan_hall: 'social_hall',
     social_hub: 'social_hall',
     boss_rematch: 'boss_rematch'
+  };
+
+  const COMPASS_FEATURE_TARGETS = {
+    daily_quests: ['journal', 'daily_quests'],
+    achievements: ['journal', 'achievements'],
+    pillar_affinity: ['codex', 'pillar_hub'],
+    social_hall: ['codex', 'social_hub'],
+    boss_rematch: ['relic', 'boss_rematch']
+  };
+
+  const FIELD_FEATURE_TABS = {
+    codex: 'codex',
+    wardrobe: 'wardrobe',
+    relic_shop: 'shop'
   };
 
   const pendingSpotlights = [];
@@ -236,14 +303,18 @@ const ProgressionSystem = (() => {
     stack.style.transformOrigin = 'bottom right';
     const toastToken = `${feat.id}_${Date.now()}`;
     stack.dataset.toastToken = toastToken;
-    stack.innerHTML = `<div class="unlock-ach-toast" data-feat-id="${feat.id}">
-      <div class="unlock-ach-icon">${_ico(feat.icon, 22, '#f4d64b')}</div>
-      <div class="unlock-ach-body">
+    stack.innerHTML = `<div class="unlock-ach-toast" data-ui-el="progression.unlockToastCard" data-feat-id="${feat.id}">
+      <div class="unlock-ach-icon" data-ui-el="progression.unlockToastIcon">${_ico(feat.icon, 22, '#f4d64b')}</div>
+      <div class="unlock-ach-body" data-ui-el="progression.unlockToastBody">
         <div class="unlock-ach-kicker">FITUR BARU TERBUKA · TAHAP ${feat.order}/8</div>
         <div class="unlock-ach-title">${feat.name}</div>
         <div class="unlock-ach-sub">${feat.summary}</div>
       </div>
     </div>`;
+    stack.setAttribute('data-ui-el', 'progression.unlockToastStack');
+    if (typeof UILayoutConfig !== 'undefined' && UILayoutConfig.applyElements) {
+      UILayoutConfig.applyElements(stack.parentNode || document, { moduleKeys: ['progression'] });
+    }
 
     if (typeof Sfx !== 'undefined' && Sfx.play) Sfx.play('victory');
     const toastEl = stack.querySelector ? stack.querySelector('.unlock-ach-toast') : null;
@@ -291,31 +362,34 @@ const ProgressionSystem = (() => {
     const cardTransform = (Number(u.spotlightOffsetX || 0) !== 0 || Number(u.spotlightOffsetY || 0) !== 0 || (u.spotlightScale != null && Number(u.spotlightScale) !== 1))
       ? `transform:translate(${Number(u.spotlightOffsetX || 0)}px,${Number(u.spotlightOffsetY || 0)}px) scale(${Number(u.spotlightScale != null ? u.spotlightScale : 1)});transform-origin:center center;` : '';
     ov.innerHTML = `
-      <div class="spotlight-card" style="width:min(${Number(u.spotlightWidthPx || 540)}px,100%);${cardTransform}">
-        <div class="spotlight-kicker">PROGRESI BARU TERCAPAI · TAHAP ${feat.order}/8</div>
+      <div class="spotlight-card" data-ui-el="progression.spotlightCard" style="width:min(${Number(u.spotlightWidthPx || 540)}px,100%);${cardTransform}">
+        <div class="spotlight-kicker" data-ui-el="progression.spotlightKicker">PROGRESI BARU TERCAPAI · TAHAP ${feat.order}/8</div>
         <div class="spotlight-header">
-          <div class="spotlight-badge-icon">${featIco}</div>
-          <div>
+          <div class="spotlight-badge-icon" data-ui-el="progression.spotlightBadgeIcon">${featIco}</div>
+          <div data-ui-el="progression.spotlightTitle">
             <h2 class="spotlight-title">${feat.name}</h2>
             <div class="spotlight-req">Syarat Terpenuhi: ${feat.reqText}</div>
           </div>
         </div>
-        <div class="spotlight-theta-row">
-          <div class="spotlight-theta-portrait">${thetaSvg}</div>
-          <div class="spotlight-speech">
+        <div class="spotlight-theta-row" data-ui-el="progression.spotlightThetaRow">
+          <div class="spotlight-theta-portrait" data-ui-el="progression.spotlightPortrait">${thetaSvg}</div>
+          <div class="spotlight-speech" data-ui-el="progression.spotlightSpeech">
             <div class="spotlight-speaker">Theta (θ) — Pemandu Ekspedisi</div>
             <p>${feat.thetaPitch}</p>
           </div>
         </div>
-        <div class="spotlight-how">
+        <div class="spotlight-how" data-ui-el="progression.spotlightHow">
           <b>Cara Kerja Fitur Ini:</b> ${feat.howItWorks}
         </div>
         <div class="spotlight-actions">
-          <button type="button" id="spotlight-open-btn" class="spotlight-btn-primary" onclick="ProgressionSystem.acceptAndOpenSpotlight()">Buka &amp; Lihat ${feat.name} Sekarang</button>
+          <button type="button" id="spotlight-open-btn" data-ui-el="progression.spotlightOpenBtn" class="spotlight-btn-primary" onclick="ProgressionSystem.acceptAndOpenSpotlight()">Buka &amp; Lihat ${feat.name} Sekarang</button>
         </div>
       </div>
     `;
     ov.style.display = 'flex';
+    if (typeof UILayoutConfig !== 'undefined' && UILayoutConfig.applyElements) {
+      UILayoutConfig.applyElements(ov, { moduleKeys: ['progression'] });
+    }
     return true;
   }
 
@@ -356,8 +430,8 @@ const ProgressionSystem = (() => {
 
   function acceptAndOpenSpotlight() {
     const feat = dismissSpotlightOnly();
-    if (feat && typeof feat.openFn === 'function') {
-      feat.openFn();
+    if (feat) {
+      openFeatureById(feat.id, { fromSpotlight: true });
     }
   }
 
@@ -554,20 +628,40 @@ const ProgressionSystem = (() => {
     const s = ensureState();
     const pct = feat ? Math.round((feat.progress(s) || 0) * 100) : 0;
     const fromRoute = Boolean(opts && opts.fromRoute);
+    const inCompass = typeof MainMenu !== 'undefined' && MainMenu.isPauseOpen && MainMenu.isPauseOpen() &&
+      MainMenu.isInlineViewOpen && MainMenu.isInlineViewOpen();
     const backHtml = getBackButtonHtml();
     const routeBtnHtml = fromRoute
       ? ''
       : `<button class="wood" onclick="ProgressionSystem.openRouteMap()">Lihat Jalur Progresi</button>`;
-    return `<div class="card" style="max-width:520px;margin:0 auto;padding:14px;background:rgba(16,22,28,0.94);border:1.5px solid rgba(154,168,180,0.45);border-radius:6px;text-align:center">
+    if (inCompass) {
+      return `<div class="card compass-themed-panel" style="max-width:520px;margin:0 auto;padding:14px;background:rgba(16,22,28,0.94);border:1.5px solid rgba(154,168,180,0.45);border-radius:6px;text-align:center">
+        <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:8px">
+          ${_ico('lock', 20, '#b0bec5')}
+          <b style="font-size:15px;color:#e0e8ee">${feat ? feat.name : 'Fitur Terkunci'}</b>
+        </div>
+        <div style="font-size:12px;color:#ffd84a;margin-bottom:8px">Syarat Buka: <b>${feat ? feat.reqText : '-'}</b></div>
+        <div style="width:100%;height:7px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden;margin:8px 0">
+          <div style="width:${pct}%;height:100%;background:linear-gradient(90deg,#1fd0c4,#ffd84a)"></div>
+        </div>
+        <div style="font-size:11px;color:#9eb4b8;margin-bottom:12px">Progres: ${pct}%</div>
+        <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap">
+          ${backHtml}
+          ${routeBtnHtml}
+          <button class="wood" onclick="cl()">Tutup</button>
+        </div>
+      </div>`;
+    }
+    return `<div class="card" style="max-width:520px;margin:0 auto;padding:14px;background:#f6ead0;border:2px solid #8b5e3c;border-radius:0;text-align:center;color:#2a180c">
       <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:8px">
-        ${_ico('lock', 20, '#b0bec5')}
-        <b style="font-size:15px;color:#e0e8ee">${feat ? feat.name : 'Fitur Terkunci'}</b>
+        ${_ico('lock', 20, '#5c2f10')}
+        <b style="font-size:15px;color:#2a180c">${feat ? feat.name : 'Fitur Terkunci'}</b>
       </div>
-      <div style="font-size:12px;color:#ffd84a;margin-bottom:8px">Syarat Buka: <b>${feat ? feat.reqText : '-'}</b></div>
-      <div style="width:100%;height:7px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden;margin:8px 0">
-        <div style="width:${pct}%;height:100%;background:linear-gradient(90deg,#1fd0c4,#ffd84a)"></div>
+      <div style="font-size:12px;color:#5c2f10;margin-bottom:8px">Syarat Buka: <b>${feat ? feat.reqText : '-'}</b></div>
+      <div style="width:100%;height:8px;background:#d6be93;border:1px solid #8b5e3c;border-radius:0;overflow:hidden;margin:8px 0">
+        <div style="width:${pct}%;height:100%;background:#2d633b"></div>
       </div>
-      <div style="font-size:11px;color:#9eb4b8;margin-bottom:12px">Progres: ${pct}%</div>
+      <div style="font-size:11px;color:#634328;margin-bottom:12px">Progres: ${pct}%</div>
       <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap">
         ${backHtml}
         ${routeBtnHtml}
@@ -625,37 +719,67 @@ const ProgressionSystem = (() => {
     const rGap = Number(u.routeGapPx != null ? u.routeGapPx : 5);
     const panelStyle = (typeof UILayoutConfig !== 'undefined' && UILayoutConfig.buildPanelStyleAttr)
       ? UILayoutConfig.buildPanelStyleAttr({ scale: u.routeScale, offsetX: u.routeOffsetX, offsetY: u.routeOffsetY }) : '';
-    const backHtml = getBackButtonHtml();
-    const html = `<div class="ui-fixed-panel"${panelStyle ? ` style="${panelStyle}"` : ''}>
+    const backRaw = getBackButtonHtml();
+    const backHtml = backRaw ? backRaw.replace('<button class="wood"', '<button class="wood" data-ui-el="progression.routeBackBtn"') : '';
+    const html = `<div class="ui-fixed-panel compass-themed-panel" data-ui-el="progression.routePanel"${panelStyle ? ` style="${panelStyle}"` : ''}>
       <div style="flex-shrink:0;margin-bottom:5px">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px">
-          <h3 class="ui-panel-title" style="margin:0;display:inline-flex;align-items:center;gap:7px;color:#f4d64b">${_ico('route', 16, '#f4d64b')} Jalur Progresi</h3>
-          <span style="font-size:11px;font-weight:700;color:#1fd0c4;font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums">${unlockedCount}/${ROUTE.length} Terbuka</span>
+          <h3 class="ui-panel-title" data-ui-el="progression.routeTitle" style="margin:0;display:inline-flex;align-items:center;gap:7px;color:#f4d64b">${_ico('route', 16, '#f4d64b')} Jalur Progresi</h3>
+          <span data-ui-el="progression.routeCounter" style="font-size:12px;font-weight:700;color:#1fd0c4;font-family:var(--f-math,'Perfect DOS VGA 437',monospace);font-variant-numeric:tabular-nums">${unlockedCount}/${ROUTE.length} Terbuka</span>
         </div>
-        <div style="width:100%;height:4px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden"><div style="width:${totalPct}%;height:100%;background:linear-gradient(90deg,#1fd0c4,#ffd84a)"></div></div>
+        <div data-ui-el="progression.routeProgressBar" style="width:100%;height:4px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden"><div style="width:${totalPct}%;height:100%;background:linear-gradient(90deg,#1fd0c4,#ffd84a)"></div></div>
       </div>
       <div class="ui-fixed-body" style="justify-content:flex-start">
-        <div style="display:grid;grid-template-columns:${gridColsCss};gap:${rGap}px">${rows}</div>
+        <div data-ui-el="progression.routeGrid" style="display:grid;grid-template-columns:${gridColsCss};gap:${rGap}px">${rows}</div>
       </div>
-      <div class="ui-fixed-footer">${backHtml}<button class="wood" onclick="cl()">Tutup</button></div>
+      <div class="ui-fixed-footer">${backHtml}<button class="wood" data-ui-el="progression.routeCloseBtn" onclick="cl()">Tutup</button></div>
     </div>`;
 
     if (typeof pn === 'function') pn(html);
+    if (typeof UILayoutConfig !== 'undefined' && UILayoutConfig.applyElements) {
+      UILayoutConfig.applyElements();
+    }
   }
 
   function openFeatureById(id, opts) {
     const feat = getFeatureSpec(id);
     if (!feat) return;
     const fromRoute = Boolean(opts && opts.fromRoute);
+    const inPause = typeof MainMenu !== 'undefined' && MainMenu.isPauseOpen && MainMenu.isPauseOpen();
+    const inInline = inPause && MainMenu.isInlineViewOpen && MainMenu.isInlineViewOpen();
+    const fieldTab = FIELD_FEATURE_TABS[id] || null;
+    const compassTarget = COMPASS_FEATURE_TARGETS[id] || null;
+    const unlocked = isFeatureUnlocked(id);
+
+    // Strictly separate UI surfaces for unlocked features:
+    // Outside-Compass features never render inside the Compass; Compass features open via Pause Compass in-world.
+    if (unlocked && fieldTab) {
+      if (inPause && MainMenu.closePauseCompass) MainMenu.closePauseCompass();
+      clearBackHandler();
+      if (typeof FieldWindow !== 'undefined' && FieldWindow.open) {
+        FieldWindow.open(fieldTab);
+      } else if (typeof feat.openFn === 'function') {
+        feat.openFn();
+      }
+      return;
+    }
+
+    if (unlocked && compassTarget && !inPause && typeof UIDebugger === 'undefined' &&
+        typeof MainMenu !== 'undefined' && MainMenu.openPauseToSub && typeof scr !== 'undefined' && scr !== 'title') {
+      if (typeof cl === 'function') cl(null, true);
+      clearBackHandler();
+      MainMenu.openPauseToSub(compassTarget[0], compassTarget[1]);
+      return;
+    }
+
     if (fromRoute) {
-      if (typeof MainMenu !== 'undefined' && MainMenu.isPauseOpen && MainMenu.isPauseOpen() &&
-          MainMenu.isInlineViewOpen && MainMenu.isInlineViewOpen() && MainMenu.pushSubLevel) {
+      if (inInline && MainMenu.pushSubLevel) {
         MainMenu.pushSubLevel({ id: 'route_feat_' + id, title: feat.name, type: 'inline', html: '' });
       } else {
         setBackHandler(() => openRouteMap(), 'Jalur Progresi');
       }
     }
-    if (!isFeatureUnlocked(id)) {
+    if (!unlocked) {
       if (typeof pn === 'function') pn(renderLockedPreviewHtml(id, opts));
       return;
     }

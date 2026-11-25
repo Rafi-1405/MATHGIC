@@ -163,6 +163,7 @@ function createEnv(opts = {}) {
       },
       head: Object.assign(createMockEl('head'), { appendChild(el) { if (el && el.id) elements[el.id] = el; } }),
       body: Object.assign(createMockEl('body'), { appendChild(el) { if (el && el.id) elements[el.id] = el; } }),
+      documentElement: createMockEl('html'),
       addEventListener() {},
       removeEventListener() {},
       hidden: false
@@ -1238,16 +1239,16 @@ test('Req-44: UI Polish - Contrast, Centering, Enlarged Shapes, and Button Propo
   `, sandbox);
 
   const triSvg = vm.runInContext('pzSvg()', sandbox);
-  assert(triSvg.includes('stroke="#f4d64b"'), 'Triangle SVG must use luminous gold stroke (#f4d64b) for high contrast on dark obsidian slate');
-  assert(triSvg.includes('fill="#f4d64b"') && triSvg.includes('fill="#5cc8ff"'), 'Angle and side text in triangle SVG must use high-contrast gold/cyan fills');
-  assert(!triSvg.includes('stroke="#1b1026"'), 'Triangle SVG must not use dark purple ink on dark obsidian modal');
+  assert(triSvg.includes('stroke="#5c2f10"'), 'Triangle SVG must use high-contrast dark walnut ink stroke (#5c2f10) on brown paper');
+  assert(triSvg.includes('fill="#7a4f0d"') && triSvg.includes('fill="#234975"'), 'Angle and side text in triangle SVG must use high-contrast ochre/indigo fills on parchment');
+  assert(!triSvg.includes('stroke="#1b1026"'), 'Triangle SVG must not use legacy dark purple ink');
   assert(triSvg.includes('viewBox="0 0 360 180"'), 'Triangle shape must be enlarged with 360x180 viewBox');
 
   // Verify circle SVG mode contrast and size
   vm.runInContext('pz.c = 1; pz.i = 0;', sandbox);
   const circSvg = vm.runInContext('pzSvg()', sandbox);
-  assert(circSvg.includes('stroke="#eef3ed"'), 'Unit circle must use high-contrast off-white stroke on dark obsidian slate');
-  assert(circSvg.includes('fill="#f4d64b"') && (circSvg.includes('fill="#5cc8ff"') || circSvg.includes('color:#5cc8ff')), 'Unit circle text must use high-contrast gold/cyan fills');
+  assert(circSvg.includes('stroke="#2a180c"'), 'Unit circle must use high-contrast dark ink stroke (#2a180c) on parchment');
+  assert(circSvg.includes('fill="#7a4f0d"') && (circSvg.includes('fill="#234975"') || circSvg.includes('color:#234975')), 'Unit circle text must use high-contrast ochre/indigo fills');
   assert(circSvg.includes('viewBox="0 0 360 180"'), 'Circle shape must be enlarged with 360x180 viewBox');
 
   // 2. Verify dialog card centering (#pn) and centered contents in pzr()
@@ -1260,9 +1261,9 @@ test('Req-44: UI Polish - Contrast, Centering, Enlarged Shapes, and Button Propo
   assert(pnEl.innerHTML.includes('justify-content:center'), 'pzr() option buttons must be centered');
 
   // 3. Verify HUD panel height and button proportion (seep-out fix)
-  assert(html.includes('.hud-panel{box-sizing:border-box;height:54px'), '.hud-panel height must be 54px across all panels');
-  assert(html.includes('.hud-btn{box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;height:34px'), '.hud-btn height must be 34px to prevent seeping out of container');
-  assert(html.includes('.hud-shard-box{box-sizing:border-box;height:34px'), '.hud-shard-box height must match .hud-btn (34px)');
+  assert(html.includes('.hud-panel{box-sizing:border-box;height:52px'), '.hud-panel height must be 52px across all panels');
+  assert(html.includes('.hud-btn{box-sizing:border-box;display:inline-flex;align-items:center;gap:5px;height:32px'), '.hud-btn height must be 32px to prevent seeping out of container');
+  assert(html.includes('.hud-shard-box{box-sizing:border-box;height:32px'), '.hud-shard-box height must match .hud-btn (32px)');
 
   // 4. Verify starting screen radial compass layout (MainMenu)
   assert(html.includes('main_menu.js'), 'DEVELOPING.html must load main_menu.js');
@@ -1274,9 +1275,9 @@ test('Req-44: UI Polish - Contrast, Centering, Enlarged Shapes, and Button Propo
   assert(titleHtml.includes('class="game-menu"') && titleHtml.includes('compass-shell'), 'Title screen must render radial compass layout');
   assert(titleHtml.includes('data-id="start"') && titleHtml.includes('data-id="settings"'), 'Title screen must include Start Game and Settings radial nodes');
 
-  // 5. Verify reduced/softened text-shadow
-  assert(html.includes('text-shadow:0 1px 0 rgba(0,0,0,0.3)'), 'Text shadow on buttons must be reduced from heavy 2px blur to subtle 1px offset');
-  assert(html.includes('#pn button,#pn button.wood{background:linear-gradient(180deg,#0f2a36 0%,#06161f 100%);border:1px solid rgba(244,214,75,0.52);color:#f5db67;font-family:inherit;font-weight:600;border-radius:4px;cursor:pointer;padding:6px 14px;margin:3px;box-shadow:0 2px 0 rgba(0,0,0,0.65);text-shadow:none}'), 'Obsidian modal buttons must have text-shadow:none for crisp legibility');
+  // 5. Verify clean pixel text-shadow removal on modal buttons
+  assert(!html.includes('text-shadow:0 2px 4px') && html.includes('text-shadow:none'), 'Buttons must avoid heavy blurred text-shadow and use crisp text-shadow:none');
+  assert(html.includes('#pn button,#pn button.wood{background:linear-gradient(180deg,#5c3a21 0%,#3b2415 100%)') && html.includes('text-shadow:none}'), 'Brown-paper modal buttons must have text-shadow:none for crisp legibility');
 });
 
 test('Req-45: Dungeon Character Animation, Dash Ending, and Bottom-Left Enemy Cards', async () => {
@@ -1335,7 +1336,7 @@ test('Req-46: Dungeon HUD Blueprint v4 Scroll Implementation', async () => {
   // 1. Verify CSS rules and scroll blueprint styles exist in HTML
   assert(html.includes('--sheet: #e4d1a0') || html.includes('--sheet:#e4d1a0'), 'Blueprint v4 parchment variable --sheet must be defined');
   assert(html.includes('vscroll') && html.includes('hscroll'), 'Scroll classes vscroll and hscroll must exist');
-  assert(html.includes('Atkinson+Hyperlegible') && html.includes('Cinzel'), 'Cinzel and Atkinson Hyperlegible fonts must be linked');
+  assert(html.includes('Pixellari') && html.includes('Pixel Arial 11') && html.includes('Perfect DOS VGA 437') && html.includes('EAS VHS') && html.includes('Press Start 2P') && html.includes('Cinzel'), 'All 5 pixel fonts plus Cinzel logo exception must be linked');
 
   // 2. Verify buildH creates top header with wood vitals plaque, hscroll banner, and #dg-combat panel
   vm.runInContext('DG = newDG(0); scr = "dg";', sandbox);
@@ -1535,7 +1536,7 @@ test('49 Infinite Progression Engine adhering to Bartle Taxonomy and Global Symm
   const mapHtml = vm.runInContext('mapUI()', sandbox);
   assert(mapHtml.includes('wm-fullscreen-shell') && !mapHtml.includes('Misi Harian'), 'Map UI must render clean full-screen Peta Dunia without bottom clutter buttons');
   const mainMenuSrc = fs.readFileSync(path.join(__dirname, 'main_menu.js'), 'utf8');
-  assert(mainMenuSrc.includes('Misi & Hadiah Harian') && mainMenuSrc.includes('Pilar & Profesi') && mainMenuSrc.includes('Toko Relik & Bakat'), 'Compass pause menu must host progression navigation items');
+  assert(mainMenuSrc.includes('Misi & Hadiah Harian') && mainMenuSrc.includes('Pilar & Profesi') && mainMenuSrc.includes('Arena Rematch') && !mainMenuSrc.includes("id: 'relic_shop'"), 'Compass pause menu must host Compass progression items without Outside-Compass relic shop');
 });
 
 test('50 Research Feature Flags and Presets', async () => {
@@ -2750,16 +2751,18 @@ test('89 Phase 5 QoL HUD, Journal Hub, mission tracking, dev gate, sync go(), co
     const mapOpened = Overlay.isMapOpen() && scr === 'world';
     Overlay.closeMap(null, true);
     Overlay.openJournalHub();
-    const hubHtml = document.getElementById('journal-hub-body').innerHTML;
+    const hubHtml = document.getElementById('pn').innerHTML;
     const journalOpened = Overlay.isJournalOpen();
     Overlay.closeJournalHub(null, true);
     ({ mapOpened, journalOpened, hubHtml });
   `, sandbox);
   assert(navRes.mapOpened, 'Key M in world must open non-destructive Overlay map without leaving world');
-  assert(navRes.journalOpened, 'Overlay.openJournalHub() must open journal drawer');
-  ['Misi Harian', 'Afinitas Pohon', 'Toko &amp; Bakat', 'Arena Rematch', 'Balai Cendekiawan', 'Peringkat', 'Gelar'].forEach(label => {
-    assert(navRes.hubHtml.includes(label), `Journal Hub must include ${label}`);
+  assert(navRes.journalOpened, 'Overlay.openJournalHub() must open unified FieldWindow');
+  assert(navRes.hubHtml.includes('field-win-shell'), 'Journal Hub must render inside unified brown-paper FieldWindow chrome');
+  ['Kodeks', 'Revisi', 'Lemari', 'Relik', 'Theta'].forEach(label => {
+    assert(navRes.hubHtml.includes(label), `FieldWindow must include tab ${label}`);
   });
+  assert(!navRes.hubHtml.includes('Daftar Prestasi'), 'FieldWindow must strictly exclude Compass-only Daftar Prestasi');
 
   // 3. Context-aware getActiveMission()
   const missionRes = vm.runInContext(`
@@ -2988,10 +2991,11 @@ test('91 Unified borderless cascade navigation, < back-tracing, pushed-back pare
     MainMenu.closeSubMenu();
 
     // 6. Pause compass inline view: Tutup (cl) reduces depth by 1 and forgets inline HTML
+    S.unlocks.pillar_affinity = Date.now();
     setScr('world');
     MainMenu.openPauseCompass();
     MainMenu.handleAction('codex');
-    MainMenu.handleSubAction('open_codex');
+    MainMenu.handleSubAction('pillar_hub');
     const pausePanel = document.getElementById('mmp-sub-panel');
     const pauseHasNoNext = Boolean(pausePanel && !pausePanel.innerHTML.includes('data-mm="sub-next"'));
     cl();
@@ -3160,15 +3164,18 @@ test('93 Clear Progression Route, Tier 1 Unlock, Tier 2 Badge Clear & Route Back
     const backOkStandalone = ProgressionSystem.goBack() && document.getElementById('pn').innerHTML.includes('Jalur Progresi');
     cl(null, true);
 
-    // Pause Compass Route -> Feature -> Kembali navigation
+    // Pause Compass Route -> Compass Feature -> Kembali navigation, and Outside Feature routes to FieldWindow
+    S.unlocks.pillar_affinity = Date.now();
     MainMenu.openPauseCompass();
     MainMenu.handleAction('map');
     MainMenu.handleSubAction('progression_route');
-    ProgressionSystem.openFeatureById('wardrobe', { fromRoute: true });
+    ProgressionSystem.openFeatureById('pillar_affinity', { fromRoute: true });
     const pauseChildTitle = MainMenu.getActiveNavNode().title;
     const pauseChildHtml = document.getElementById('mm-inline-host').innerHTML;
     const backOkPause = ProgressionSystem.goBack() && MainMenu.getActiveNavNode().id === 'progression_route';
-    MainMenu.closePauseCompass();
+    ProgressionSystem.openFeatureById('wardrobe', { fromRoute: true });
+    const wardrobeClosedPause = !MainMenu.isPauseOpen() && FieldWindow.isOpen() && FieldWindow.getActiveTab() === 'wardrobe';
+    FieldWindow.close();
 
     ({
       startLocked,
@@ -3189,8 +3196,9 @@ test('93 Clear Progression Route, Tier 1 Unlock, Tier 2 Badge Clear & Route Back
       routeHasEntries: routeHtml.includes('Jalur Progresi') && routeHtml.includes('Arena Rematch'),
       hasBackBtnStandalone: lockedChildHtml.includes('ProgressionSystem.goBack()') && !lockedChildHtml.includes('Lihat Jalur Progresi'),
       backOkStandalone,
-      hasBackBtnPause: pauseChildTitle.includes('Lemari Arjuna') && pauseChildHtml.includes('ProgressionSystem.goBack()'),
-      backOkPause
+      hasBackBtnPause: pauseChildTitle.includes('Afinitas Pilar') && pauseChildHtml.includes('ProgressionSystem.goBack()'),
+      backOkPause,
+      wardrobeClosedPause
     });
   `, sandbox);
 
@@ -3200,7 +3208,7 @@ test('93 Clear Progression Route, Tier 1 Unlock, Tier 2 Badge Clear & Route Back
   assert(tierRes.achLockedCount === 0, 'Locked Achievements feature must not emit phantom Tier 2 notification counts');
   assert(!tierRes.spotOnTier2 && tierRes.bdBeforeTotal >= 3 && Number(tierRes.hudBadgeText) >= 3 && tierRes.hudBadgeDisp !== 'none' && tierRes.pauseBadgeBeforeOk, 'Tier 2 unlocks must light up #hud-compass-badge and Pause Compass node badge');
   assert(tierRes.bdAfterTotal === 0 && tierRes.hudBadgeAfterDisp === 'none' && tierRes.pauseBadgeCleared, 'Claiming rewards must clear BOTH #hud-compass-badge and Pause Compass .mm-node-badge immediately');
-  assert(tierRes.routeHasEntries && tierRes.hasBackBtnStandalone && tierRes.backOkStandalone && tierRes.hasBackBtnPause && tierRes.backOkPause, 'Clicking item in Jalur Progresi must allow navigating back in both standalone and Pause Compass');
+  assert(tierRes.routeHasEntries && tierRes.hasBackBtnStandalone && tierRes.backOkStandalone && tierRes.hasBackBtnPause && tierRes.backOkPause && tierRes.wardrobeClosedPause, 'Clicking item in Jalur Progresi must allow navigating back for Compass features and route Field features into FieldWindow');
 });
 
 test('94 Theta Topics Menu-Only, Greyed & Sorted Pause Items, Quick Settings + Dev AutoPlay', () => {
@@ -3240,15 +3248,14 @@ test('94 Theta Topics Menu-Only, Greyed & Sorted Pause Items, Quick Settings + D
     const menuGuideHtml = document.getElementById('pn').innerHTML;
 
     // Pause Compass quick settings, greyed locked buttons & unlock-order sorting
-    S.unlocks.wardrobe = Date.now();
-    delete S.unlocks.relic_shop;
-    delete S.unlocks.boss_rematch;
+    S.unlocks.achievements = Date.now();
+    delete S.unlocks.daily_quests;
     MainMenu.openPauseCompass();
     const pauseOvHtml = document.getElementById('mm-pause-overlay').innerHTML || '';
     const hasQuickBar = pauseOvHtml.includes('id="mm-quick-sfx"') && pauseOvHtml.includes('id="mm-quick-bgm"') && pauseOvHtml.includes('id="mm-quick-keys"');
-    MainMenu.handleAction('relic');
-    const relicHtml = document.getElementById('mmp-sub-panel').innerHTML || '';
-    const relicBtns = Array.from(relicHtml.matchAll(/<button[^>]*class="([^"]*)"[^>]*data-sub="([^"]+)"/g)).map(m => ({
+    MainMenu.handleAction('journal');
+    const journalHtml = document.getElementById('mmp-sub-panel').innerHTML || '';
+    const journalBtns = Array.from(journalHtml.matchAll(/<button[^>]*class="([^"]*)"[^>]*data-sub="([^"]+)"/g)).map(m => ({
       id: m[2],
       locked: m[1].includes('sub-btn--locked')
     }));
@@ -3275,7 +3282,7 @@ test('94 Theta Topics Menu-Only, Greyed & Sorted Pause Items, Quick Settings + D
       worldHidesTopics: !worldGuideHtml.includes('Tanya Theta Tentang Sistem Permainan'),
       guideHasTheta: menuGuideHtml.includes('M-Coin vs Energi Pohon') && menuGuideHtml.includes('Tanya Theta Tentang Sistem Permainan'),
       hasQuickBar,
-      relicOrderOk: relicBtns.length === 3 && relicBtns[0].id === 'wardrobe_boutique' && !relicBtns[0].locked && relicBtns[1].locked && relicBtns[2].locked,
+      journalOrderOk: journalBtns.length === 2 && journalBtns[0].id === 'achievements' && !journalBtns[0].locked && journalBtns[1].id === 'daily_quests' && journalBtns[1].locked,
       quickAudioOk: quickAudioHtml.includes('Efek Suara (SFX)') && quickAudioHtml.includes('Musik Latar (BGM)'),
       devHasControls: devHtml.includes('Auto-Play Semua Fitur Baru') && devHtml.includes('+10 M-Coin') && devHtml.includes('Jalur Progresi'),
       apRunning,
@@ -3287,8 +3294,179 @@ test('94 Theta Topics Menu-Only, Greyed & Sorted Pause Items, Quick Settings + D
   assert(thetaRes.rowsOk && thetaRes.svgOk && thetaRes.drawnCount >= 2, 'Sprites must provide valid 32x32 Theta pixel sprite, SVG portrait, and canvas drawTheta renderer');
   assert(thetaRes.step1Id === 'welcome_guardian' && thetaRes.step2Id === 'first_scholar', 'ThetaCompanion guide step must advance dynamically with game progression');
   assert(thetaRes.movedTowardHero && thetaRes.worldHidesTopics && thetaRes.guideHasTheta, 'Theta guide must hide system topics in world dock and show fixed-layout topics in menu');
-  assert(thetaRes.hasQuickBar && thetaRes.relicOrderOk && thetaRes.quickAudioOk, 'Pause Compass must expose Quick Settings, grey out locked buttons, and sort unlocked items first');
+  assert(thetaRes.hasQuickBar && thetaRes.journalOrderOk && thetaRes.quickAudioOk, 'Pause Compass must expose Quick Settings, grey out locked buttons, and sort unlocked items first');
   assert(thetaRes.devHasControls && thetaRes.apRunning && thetaRes.apTotal >= 9 && thetaRes.apStopped, 'Expanded Dev Mode must expose all new systems and working Auto-Play tour lifecycle');
+});
+
+test('95 Strict Compass vs Outside-Compass UI Separation, FieldWindow Tabs/Minimize, Collapsible HUD & 5-Pixel-Font System', () => {
+  const { sandbox, html } = createEnv({ liveOrder: true });
+  ['main_menu.js', 'overlay.js'].forEach(f => {
+    const p = path.join(__dirname, f);
+    if (fs.existsSync(p)) vm.runInContext(fs.readFileSync(p, 'utf8'), sandbox);
+  });
+
+  const mainMenuSrc = fs.readFileSync(path.join(__dirname, 'main_menu.js'), 'utf8');
+  const forbiddenInCompass = ['open_codex', 'mistake_book', 'wardrobe_boutique', 'nav_wardrobe', 'relic_shop', 'theta_guide'];
+
+  const res = vm.runInContext(`
+    S = fresh(); S.c[0].seen = 1; S.c[0].talked = 1; S.c[0].art = [0]; S.c[0].pz = [0, 1];
+    MCoinWardrobe.awardMCoin(10, 'test');
+    ProgressionSystem.ROUTE.forEach(r => { S.unlocks[r.id] = Date.now(); });
+    enter(0);
+
+    const collectIds = (items) => {
+      const ids = [];
+      (items || []).forEach(it => {
+        if (it && it.id) ids.push(it.id);
+        if (it && Array.isArray(it.sub)) {
+          it.sub.forEach(s => { if (s && s.id) ids.push(s.id); });
+        }
+      });
+      return ids;
+    };
+    const menuIds = [...collectIds(MainMenu.MENU_ITEMS), ...collectIds(MainMenu.PAUSE_ITEMS)];
+
+    // Open every FieldWindow tab and check strict exclusion of Compass features
+    const tabChecks = {};
+    FieldWindow.getTabIds().forEach(tabId => {
+      FieldWindow.open(tabId);
+      const html = document.getElementById('pn').innerHTML || '';
+      tabChecks[tabId] = {
+        hasShell: html.includes('field-win-shell'),
+        activeAttr: html.includes('data-field-active="' + tabId + '"'),
+        noCompassPanels: !html.includes('compass-themed-panel') && !html.includes('Daftar Prestasi') && !html.includes('Papan Peringkat Cendekiawan') && !html.includes('Arena Rematch Guardian'),
+        isOpen: FieldWindow.isOpen() && FieldWindow.getActiveTab() === tabId
+      };
+    });
+
+    // Minimize & restore FieldWindow dock
+    FieldWindow.open('wardrobe');
+    FieldWindow.minimize();
+    const minOk = !FieldWindow.isOpen() && FieldWindow.isMinimized() && document.getElementById('pn').style.display === 'none' && document.getElementById('field-win-dock').style.display === 'inline-flex';
+    FieldWindow.restore();
+    const restoreOk = FieldWindow.isOpen() && !FieldWindow.isMinimized() && FieldWindow.getActiveTab() === 'wardrobe' && document.getElementById('field-win-dock').style.display === 'none';
+    FieldWindow.close();
+
+    // Collapsible Overworld HUD
+    const hudEl = document.getElementById('hud');
+    const colOn = toggleHudCollapse(true) && hudEl.classList.contains('hud-collapsed');
+    const colOff = !toggleHudCollapse(false) && !hudEl.classList.contains('hud-collapsed');
+
+    // Old Alagard compare button & helper must be removed
+    const cmpBtnRemoved = typeof setAlagardPreview === 'undefined';
+
+    ({ menuIds, tabChecks, minOk, restoreOk, colOn, colOff, cmpBtnRemoved });
+  `, sandbox);
+
+  forbiddenInCompass.forEach(fid => {
+    assert(!res.menuIds.includes(fid), `Compass MENU_ITEMS/PAUSE_ITEMS must not contain Outside-Compass id: ${fid}`);
+    assert(!mainMenuSrc.includes(`id: '${fid}'`), `main_menu.js source must not declare ${fid}`);
+  });
+  ['codex', 'mistakes', 'wardrobe', 'shop', 'theta'].forEach(tid => {
+    const tc = res.tabChecks[tid];
+    assert(tc && tc.hasShell && tc.activeAttr && tc.noCompassPanels && tc.isOpen, `FieldWindow tab "${tid}" must render cleanly inside brown-paper chrome without Compass features`);
+  });
+  assert(res.minOk && res.restoreOk, 'FieldWindow minimize() and restore() must toggle #field-win-dock and preserve active tab');
+  assert(res.colOn && res.colOff, 'toggleHudCollapse() must toggle hud-collapsed class cleanly');
+  assert(res.cmpBtnRemoved && !html.includes('font-compare-btn') && !html.includes('Alagard') && !html.includes('Morris Roman'), 'Legacy Alagard/Morris Roman fonts and compare button must be removed');
+  assert(mainMenuSrc.includes('var(--f-logo, "Cinzel", serif)'), 'Main Menu logo (.brand) must preserve Cinzel logo font exception');
+});
+
+test('96 Cutscene Player-Controlled Narrative Pacing, Animation Duration Lock, Action Guidance & Logo Font Exception', () => {
+  const { sandbox } = createEnv({ liveOrder: true });
+  const csSrc = fs.readFileSync(path.join(__dirname, 'cutsceenes.js'), 'utf8');
+  if (!vm.runInContext('typeof Cutscenes !== "undefined"', sandbox)) {
+    vm.runInContext(csSrc, sandbox);
+  }
+
+  const res = vm.runInContext(`
+    const fontCfg = Cutscenes.CONFIG.font;
+    const fontsOk =
+      fontCfg.logo.includes('Cinzel') &&
+      fontCfg.title.includes('Pixellari') &&
+      fontCfg.body.includes('Pixel Arial 11') &&
+      fontCfg.mono.includes('Perfect DOS VGA 437') &&
+      fontCfg.vhs.includes('EAS VHS') &&
+      fontCfg.arcade.includes('Press Start 2P');
+
+    Cutscenes.play('intro', () => {});
+
+    // 1. Slow reader check on interactive shot (act1_scene1): seeking 25s must NEVER auto-advance line 0
+    Cutscenes._seek(25);
+    const sSlow = Cutscenes._state();
+
+    // 2. Fast clicker check: jump to fresh act1_scene1, spam click at 0.1s must NOT skip unread line
+    Cutscenes.jumpTo(0, 0);
+    Cutscenes._seek(0.1);
+    const mashEarly = Cutscenes._tap();
+    const sAfterEarly = Cutscenes._state();
+
+    // Wait past minLineTime (0.6s) -> first click reveals line 0 without skipping it
+    Cutscenes._seek(0.6);
+    const revealClick = Cutscenes._tap();
+    const sAfterReveal = Cutscenes._state();
+    // Immediate double-click within revealReadGuard must NOT skip line 0
+    Cutscenes._seek(0.1);
+    const mashGuard = Cutscenes._tap();
+    const sAfterGuard = Cutscenes._state();
+
+    // Wait past revealReadGuard (0.8s) -> advances to line 1
+    Cutscenes._seek(0.8);
+    const advLine1 = Cutscenes._tap();
+    const sLine1 = Cutscenes._state();
+
+    // Reveal and advance line 1 -> enters interact phase
+    Cutscenes._seek(5);
+    const enterInteract = Cutscenes._tap();
+    const sInteract = Cutscenes._state();
+
+    // completeInter transitions cleanly into outro
+    Cutscenes.completeInter();
+    const sOutro = Cutscenes._state();
+
+    // 3. Passive shot animation duration lock (act1_scene2, animDur = 15s)
+    Cutscenes.jumpTo(0, 1);
+    Cutscenes._seek(6.5); // line 0 (181 chars / 34 cps = 5.32s) finishes + passes revealReadGuard
+    Cutscenes._tap(); // advance line 0 -> line 1
+    Cutscenes._seek(5); // line 1 (123 chars / 34 cps = 3.6s) finishes; ts = 11.5s (< animDur 15s)
+    const sBeforeAnimEnd = Cutscenes._state();
+    const earlyNextClick = Cutscenes._tap(); // must NOT cut animation short!
+    const sAfterEarlyNext = Cutscenes._state();
+
+    // Slow reader on passive shot: wait 20s more (ts ~ 30s > animDur) -> STILL must NOT auto-advance!
+    Cutscenes._seek(20);
+    const sWaitConfirm = Cutscenes._state();
+    const confirmClick = Cutscenes._tap(); // now advances to Act 2 Shot 0!
+    const sAfterConfirm = Cutscenes._state();
+
+    Cutscenes.skip(true);
+    ({
+      fontsOk,
+      slowStayedLine0: sSlow.act === 0 && sSlow.shot === 0 && sSlow.lineIndex === 0 && sSlow.lineReady && sSlow.phase === 'dialogue',
+      mashEarlyBlocked: !mashEarly && sAfterEarly.lineIndex === 0 && !sAfterEarly.lineReady,
+      revealWithoutSkip: revealClick && sAfterReveal.lineIndex === 0 && sAfterReveal.lineReady,
+      mashGuardBlocked: !mashGuard && sAfterGuard.lineIndex === 0,
+      advToLine1: advLine1 && sLine1.lineIndex === 1 && sLine1.phase === 'dialogue',
+      enteredInteract: enterInteract && sInteract.phase === 'interact',
+      outroOk: sOutro.phase === 'outro' && !!sOutro.done,
+      animLockHeld: sBeforeAnimEnd.animDur >= 14 && !earlyNextClick && sAfterEarlyNext.act === 0 && sAfterEarlyNext.shot === 1,
+      passiveWaitsSlowReader: sWaitConfirm.act === 0 && sWaitConfirm.shot === 1 && sWaitConfirm.animReady && sWaitConfirm.canAdvance,
+      passiveAdvancesOnClick: confirmClick && sAfterConfirm.act === 1 && sAfterConfirm.shot === 0
+    });
+  `, sandbox);
+
+  assert(res.fontsOk, 'Cutscenes.CONFIG.font must map all 5 pixel fonts plus Cinzel logo exception');
+  assert(csSrc.includes('CONFIG.font.logo'), 'cutsceenes.js must use CONFIG.font.logo for MATHGIC title reveal');
+  assert(res.slowStayedLine0, 'Slow reader: dialogue line 0 must wait indefinitely and never auto-advance');
+  assert(res.mashEarlyBlocked, 'Fast clicker: clicking before minLineTime must not skip unread dialogue');
+  assert(res.revealWithoutSkip, 'Clicking mid-typewriter must reveal full line without skipping it');
+  assert(res.mashGuardBlocked, 'Fast clicker: double-clicking inside revealReadGuard must not skip revealed line');
+  assert(res.advToLine1, 'Valid click after revealReadGuard must advance to next dialogue line');
+  assert(res.enteredInteract, 'Confirming last dialogue line on interactive shot must enter interact phase');
+  assert(res.outroOk, 'completeInter() must enter outro phase cleanly');
+  assert(res.animLockHeld, 'Clicking on passive shot before animDur must NOT shorten animation');
+  assert(res.passiveWaitsSlowReader, 'Passive shot must never auto-advance after animDur until player clicks');
+  assert(res.passiveAdvancesOnClick, 'Passive shot must advance on player click once dialogue and animation complete');
 });
 
 // ------------------- TEST RUNNER -------------------

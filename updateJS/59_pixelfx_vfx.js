@@ -119,7 +119,7 @@
     `;
     const boltIco = (typeof ico === 'function') ? ico('bolt', 28, '#f4d64b') : '';
     ov.innerHTML = `
-      <div style="display:flex;align-items:center;gap:12px;font-family:'Cinzel',serif;font-size:clamp(28px, 5vw, 42px);font-weight:900;color:#f4d64b;letter-spacing:4px;text-shadow:0 0 18px rgba(31,208,196,0.6),0 0 4px #fff">
+      <div style="display:flex;align-items:center;gap:12px;font-family:var(--f-arcade,'Press Start 2P',monospace);font-size:clamp(22px, 4vw, 34px);font-weight:900;color:#f4d64b;letter-spacing:3px;text-shadow:0 0 18px rgba(31,208,196,0.6),0 0 4px #fff">
         ${boltIco}<span>FATALITY</span>${boltIco}
       </div>
       <div style="font-size:15px;color:#e4d9be;margin-top:10px;font-weight:600;letter-spacing:1px">

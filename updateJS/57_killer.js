@@ -63,7 +63,7 @@
       pointer-events: auto;
     `;
     const boltIco = (typeof ico === 'function') ? ico('bolt', 28, '#f4d64b') : '';
-    overlay.innerHTML = `<div style="display:flex;align-items:center;gap:12px;font-family:'Cinzel',serif;letter-spacing:0.2em">${boltIco} FATALITY ${boltIco}</div>`;
+    overlay.innerHTML = `<div style="display:flex;align-items:center;gap:12px;font-family:var(--f-arcade,'Press Start 2P',monospace);letter-spacing:0.14em">${boltIco} FATALITY ${boltIco}</div>`;
 
     const finish = () => {
       if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
