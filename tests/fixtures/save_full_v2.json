@@ -1,0 +1,60 @@
+{
+  "cur": 1,
+  "mat": 18,
+  "mcoin": 42,
+  "mcoinTotal": 75,
+  "seenIntro": 1,
+  "seenTutDungeon": 1,
+  "tools": [2, 1, 0, 0, 0],
+  "wardrobe": {
+    "ownedHats": ["none", "w_tilt"],
+    "ownedCos": ["none", "sage_cloak"]
+  },
+  "ach": {
+    "ach_a1": 1700000000000,
+    "ach_mc1": 1700000001000
+  },
+  "achClaimed": {
+    "ach_a1": 1700000002000
+  },
+  "dailyReward": {
+    "day": 3,
+    "lastClaimDay": "2026-11-25"
+  },
+  "progression": {
+    "unlocked": ["codex", "daily_quests", "wardrobe"],
+    "spotlightSeen": ["codex", "wardrobe"]
+  },
+  "bartle": {
+    "archetype": "trigonist",
+    "affinity": { "p0": 120, "p1": 40 },
+    "stars": { "0_0": 3 },
+    "streak": { "days": 4, "lastDay": "2026-11-25", "graceUsed": 0 },
+    "questsDone": { "q_2026-11-25_0": 1 },
+    "inventory": ["rel_time_potion"],
+    "equipment": { "head": null, "body": null, "accessory": "rel_angle_charm" },
+    "skills": { "sin": 1, "cos": 0, "tan": 0 },
+    "likedPosts": { "g1": true },
+    "title": "t_sin"
+  },
+  "review": [
+    {
+      "q": "Rasio apa yang sama dengan depan/miring?",
+      "x": "sin = depan/miring",
+      "ans": "sin",
+      "c": 0,
+      "t": 0,
+      "y": "ratio",
+      "dr": "cos",
+      "badge": "Salah Konsep/Rumus",
+      "ts": 1700000005000
+    }
+  ],
+  "c": [
+    { "tu": [1, 1, 0, 0, 0], "cl": [1, 0, 0, 0, 0], "fr": [1, 0, 0, 0, 0], "er": [1, 0, 0, 0, 0], "cnt": 60000, "act": 1, "art": [0], "pz": [0, 1, 2], "seen": 1, "talked": 1, "best": [120, 0, 0, 0, 0], "hist": [[120], [], [], [], []] },
+    { "tu": [1, 0, 0, 0, 0], "cl": [0, 0, 0, 0, 0], "fr": [0, 0, 0, 0, 0], "er": [0, 0, 0, 0, 0], "cnt": 12000, "act": 0, "art": [], "pz": [0], "seen": 1, "talked": 1, "best": [0, 0, 0, 0, 0], "hist": [[], [], [], [], []] },
+    { "tu": [0, 0, 0, 0, 0], "cl": [0, 0, 0, 0, 0], "fr": [0, 0, 0, 0, 0], "er": [0, 0, 0, 0, 0], "cnt": 0, "act": 0, "art": [], "pz": [], "seen": 0, "best": [0, 0, 0, 0, 0], "hist": [[], [], [], [], []] },
+    { "tu": [0, 0, 0, 0, 0], "cl": [0, 0, 0, 0, 0], "fr": [0, 0, 0, 0, 0], "er": [0, 0, 0, 0, 0], "cnt": 0, "act": 0, "art": [], "pz": [], "seen": 0, "best": [0, 0, 0, 0, 0], "hist": [[], [], [], [], []] },
+    { "tu": [0, 0, 0, 0, 0], "cl": [0, 0, 0, 0, 0], "fr": [0, 0, 0, 0, 0], "er": [0, 0, 0, 0, 0], "cnt": 0, "act": 0, "art": [], "pz": [], "seen": 0, "best": [0, 0, 0, 0, 0], "hist": [[], [], [], [], []] }
+  ]
+}

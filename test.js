@@ -3469,6 +3469,63 @@ test('96 Cutscene Player-Controlled Narrative Pacing, Animation Duration Lock, A
   assert(res.passiveAdvancesOnClick, 'Passive shot must advance on player click once dialogue and animation complete');
 });
 
+// ------------------- STRIP SAFETY TESTS -------------------
+const REMOVED_GLOBALS = [];
+
+test('97 old save with removed keys loads cleanly and preserves core progress', () => {
+  const fixturePath = path.resolve(__dirname, 'tests', 'fixtures', 'save_full_v2.json');
+  const raw = fs.readFileSync(fixturePath, 'utf8');
+  const { sandbox } = createEnv();
+  sandbox.__fixtureRaw = raw;
+  vm.runInContext('localStorage.setItem(KEY, __fixtureRaw); S = load();', sandbox);
+  const res = vm.runInContext(`({
+    cur: S.cur,
+    mat: S.mat,
+    mcoin: S.mcoin,
+    wardrobeHats: S.wardrobe && S.wardrobe.ownedHats ? S.wardrobe.ownedHats.length : 0,
+    achCount: S.ach ? Object.keys(S.ach).length : 0,
+    reviewLen: Array.isArray(S.review) ? S.review.length : 0,
+    c0Act: S.c && S.c[0] ? S.c[0].act : 0,
+    c1Cnt: S.c && S.c[1] ? S.c[1].cnt : 0
+  })`, sandbox);
+  assert(res.cur === 1, 'S.cur must load from legacy save');
+  assert(res.mat === 18, 'S.mat (Serpihan) must load from legacy save');
+  assert(res.mcoin === 42, 'S.mcoin must load from legacy save');
+  assert(res.wardrobeHats >= 2, 'S.wardrobe ownedHats must survive load');
+  assert(res.achCount >= 2, 'S.ach must survive load');
+  assert(res.reviewLen === 1, 'S.review mistake log must survive load');
+  assert(res.c0Act === 1 && res.c1Cnt === 12000, 'Continent progress must survive load');
+});
+
+test('98 dangling reference scan: removed globals have zero live references', () => {
+  if (REMOVED_GLOBALS.length === 0) return;
+  const html = fs.readFileSync(path.resolve(__dirname, 'DEVELOPING.html'), 'utf8');
+  const scriptSrcs = [];
+  const reSrc = /<script\s+src="([^"]+)"/gi;
+  let m;
+  while ((m = reSrc.exec(html)) !== null) scriptSrcs.push(m[1]);
+  const filesToScan = ['DEVELOPING.html', ...scriptSrcs];
+  const hits = [];
+  for (const rel of filesToScan) {
+    const full = path.resolve(__dirname, rel);
+    if (!fs.existsSync(full)) {
+      hits.push(`MISSING SCRIPT: ${rel}`);
+      continue;
+    }
+    const content = fs.readFileSync(full, 'utf8');
+    const lines = content.split(/\r?\n/);
+    for (const sym of REMOVED_GLOBALS) {
+      const symRe = new RegExp(`\\b${sym}\\b`);
+      lines.forEach((line, idx) => {
+        if (symRe.test(line)) {
+          hits.push(`${rel}:${idx + 1} references ${sym}`);
+        }
+      });
+    }
+  }
+  assert(hits.length === 0, `Dangling references found:\n${hits.slice(0, 20).join('\n')}`);
+});
+
 // ------------------- TEST RUNNER -------------------
 async function run() {
   const activeTests = filterIds.length === 0
