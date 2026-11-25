@@ -172,22 +172,32 @@ async function run() {
     shots.push(await shot(cdp, `${prefix}02_overworld.png`));
 
     // Open Pause Compass
-    await cdp.evalExpr(`(() => { if (typeof MainMenu !== 'undefined' && MainMenu.openPause) MainMenu.openPause(); })()`);
+    await cdp.evalExpr(`(() => { if (typeof MainMenu !== 'undefined' && MainMenu.openPauseCompass) MainMenu.openPauseCompass(); })()`);
     await sleep(500);
     shots.push(await shot(cdp, `${prefix}03_pause.png`));
-    await cdp.evalExpr(`(() => { if (typeof MainMenu !== 'undefined' && MainMenu.close) MainMenu.close(); })()`);
+    await cdp.evalExpr(`(() => { if (typeof MainMenu !== 'undefined' && MainMenu.closePauseCompass) MainMenu.closePauseCompass(); })()`);
     await sleep(300);
 
-    // Open Buku (FieldWindow)
-    await cdp.evalExpr(`(() => { if (typeof FieldWindow !== 'undefined' && FieldWindow.open) FieldWindow.open('codex'); })()`);
+    // Open Buku -> Wardrobe & Theta tabs
+    await cdp.evalExpr(`(() => { if (typeof FieldWindow !== 'undefined' && FieldWindow.open) FieldWindow.open('wardrobe'); })()`);
     await sleep(500);
-    shots.push(await shot(cdp, `${prefix}04_buku.png`));
+    shots.push(await shot(cdp, `${prefix}04_wardrobe.png`));
+    await cdp.evalExpr(`(() => { if (typeof FieldWindow !== 'undefined' && FieldWindow.open) FieldWindow.open('theta'); })()`);
+    await sleep(500);
+    shots.push(await shot(cdp, `${prefix}05_theta.png`));
     await cdp.evalExpr(`(() => { if (typeof FieldWindow !== 'undefined' && FieldWindow.close) FieldWindow.close(null, true); })()`);
     await sleep(250);
 
+    // Simplified Yggdrasil Altar
+    await cdp.evalExpr(`(() => { if (typeof pilOpen === 'function') pilOpen(1); })()`);
+    await sleep(450);
+    shots.push(await shot(cdp, `${prefix}06_altar.png`));
+    await cdp.evalExpr(`(() => { if (typeof enter === 'function') enter(0); })()`);
+    await sleep(300);
+
     // Enter Dungeon & engage first enemy
     await cdp.evalExpr(`(() => {
-      if (typeof S !== 'undefined') S.seenTutDungeon = 1;
+      if (typeof S !== 'undefined') { S.seenTutDungeon = 1; S.seenTutCombat = 1; }
       if (typeof go === 'function') go(0);
     })()`);
     await sleep(700);
@@ -203,7 +213,28 @@ async function run() {
       return { ok: txt.length > 10, len: txt.length };
     })()`);
     await sleep(400);
-    shots.push(await shot(cdp, `${prefix}05_combat.png`));
+    shots.push(await shot(cdp, `${prefix}07_combat.png`));
+
+    // Core-loop end-to-end state probe (Guardian -> 3 Scholars -> Dungeon Clear -> Pillar Activate -> Research Log)
+    probes.playthrough = await cdp.evalExpr(`(() => {
+      S = fresh(); S.seenIntro = 1; S.seenTutDungeon = 1; S.seenTutCombat = 1;
+      enter(0);
+      const m0 = getActiveMission(0).title;
+      S.c[0].talked = 1;
+      const m1 = getActiveMission(0).title;
+      S.c[0].pz = [0, 1, 2]; S.mat += 18;
+      const m2 = getActiveMission(0).title;
+      go(0);
+      DG.pts = CD.thr[0] + 20;
+      endDG(1);
+      S.c[0].cnt = CF.target[0];
+      const m3 = getActiveMission(0).title;
+      actP(0);
+      const c1Unlocked = typeof unl === 'function' ? unl(1) : false;
+      const logCount = Array.isArray(LOG) ? LOG.length : 0;
+      const evCount = (typeof EventLogger !== 'undefined' && EventLogger.getStoredEvents) ? EventLogger.getStoredEvents().length : 0;
+      return { ok: Boolean(m0 && m1 && m2 && m3 && S.c[0].act === 1 && c1Unlocked && logCount >= 1 && evCount >= 1), m0, m1, m2, m3, c1Unlocked, logCount, evCount };
+    })()`);
 
     const result = {
       ok: cdp.errors.length === 0 && notFound.length === 0 && Boolean(probes.combat && probes.combat.ok),
