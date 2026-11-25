@@ -185,7 +185,7 @@ function createEnv(opts = {}) {
   vm.createContext(sandbox);
 
   // Load standalone modular libraries
-  ['ui_layout_config.js', 'anime.min.js', 'mathgic_character_sprite.js', 'mathgic_map_tilemap.js', 'mathgic_yggdrasyl_sprite.js', 'hairline.js', 'pixelfx_cutscene.js', 'cutsceenes.js', 'mathgic_ui_icons.js'].forEach(modName => {
+  ['ui_layout_config.js', 'anime.min.js', 'mathgic_character_sprite.js', 'mathgic_map_tilemap.js', 'mathgic_yggdrasyl_sprite.js', 'pixelfx_cutscene.js', 'cutsceenes.js', 'mathgic_ui_icons.js'].forEach(modName => {
     const p = path.resolve(__dirname, modName);
     if (fs.existsSync(p)) {
       const c = fs.readFileSync(p, 'utf8');
@@ -3470,7 +3470,7 @@ test('96 Cutscene Player-Controlled Narrative Pacing, Animation Duration Lock, A
 });
 
 // ------------------- STRIP SAFETY TESTS -------------------
-const REMOVED_GLOBALS = [];
+const REMOVED_GLOBALS = ['Hairline'];
 
 test('97 old save with removed keys loads cleanly and preserves core progress', () => {
   const fixturePath = path.resolve(__dirname, 'tests', 'fixtures', 'save_full_v2.json');
@@ -3517,7 +3517,8 @@ test('98 dangling reference scan: removed globals have zero live references', ()
     for (const sym of REMOVED_GLOBALS) {
       const symRe = new RegExp(`\\b${sym}\\b`);
       lines.forEach((line, idx) => {
-        if (symRe.test(line)) {
+        const codePart = line.replace(/\/\/.*$/, '');
+        if (symRe.test(codePart)) {
           hits.push(`${rel}:${idx + 1} references ${sym}`);
         }
       });
