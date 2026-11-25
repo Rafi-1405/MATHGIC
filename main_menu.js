@@ -323,7 +323,6 @@ const MainMenu = (() => {
       subPos: { left: 62, top: 52, align: 'left' },
       subs: [
         { id: 'pillar_hub', label: 'Pilar & Profesi', priority: 1 },
-        { id: 'social_hub', label: 'Gelar, Peringkat & Aula', priority: 2 },
       ],
     },
     {
@@ -484,14 +483,10 @@ const MainMenu = (() => {
     `,
     progression_route: () => { if (typeof ProgressionSystem !== 'undefined') ProgressionSystem.openRouteMap(); },
     daily_quests: () => { if (typeof InfiniteProgression !== 'undefined') InfiniteProgression.openDailyQuests(); },
-    social_hub: () => { if (typeof InfiniteProgression !== 'undefined') InfiniteProgression.openSocialHub('titles'); },
-    leaderboard: () => { if (typeof InfiniteProgression !== 'undefined') InfiniteProgression.openLeaderboard(); },
-    clan_hall: () => { if (typeof InfiniteProgression !== 'undefined') InfiniteProgression.openClanHall(); },
     pillar_hub: () => { if (typeof InfiniteProgression !== 'undefined') InfiniteProgression.openPillarHub('affinity'); },
     pillar_affinity: () => { if (typeof InfiniteProgression !== 'undefined') InfiniteProgression.openPillarAffinity(); },
     achievements: () => { if (typeof openAchievements === 'function') openAchievements(); },
     archetypes: () => { if (typeof InfiniteProgression !== 'undefined') InfiniteProgression.openArchetypes(); },
-    titles: () => { if (typeof InfiniteProgression !== 'undefined') InfiniteProgression.openTitles(); },
     boss_rematch: () => { if (typeof InfiniteProgression !== 'undefined') InfiniteProgression.openRematch(); },
     expedition_records: () => buildExpeditionRecordsHtml(),
   };
@@ -2727,10 +2722,6 @@ const MainMenu = (() => {
     if (subId === 'pillar_hub') {
       const p0 = (typeof S !== 'undefined' && S && S.bartle && S.bartle.affinity && S.bartle.affinity.p0) ? S.bartle.affinity.p0.level : 1;
       return `Pilar I Lv.${p0} / Arketipe`;
-    }
-    if (subId === 'social_hub') {
-      const title = (typeof S !== 'undefined' && S && S.bartle && S.bartle.titles && S.bartle.titles.active) || 'Pelajar Rasio';
-      return title;
     }
     if (subId === 'boss_rematch') {
       const wins = (typeof S !== 'undefined' && S && S.bartle && S.bartle.rematchWins) ? Object.values(S.bartle.rematchWins).reduce((a, b) => a + Number(b || 0), 0) : 0;

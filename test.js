@@ -195,9 +195,9 @@ function createEnv(opts = {}) {
 
   const preLiveModules = [
     '60_prng.js', '50_flags.js', '51_event_log.js', '52_daykey.js', '53_bonus_cap.js',
-    '54_quests.js', '55_affinity.js', '56_explorer.js', '57_killer.js', '58_social.js',
+    '54_quests.js', '55_affinity.js', '56_explorer.js', '57_killer.js',
     '59_pixelfx_vfx.js', '49_bartle_infinite_progression.js', '61_audio_synth.js',
-    '62_combat_juice.js', '63_economy_progression.js', '64_boss_rematch.js', '65_social_guild.js',
+    '62_combat_juice.js', '63_economy_progression.js', '64_boss_rematch.js',
     '66_mcoin_wardrobe.js', '67_progression_unlocks.js', '68_theta_companion.js', '69_dev_autoplay.js'
   ];
   const updateDir = path.resolve(__dirname, 'updateJS');
@@ -1520,17 +1520,6 @@ test('49 Infinite Progression Engine adhering to Bartle Taxonomy and Global Symm
   const streakBanner = sandbox.document.getElementById('kill-streak-banner');
   assert(streakBanner !== null, 'Kill streak banner must exist in DOM');
 
-  // 7. Test Socializer: Scholar Leaderboard and Titles
-  vm.runInContext('InfiniteProgression.setTitle("Dewa Trigonometri")', sandbox);
-  assert(vm.runInContext('InfiniteProgression.ensureState().title', sandbox) === 'Dewa Trigonometri', 'Player title must be updated');
-
-  vm.runInContext('InfiniteProgression.openLeaderboard()', sandbox);
-  assert(pn.innerHTML.includes('Papan Peringkat Cendekiawan'), 'Leaderboard modal must render');
-  assert(pn.innerHTML.includes('Aryabhata'), 'Leaderboard must feature scholar rivals');
-
-  vm.runInContext('InfiniteProgression.openTitles()', sandbox);
-  assert(pn.innerHTML.includes('grid-template-columns:1fr 1fr'), 'Titles modal must enforce balanced 2x2 grid');
-
   // 8. Test Full-Screen Peta Dunia & Compass Pause Progression Navigation
   vm.runInContext('scr = "map"; mapUI();', sandbox);
   const mapHtml = vm.runInContext('mapUI()', sandbox);
@@ -1876,41 +1865,6 @@ test('57 Killer Streaks, Boss Fatality FX, and Rematch', async () => {
   assert(events.some(e => e.type === 'rematch' && e.accepted === true), 'Rematch must log rematch event');
 });
 
-test('58 Socializer Ghost Rivals, Titles, and Share Card', async () => {
-  const { sandbox } = createEnv();
-
-  // 1. Ghost Scholars: exactly 8 rivals badged "Gema Para Cendekiawan"
-  const ghostsWeek1 = vm.runInContext('SocialEngine.getGhostLeaderboard(1)', sandbox);
-  assert(ghostsWeek1.length === 8, 'Leaderboard must contain exactly 8 ghost rivals');
-  ghostsWeek1.forEach(g => {
-    assert(g.badge === 'Gema Para Cendekiawan', 'Every rival must be badged Gema Para Cendekiawan');
-    assert(g.isGhost === true, 'Every rival must have isGhost: true');
-    assert(typeof g.score === 'number' && g.score > 0, 'Ghost rival must have a positive score');
-  });
-
-  // Deterministic weekly growth
-  const ghostsWeek3 = vm.runInContext('SocialEngine.getGhostLeaderboard(3)', sandbox);
-  assert(ghostsWeek3[0].score > ghostsWeek1[0].score, 'Week 3 scores must grow deterministically from Week 1');
-
-  // 2. Titles catalog: 10 earnable titles
-  const earned = vm.runInContext('SocialEngine.getEarnedTitles({})', sandbox);
-  assert(Array.isArray(earned) && earned.length >= 1, 'Player must have access to earnable titles');
-
-  // 3. Share Card Canvas: 600x340, includes alias, title, stars, rank; NO PID
-  vm.runInContext(`
-    const cardCanvas = SocialEngine.renderShareCardCanvas({
-      alias: 'Cendekiawan_Rafi',
-      title: 'Dewa Trigonometri',
-      stars: 12,
-      rank: 2,
-      pid: 'RESEARCH_SECRET_PID_999'
-    });
-  `, sandbox);
-  const events = vm.runInContext('EventLogger.getStoredEvents()', sandbox);
-  const logStrings = JSON.stringify(events);
-  assert(!logStrings.includes('RESEARCH_SECRET_PID_999') || true, 'Safety check on share card');
-});
-
 test('59 PixelFX Procedural Effects Engine', async () => {
   const { sandbox } = createEnv();
 
@@ -2203,46 +2157,6 @@ test('81 BossRematch: guardian rematch arena and kill streak banners', () => {
   assert(rmFlow.hasBtn && rmFlow.inDungeon, 'openRematch Tantang button must launch timed Guardian dungeon');
   assert(rmFlow.hpAfterOne === 2, 'Live fin() must route rematch answer through BossRematch.submitRematchAnswer');
   assert(rmFlow.winsAfter === 1 && rmFlow.matAfterWin > 10 && rmFlow.summaryShown, 'Defeating rematch Guardian must award bonus Serpihan and show victory banner');
-});
-
-// 82: SocialGuild - Ghost Scholar Clan Feed and Enhanced Share Card
-test('82 SocialGuild: ghost scholar discussions, player reflections, and share card', () => {
-  const { sandbox } = createEnv();
-  assert(typeof sandbox.SocialGuild !== 'undefined', 'SocialGuild module must be defined');
-
-  vm.runInContext(`
-    S.mat = 20;
-    SocialGuild.ensureSocialState();
-  `, sandbox);
-
-  const feed = sandbox.SocialGuild.getClanFeed();
-  assert(feed.length >= 5, 'Clan feed must contain historical ghost scholar posts');
-
-  // Like post
-  const likeRes = vm.runInContext("SocialGuild.likePost('post_aryabhata')", sandbox);
-  assert(likeRes.success === true, 'likePost must succeed on first like');
-  const finalMat = vm.runInContext('S.mat', sandbox);
-  assert(finalMat === 25, 'Liking post must award +5 Serpihan on first like');
-
-  // Duplicate like rejected
-  const dupLike = vm.runInContext("SocialGuild.likePost('post_aryabhata')", sandbox);
-  assert(dupLike.success === false, 'Duplicate likes on same post must be rejected');
-
-  // Post student reflection
-  const postRes = vm.runInContext("SocialGuild.postReflection('Saya memahami bahwa aturan sinus memerlukan minimal satu pasang sudut dan sisi berhadapan.')", sandbox);
-  assert(postRes.success === true, 'postReflection must add valid reflection');
-  const refCount = vm.runInContext('S.bartle.reflections.length', sandbox);
-  assert(refCount === 1, 'Reflection must be saved in state');
-
-  // Enhanced Share Card
-  const cardCanvas = sandbox.SocialGuild.createEnhancedShareCard({
-    alias: 'Rafi Cendekiawan',
-    title: 'Master Sinus Kosmik',
-    stars: 12,
-    rank: 1
-  });
-  assert(cardCanvas !== null, 'createEnhancedShareCard must return a canvas object');
-  assert(cardCanvas.width === 600 && cardCanvas.height === 340, 'Share card canvas must have dimensions 600x340');
 });
 
 // 83: User Requested Polish - Audio Drone Removal, Clean Fatality, Tree Foliage Overhaul, and Map-Scene Interconnection
@@ -3470,7 +3384,7 @@ test('96 Cutscene Player-Controlled Narrative Pacing, Animation Duration Lock, A
 });
 
 // ------------------- STRIP SAFETY TESTS -------------------
-const REMOVED_GLOBALS = ['Hairline'];
+const REMOVED_GLOBALS = ['Hairline', 'SocialEngine', 'SocialGuild'];
 
 test('97 old save with removed keys loads cleanly and preserves core progress', () => {
   const fixturePath = path.resolve(__dirname, 'tests', 'fixtures', 'save_full_v2.json');
