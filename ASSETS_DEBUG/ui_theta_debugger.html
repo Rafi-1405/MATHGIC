@@ -47,7 +47,6 @@
 <script src="../ui_layout_config.js"></script>
 <script src="../mathgic_ui_icons.js"></script>
 <script src="../mathgic_character_sprite.js"></script>
-<script src="../updateJS/67_progression_unlocks.js"></script>
 <script src="../updateJS/68_theta_companion.js"></script>
 <script src="_ui_debugger_core.js"></script>
 <script>
@@ -93,7 +92,7 @@
 
     if (dock) dock.style.display = 'none';
     if (v === 'guide_relics') {
-      ThetaCompanion.openGuide('relics', { fromMenu: true });
+      ThetaCompanion.openGuide('wardrobe', { fromMenu: true });
     } else if (v === 'guide_step_only') {
       ThetaCompanion.openGuide(null, { fromMenu: false });
     } else {
@@ -109,7 +108,7 @@
       { id: 'dock_expanded', label: 'Dock Expanded' },
       { id: 'dock_minimized', label: 'Dock Minimized' },
       { id: 'guide_mcoin', label: 'Guide (M-Coin)' },
-      { id: 'guide_relics', label: 'Guide (Relik)' },
+      { id: 'guide_relics', label: 'Guide (Lemari)' },
       { id: 'guide_step_only', label: 'Guide (Compact)' }
     ],
     groupControls: [

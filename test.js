@@ -1470,7 +1470,7 @@ test('51 Research Event Logger and Active-Time Tracking', async () => {
   // 4. JSON export structure
   const jsonExportStr = vm.runInContext('EventLogger.exportEventLogJson()', sandbox);
   const jsonExport = JSON.parse(jsonExportStr);
-  assert(jsonExport.build === 'v4.0-infinite', 'Export must include build version');
+  assert(jsonExport.build === 'v4.0-core', 'Export must include build version');
   assert(jsonExport.preset !== undefined, 'Export must include preset');
   assert(jsonExport.flags !== undefined, 'Export must include flags');
   assert(jsonExport.event_count === 2, 'Export must include event count');
@@ -2088,7 +2088,7 @@ test('88 Phase 4: Lore voice, discreet research PID, reactive talk(), and Act IX
     ({ playedScene, seen, scrAfter: scr, pnHtml: document.getElementById('pn').innerHTML });
   `, sandbox);
   assert(endRes.playedScene === 'ending' && endRes.seen === 1, 'Activating the 5th pillar must trigger the ending cutscene');
-  assert(endRes.pnHtml.includes('Mode Bebas') && endRes.pnHtml.includes('Rematch'), 'Post-ending modal must unlock free-play/rematch clarity');
+  assert(endRes.pnHtml.includes('Mode Bebas') && endRes.pnHtml.includes('Koleksi Lemari'), 'Post-ending modal must unlock free-play clarity');
 });
 
 test('89 Phase 5 QoL HUD, Journal Hub, mission tracking, dev gate, sync go(), combat helpers & quota guard', () => {
@@ -2108,14 +2108,14 @@ test('89 Phase 5 QoL HUD, Journal Hub, mission tracking, dev gate, sync go(), co
     onkeydown({ key: 'm', preventDefault() {} });
     const mapOpened = Overlay.isMapOpen() && scr === 'world';
     Overlay.closeMap(null, true);
-    Overlay.openJournalHub();
+    FieldWindow.open('codex');
     const hubHtml = document.getElementById('pn').innerHTML;
-    const journalOpened = Overlay.isJournalOpen();
-    Overlay.closeJournalHub(null, true);
+    const journalOpened = FieldWindow.isOpen();
+    cl(null, true);
     ({ mapOpened, journalOpened, hubHtml });
   `, sandbox);
   assert(navRes.mapOpened, 'Key M in world must open non-destructive Overlay map without leaving world');
-  assert(navRes.journalOpened, 'Overlay.openJournalHub() must open unified FieldWindow');
+  assert(navRes.journalOpened, 'FieldWindow.open("codex") must open unified FieldWindow');
   assert(navRes.hubHtml.includes('field-win-shell'), 'Journal Hub must render inside unified brown-paper FieldWindow chrome');
   ['Kodeks', 'Revisi', 'Lemari', 'Theta'].forEach(label => {
     assert(navRes.hubHtml.includes(label), `FieldWindow must include tab ${label}`);
@@ -2702,7 +2702,7 @@ test('96 Cutscene Player-Controlled Narrative Pacing, Animation Duration Lock, A
 });
 
 // ------------------- STRIP SAFETY TESTS -------------------
-const REMOVED_GLOBALS = ['Hairline', 'SocialEngine', 'SocialGuild', 'KillerEngine', 'BossRematch', 'spawnShatterFatality', 'ExplorerEngine', 'EconomyProgression', 'ProgressionSystem', 'InfiniteProgression', 'QuestsEngine', 'AffinityStars', 'BonusCap', 'applyBonuses', 'dayKey', 'DayKey', 'getFlag', 'Flags'];
+const REMOVED_GLOBALS = ['Hairline', 'SocialEngine', 'SocialGuild', 'KillerEngine', 'BossRematch', 'spawnShatterFatality', 'ExplorerEngine', 'EconomyProgression', 'ProgressionSystem', 'InfiniteProgression', 'QuestsEngine', 'AffinityStars', 'BonusCap', 'applyBonuses', 'dayKey', 'DayKey', 'getFlag', 'Flags', 'toolUpgradeCost', 'upgradeTool', 'useTimePotion', 'startRematchDungeon', 'openShrineModal', 'openRiddleChestModal'];
 
 test('97 old save with removed keys loads cleanly and preserves core progress', () => {
   const fixturePath = path.resolve(__dirname, 'tests', 'fixtures', 'save_full_v2.json');
@@ -2813,16 +2813,31 @@ test('101 pause compass has 5 non-empty sectors and every sub-item resolves clea
   const res = vm.runInContext(`
     const items = MainMenu.PAUSE_ITEMS;
     const allNonEmpty = Array.isArray(items) && items.length === 5 && items.every(s => Array.isArray(s.subs) && s.subs.length > 0);
+    const tested = [];
+    for (const sec of items) {
+      for (const sub of sec.subs) {
+        if (sub.id === 'exit_title') continue;
+        setScr('world');
+        cl(null, true);
+        MainMenu.openPauseCompass();
+        MainMenu.handleAction(sec.id);
+        MainMenu.handleSubAction(sub.id);
+        tested.push(sec.id + ':' + sub.id);
+        if (typeof FieldWindow !== 'undefined' && FieldWindow.isOpen && FieldWindow.isOpen()) FieldWindow.close();
+        if (typeof Overlay !== 'undefined' && Overlay.closeMap) Overlay.closeMap(null, true);
+        if (MainMenu.isPauseOpen()) MainMenu.closePauseCompass();
+      }
+    }
     setScr('world');
     MainMenu.openPauseCompass();
     MainMenu.handleAction('codex');
     MainMenu.handleSubAction('field_codex');
     const codexOpened = !MainMenu.isPauseOpen() && FieldWindow.isOpen() && FieldWindow.getActiveTab() === 'codex';
     FieldWindow.close();
-    ({ allNonEmpty, codexOpened, counts: items.map(s => s.subs.length) });
+    ({ allNonEmpty, codexOpened, testedCount: tested.length, counts: items.map(s => s.subs.length) });
   `, sandbox);
   assert(res.allNonEmpty, 'All 5 Pause Compass sectors must have at least 1 sub-item (got ' + JSON.stringify(res.counts) + ')');
-  assert(res.codexOpened, 'Pause Compass sector 03 field_codex must open FieldWindow codex tab');
+  assert(res.testedCount >= 12 && res.codexOpened, 'Every Pause Compass sub-item must resolve cleanly (tested ' + res.testedCount + ')');
 });
 
 test('102 FieldWindow tabs are exactly [codex, mistakes, wardrobe, theta] and Theta has no dead topics', () => {
@@ -2840,6 +2855,53 @@ test('102 FieldWindow tabs are exactly [codex, mistakes, wardrobe, theta] and Th
   `, sandbox);
   assert(res.tabsKey === 'codex,mistakes,wardrobe,theta', 'FieldWindow tabs must be codex,mistakes,wardrobe,theta (got ' + res.tabsKey + ')');
   assert(res.noDeadRelics && res.noDeadDaily, 'Theta guide must not reference removed Relics, Daily Quests, or Jalur Progresi');
+});
+
+test('103 review fix pass: ach badge, 4-col FieldWindow, DevAutoPlay showcases, no Rematch copy, no JournalHub, core build tag', () => {
+  const { sandbox, html } = createEnv({ liveOrder: true });
+  ['main_menu.js', 'overlay.js'].forEach(f => {
+    const p = path.join(__dirname, f);
+    if (fs.existsSync(p)) vm.runInContext(fs.readFileSync(p, 'utf8'), sandbox);
+  });
+  const csSrc = fs.readFileSync(path.join(__dirname, 'cutsceenes.js'), 'utf8');
+  const res = vm.runInContext(`
+    S = fresh(); S.c[0].seen = 1; enter(0);
+    const hasAchCountFn = typeof getUnclaimedAchCount === 'function';
+    const cnt0 = hasAchCountFn ? getUnclaimedAchCount() : -1;
+    unlockAch('ach_a1');
+    tick();
+    const cnt1 = hasAchCountFn ? getUnclaimedAchCount() : -1;
+    const badgeDisp1 = document.getElementById('hud-compass-badge').style.display;
+    const badgeTxt1 = document.getElementById('hud-compass-badge').textContent;
+    claimAchievement('ach_a1');
+    tick();
+    const cnt2 = hasAchCountFn ? getUnclaimedAchCount() : -1;
+    const badgeDisp2 = document.getElementById('hud-compass-badge').style.display;
+
+    DevAutoPlay.demoWardrobeShowcase();
+    const wardStepTitle = document.getElementById('dev-autoplay-bar').innerHTML;
+    DevAutoPlay.stop();
+    DevAutoPlay.demoTier2Badge();
+    const badgeStepTitle = document.getElementById('dev-autoplay-bar').innerHTML;
+    DevAutoPlay.stop();
+
+    const exportJson = JSON.parse(EventLogger.exportEventLogJson());
+    ({
+      hasAchCountFn, cnt0, cnt1, cnt2, badgeDisp1, badgeTxt1, badgeDisp2,
+      wardStepOk: wardStepTitle.includes('Lemari Arjuna'),
+      badgeStepOk: badgeStepTitle.includes('Daftar Prestasi') || badgeStepTitle.includes('Pause Kompas'),
+      noDeadTier1Demo: typeof DevAutoPlay.demoTier1Unlock === 'undefined',
+      noJournalHub: typeof Overlay.openJournalHub === 'undefined',
+      exportBuild: exportJson.build
+    });
+  `, sandbox);
+  assert(res.hasAchCountFn && res.cnt0 === 0 && res.cnt1 === 1 && res.cnt2 === 0, 'getUnclaimedAchCount must track unclaimed achievements accurately');
+  assert(res.badgeDisp1 !== 'none' && res.badgeTxt1 === '1' && res.badgeDisp2 === 'none', '#hud-compass-badge must show unclaimed achievement count and clear after claim');
+  assert(html.includes('.field-win-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))'), 'FieldWindow tabs CSS must use 4 columns for 4 tabs');
+  assert(!html.includes('Arena Rematch Penjaga') && !csSrc.includes('Arena Rematch') && !csSrc.includes('ARENA REMATCH'), 'Ending copy must not advertise removed Arena Rematch');
+  assert(res.wardStepOk && res.badgeStepOk && res.noDeadTier1Demo, 'DevAutoPlay showcase buttons must point to live wardrobe and badge steps');
+  assert(res.noJournalHub, 'Overlay.openJournalHub crashing stub must be removed');
+  assert(res.exportBuild === 'v4.0-core', 'EventLogger export build tag must be v4.0-core');
 });
 
 // ------------------- TEST RUNNER -------------------

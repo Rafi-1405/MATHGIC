@@ -286,23 +286,12 @@ const DevAutoPlay = (() => {
     return runSequence('Combat M-Coin 1/2/5', [buildFullTourSteps()[2]]);
   }
 
-  function demoTier1Unlock(featId) {
-    return runSequence('Tier-1 Unlock & Spotlight', [{
-      title: 'Tier-1 Unlock Showcase',
-      desc: 'Menampilkan Banner Prestasi Kanan-Bawah + Paksa Spotlight Theta.',
-      ms: 4500,
-      run() {
-        prepWorldClean();
-      }
-    }]);
-  }
-
   function demoTier2Badge() {
-    return runSequence('Tier-2 Silent Badge', [buildFullTourSteps()[5]]);
+    return runSequence('Pause Kompas & Daftar Prestasi', [buildFullTourSteps()[4]]);
   }
 
   function demoWardrobeShowcase() {
-    return runSequence('Wardrobe Showcase', [buildFullTourSteps()[4]]);
+    return runSequence('Wardrobe Showcase', [buildFullTourSteps()[3]]);
   }
 
   function demoThetaWalk() {
@@ -351,7 +340,6 @@ const DevAutoPlay = (() => {
     CONFIG,
     startFullTour,
     demoCombatMCoin,
-    demoTier1Unlock,
     demoTier2Badge,
     demoWardrobeShowcase,
     demoThetaWalk,

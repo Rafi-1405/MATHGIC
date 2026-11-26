@@ -1678,7 +1678,7 @@ const Cutscenes = (() => {
             });
           } },
         { cfgKey: 'act9_scene3', drone: [65.4, 98, 130.8, 196, 261.6], min: S.act9_scene3.minDur, camDur: S.act9_scene3.camDur, tr: S.act9_scene3.tr, cam: { a: S.act9_scene3.camStart, b: S.act9_scene3.camEnd, ease: S.act9_scene3.camEase },
-          lines: [{ who: 'Pewarta Waktu', text: 'Harmoni dunia Mathgic telah pulih. Nama Arjuna terukir di antara bintang-bintang kartografi.' }, { who: 'Pewarta Waktu', text: 'Mode Bebas, Arena Rematch Penjaga, dan arsip Kodeks tetap terbuka untuk penjelajahan berikutnya.' }],
+          lines: [{ who: 'Pewarta Waktu', text: 'Harmoni dunia Mathgic telah pulih. Nama Arjuna terukir di antara bintang-bintang kartografi.' }, { who: 'Pewarta Waktu', text: 'Mode Bebas, seluruh Benua, dan arsip Kodeks tetap terbuka untuk penjelajahan berikutnya.' }],
           draw(c) {
             const t = c.t, sc = S.act9_scene3, a = clamp((t - 1.5) / 2.2), crA = clamp((t - 4.5) / 2.2);
             sky(sc.skyTop, sc.skyBot, sc.skyMid); L(.04, () => { stars(141, sc.starCount, sc.starSize); fxPix('shootingStar', 960, 145, 1.9, T, { alpha: 0.65, additive: true }); });
@@ -1698,7 +1698,7 @@ const Cutscenes = (() => {
             txt(sc.subtitleText || 'DUNIA MATHGIC PULIH SEPENUHNYA', 640, 162, 16, C.gold, 'center', CONFIG.font.vhs, a * .92, 4);
             txt('KISAH & SIMFONI TRIGONOMETRI', 225, 320, 12, '232,226,210', 'center', CONFIG.font.body, crA * .88, 1);
             txt('ARJUNA AKSARA', 225, 344, 15, C.gold, 'center', CONFIG.font.title, crA * .92, 2);
-            txt('MODE BEBAS & ARENA REMATCH', 1055, 320, 12, '232,226,210', 'center', CONFIG.font.body, crA * .88, 1);
+            txt('MODE BEBAS & ARSIP KODEKS', 1055, 320, 12, '232,226,210', 'center', CONFIG.font.body, crA * .88, 1);
             txt('KINI TERBUKA SEPENUHNYA', 1055, 344, 14, C.cyan, 'center', CONFIG.font.mono, crA * .9, 1);
             g.restore();
           } }

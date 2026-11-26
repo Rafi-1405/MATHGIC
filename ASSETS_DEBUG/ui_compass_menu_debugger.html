@@ -48,17 +48,8 @@
 <script src="../mathgic_ui_icons.js"></script>
 <script src="../mathgic_character_sprite.js"></script>
 <script src="../main_menu.js"></script>
-<script src="../updateJS/54_quests.js"></script>
-<script src="../updateJS/55_affinity.js"></script>
-<script src="../updateJS/56_explorer.js"></script>
-<script src="../updateJS/58_social.js"></script>
-<script src="../updateJS/63_economy_progression.js"></script>
-<script src="../updateJS/64_boss_rematch.js"></script>
-<script src="../updateJS/65_social_guild.js"></script>
 <script src="../updateJS/66_mcoin_wardrobe.js"></script>
-<script src="../updateJS/67_progression_unlocks.js"></script>
 <script src="../updateJS/68_theta_companion.js"></script>
-<script src="../updateJS/49_bartle_infinite_progression.js"></script>
 <script src="_ui_debugger_core.js"></script>
 <script>
 (() => {
@@ -88,13 +79,10 @@
     if (td) td.style.display = 'none';
     if (v === 'pause_nav_route') {
       MainMenu.handleAction('map');
-      MainMenu.handleSubAction('progression_route');
     } else if (v === 'pause_journal_social') {
-      MainMenu.handleAction('codex');
-      MainMenu.handleSubAction('social_hub');
+      MainMenu.handleAction('journal');
     } else if (v === 'pause_relic_shop') {
       MainMenu.handleAction('relic');
-      MainMenu.handleSubAction('boss_rematch');
     } else if (v === 'pause_sys_audio') {
       MainMenu.handleAction('system');
       MainMenu.handleSubAction('leaf_quick_audio');
@@ -104,7 +92,7 @@
   UIDebugger.create({
     config: MainMenu.CONFIG,
     defaults: JSON.parse(JSON.stringify(MainMenu.CONFIG)),
-    moduleKeys: ['mainMenu', 'socialHub', 'rematch', 'progression'],
+    moduleKeys: ['mainMenu'],
     views: [
       { id: 'pause_idle', label: 'Pause Compass' },
       { id: 'pause_sys_audio', label: '05 Settings Depth-2' },

@@ -49,17 +49,8 @@
 <script src="../mathgic_character_sprite.js"></script>
 <script src="../overlay.js"></script>
 <script src="../main_menu.js"></script>
-<script src="../updateJS/54_quests.js"></script>
-<script src="../updateJS/55_affinity.js"></script>
-<script src="../updateJS/56_explorer.js"></script>
-<script src="../updateJS/58_social.js"></script>
-<script src="../updateJS/63_economy_progression.js"></script>
-<script src="../updateJS/64_boss_rematch.js"></script>
-<script src="../updateJS/65_social_guild.js"></script>
 <script src="../updateJS/66_mcoin_wardrobe.js"></script>
-<script src="../updateJS/67_progression_unlocks.js"></script>
 <script src="../updateJS/68_theta_companion.js"></script>
-<script src="../updateJS/49_bartle_infinite_progression.js"></script>
 <script src="_ui_debugger_core.js"></script>
 <script>
 (() => {
@@ -68,12 +59,8 @@
   function syncModules() {
     UILayoutConfig.syncTo('mainMenu', MainMenu.CONFIG.layout);
     UILayoutConfig.syncTo('wardrobe', MCoinWardrobe.CONFIG.ui);
-    UILayoutConfig.syncTo('progression', ProgressionSystem.CONFIG.ui);
     UILayoutConfig.syncTo('theta', ThetaCompanion.CONFIG.ui);
     UILayoutConfig.syncTo('overlay', Overlay.CONFIG.ui);
-    ['shop', 'dailyQuests', 'pillarHub', 'socialHub', 'rematch'].forEach(k => {
-      UILayoutConfig.syncTo(k, InfiniteProgression.CONFIG[k]);
-    });
   }
 
   function renderOverworldHudDom() {
@@ -112,22 +99,14 @@
         hint.style.right = '12px';
       }
       UILayoutConfig.applyElements(document.getElementById('st'), { moduleKeys: ['overworldHud', 'theta'] });
-    } else if (v === 'shop') {
-      InfiniteProgression.openShop('shop', 0);
-    } else if (v === 'social') {
-      InfiniteProgression.openSocialHub('leaderboard', 0);
     } else if (v === 'wardrobe') {
       MCoinWardrobe.openWardrobe('hats');
-    } else if (v === 'route') {
-      ProgressionSystem.openRouteMap();
     } else if (v === 'theta_guide') {
       ThetaCompanion.openGuide('mcoin', { fromMenu: true });
     } else if (v === 'compass_depth2') {
       MainMenu.openPauseCompass();
       MainMenu.handleAction('system');
       MainMenu.handleSubAction('leaf_quick_audio');
-    } else if (v === 'spotlight') {
-      ProgressionSystem.showForcedSpotlight(ProgressionSystem.ROUTE[2]);
     }
   }
 
@@ -138,17 +117,13 @@
     views: [
       { id: 'hud_theta', label: 'HUD + Theta' },
       { id: 'compass_depth2', label: 'Compass Depth 2' },
-      { id: 'shop', label: 'Toko Relik' },
-      { id: 'social', label: 'Social Hub' },
       { id: 'wardrobe', label: 'Lemari Arjuna' },
-      { id: 'route', label: 'Jalur Progresi' },
-      { id: 'theta_guide', label: 'Panduan Theta' },
-      { id: 'spotlight', label: 'Spotlight' }
+      { id: 'theta_guide', label: 'Panduan Theta' }
     ],
     groupControls: [
       {
         title: 'Fixed Modal Frame Multipliers',
-        scenes: ['shop', 'social', 'wardrobe', 'route', 'theta_guide'],
+        scenes: ['wardrobe', 'theta_guide'],
         fields: [
           { label: 'Scale', path: 'modal.scale', min: 0.5, max: 1.5, step: 0.02, unit: 'x' },
           { label: 'Max Width (px)', path: 'modal.maxWidthPx', min: 420, max: 1100, step: 10, unit: 'px' },
@@ -178,14 +153,6 @@
           { label: 'Wide Room W (%)', path: 'mainMenu.subRoomWidePct', min: 35, max: 80, step: 0.5, unit: '%' },
           { label: 'Ghost Width (%)', path: 'mainMenu.ghostWidthPct', min: 8, max: 24, step: 0.5, unit: '%' },
           { label: 'Zoom Depth 2', path: 'mainMenu.zoomDepthGhost', min: 1.0, max: 2.5, step: 0.02, unit: 'x' }
-        ]
-      },
-      {
-        title: 'Spotlight Multipliers',
-        scenes: ['spotlight'],
-        fields: [
-          { label: 'Spotlight Width', path: 'progression.spotlightWidthPx', min: 340, max: 820, step: 10, unit: 'px' },
-          { label: 'Spotlight Scale', path: 'progression.spotlightScale', min: 0.5, max: 1.5, step: 0.02, unit: 'x' }
         ]
       }
     ],

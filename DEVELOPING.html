@@ -390,7 +390,7 @@ button:active:not(:disabled),.wood:active:not(:disabled){transform:translateY(1p
 .field-win-title{font-family:var(--f-vhs);font-size:12px;font-weight:700;letter-spacing:0.05em;display:inline-flex;align-items:center;gap:6px;color:#fff2c6}
 .field-win-ctrls{display:inline-flex;align-items:center;gap:4px}
 .field-win-ctrl{min-width:24px!important;min-height:22px!important;height:22px!important;padding:0 6px!important;margin:0!important;font-family:var(--f-arcade)!important;font-size:9px!important;font-weight:800!important;background:#5c3a21!important;color:#fff2c6!important;border:1px solid #c8ad7f!important;box-shadow:1px 1px 0 #160b04!important}
-.field-win-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.field-win-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 .field-win-tab{margin:0!important;padding:4px 3px!important;min-height:26px!important;font-family:var(--f-title)!important;font-size:12.5px!important;font-weight:700!important;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#d9c298!important;color:#2a180c!important;border:2px solid #8b5e3c!important;box-shadow:2px 2px 0 rgba(42,24,12,0.3)!important}
 .field-win-tab.is-active{background:#234975!important;color:#fff7de!important;border-color:#152c47!important;box-shadow:inset 0 0 0 1px #7ec8e3,2px 2px 0 #160b04!important}
 .field-win-tab.is-locked{opacity:0.75}
@@ -1657,7 +1657,8 @@ function cl(cb,immediate){
     if(PN&&PN.classList&&PN.classList.remove)PN.classList.remove('is-compass-modal');
     if(typeof FieldWindow!=='undefined'&&FieldWindow.onExternalPanelClose)FieldWindow.onExternalPanelClose();
     if(cb)cb();
-    if(typeof ThetaCompanion!=='undefined'&&ThetaCompanion.refreshDock)ThetaCompanion.refreshDock();
+    refreshAchHudBadge();
+  if(typeof ThetaCompanion!=='undefined'&&ThetaCompanion.refreshDock)ThetaCompanion.refreshDock();
   };
   if(typeof Overlay!=='undefined'&&Overlay.closePanel){Overlay.closePanel(done,immediate)}else{MO=0;pz=null;run=null;PN.style.display='none';hc();done()}
 }
@@ -2051,8 +2052,7 @@ window.onkeydown=onkeydown=e=>{
       } else if(MainMenu.closePauseCompass){MainMenu.closePauseCompass();}
       return;
     }
-    if(typeof Overlay!=='undefined'&&Overlay.isJournalOpen&&Overlay.isJournalOpen()){Overlay.closeJournalHub();return}
-    if(typeof Overlay!=='undefined'&&Overlay.isMapOpen()){Overlay.closeMap();return}
+      if(typeof Overlay!=='undefined'&&Overlay.isMapOpen()){Overlay.closeMap();return}
     const cx = $('#cx');
     if(cx && cx.style.display=='block'){ cdxD(); return; }
     if(typeof Overlay!=='undefined'&&Overlay.getActive()==='settings'){Overlay.closeSettings();return}
@@ -2546,6 +2546,7 @@ function unlockAch(id){
   if(S.ach[id])return;
   S.ach[id]=Date.now();
   save();
+  refreshAchHudBadge();
   const ach=ACH_LIST.find(a=>a.id===id);
   if(ach){
     toast('Prestasi Selesai: '+ach.name+' (+'+(ach.mcoin||5)+' M-Coin siap klaim di Kompas)');
@@ -2569,6 +2570,7 @@ function claimAchievement(id){
     save();
   }
   if(typeof toast==='function')toast('Klaim Prestasi: +'+mc+' M-Coin!');
+  refreshAchHudBadge();
   openAchievements();
   return true;
 }
@@ -2593,11 +2595,24 @@ function claimAllAchievements(){
       save();
     }
     if(typeof toast==='function')toast('Berhasil klaim '+cnt+' prestasi (+'+totalMc+' M-Coin)!');
+    refreshAchHudBadge();
   }
   openAchievements();
   return cnt;
 }
 
+function getUnclaimedAchCount(){
+  if(typeof S==='undefined'||!S||!S.ach)return 0;
+  const claimed=S.achClaimed||{};
+  return ACH_LIST.filter(a=>!!S.ach[a.id]&&!claimed[a.id]).length;
+}
+function refreshAchHudBadge(){
+  const el=$('#hud-compass-badge');
+  if(!el)return;
+  const cnt=getUnclaimedAchCount();
+  el.textContent=cnt>9?'9+':String(cnt);
+  el.style.display=cnt>0?'inline-flex':'none';
+}
 var _achPage = typeof _achPage !== 'undefined' ? _achPage : 0;
 function openAchievements(page){
   const unlocked=(typeof S!=='undefined'&&S&&S.ach)?S.ach:{};
@@ -3326,7 +3341,7 @@ function actP(c){
     save();
     Cutscenes.play('ending',()=>{
       setScr('map');
-      pn(`<h3 class=go>${T.end}</h3><p>${ST[c].a}</p><p style="font-size:12px;opacity:0.85">Mode Bebas, Arena Rematch Penjaga, dan seluruh Benua tetap terbuka untuk penjelajahan selanjutnya.</p><button onclick="cl()">Lanjutkan Jelajah</button>`);
+      pn(`<h3 class=go>${T.end}</h3><p>${ST[c].a}</p><p style="font-size:12px;opacity:0.85">Mode Bebas, Koleksi Lemari, dan seluruh Benua tetap terbuka untuk penjelajahan selanjutnya.</p><button onclick="cl()">Lanjutkan Jelajah</button>`);
     });
     return;
   }
@@ -3428,7 +3443,6 @@ function devr(){
   <button onclick="if(typeof DevAutoPlay!=='undefined')DevAutoPlay.stop()" style="border-color:#ff7a7a;color:#ffb0b0">Stop Auto-Play</button><br>
   <button onclick="if(typeof DevAutoPlay!=='undefined')DevAutoPlay.demoThetaWalk()">Theta Overworld</button>
   <button onclick="if(typeof DevAutoPlay!=='undefined')DevAutoPlay.demoCombatMCoin()">Combat M-Coin 1/2/5</button>
-  <button onclick="if(typeof DevAutoPlay!=='undefined')DevAutoPlay.demoTier1Unlock('wardrobe')">Tier-1 Unlock</button>
   <button onclick="if(typeof DevAutoPlay!=='undefined')DevAutoPlay.demoWardrobeShowcase()">Wardrobe Demo</button>
   <button onclick="if(typeof DevAutoPlay!=='undefined')DevAutoPlay.demoTier2Badge()">Tier-2 HUD Badge</button><br>
   <button onclick="if(typeof DevAutoPlay!=='undefined')DevAutoPlay.startCutsceneTour('intro')">Auto-Play Cutscene Intro</button>

@@ -133,7 +133,7 @@
     markExported();
 
     return JSON.stringify({
-      build: 'v4.0-infinite',
+      build: 'v4.0-core',
       export_ts: new Date().toISOString(),
       preset: preset,
       flags: flags,

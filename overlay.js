@@ -36,10 +36,7 @@ const Overlay = (() => {
     tutorialActionBox: _mkEl('box', { anchor: 'center' }),
     tutorialNextBtn: _mkEl('button', { anchor: 'bottom-right' }),
     mapTopbar: _mkEl('box', { anchor: 'top-center' }),
-    worldMapStage: _mkEl('box', { anchor: 'center' }),
-    journalHeader: _mkEl('box', { anchor: 'top-center' }),
-    journalGrid: _mkEl('box', { anchor: 'center' }),
-    journalFooter: _mkEl('box', { anchor: 'bottom-center' })
+    worldMapStage: _mkEl('box', { anchor: 'center' })
   };
 
   if (typeof UILayoutConfig !== 'undefined') {
@@ -55,10 +52,7 @@ const Overlay = (() => {
         { id: 'tutorialActionBox', label: 'Tutorial Cyan Callout Box', scenes: ['tutorial'], kind: 'box' },
         { id: 'tutorialNextBtn', label: 'Tutorial Lanjut CTA', scenes: ['tutorial'], kind: 'button' },
         { id: 'mapTopbar', label: 'World Map Header Bar', scenes: ['world_map'], kind: 'box' },
-        { id: 'worldMapStage', label: 'World Map SVG Stage', scenes: ['world_map'], kind: 'box' },
-        { id: 'journalHeader', label: 'Journal Hub Banner', scenes: ['journal_hub'], kind: 'box' },
-        { id: 'journalGrid', label: 'Journal 6-Feature Grid', scenes: ['journal_hub'], kind: 'box' },
-        { id: 'journalFooter', label: 'Journal Utility Footer', scenes: ['journal_hub'], kind: 'box' }
+        { id: 'worldMapStage', label: 'World Map SVG Stage', scenes: ['world_map'], kind: 'box' }
       ], {
         label: 'Overlay & Tutorial',
         pasteFile: 'overlay.js',
@@ -69,7 +63,7 @@ const Overlay = (() => {
   }
 
   const _ic = (name, size, col) => (typeof ico === 'function' ? ico(name, size || 14, col || 'currentColor') : '');
-  let activeOverlay = null; // 'map' | 'settings' | 'codex' | 'panel' | 'tutorial' | 'journal'
+  let activeOverlay = null; // 'map' | 'settings' | 'codex' | 'panel' | 'tutorial'
   let curTut = null;
   let tutStepIdx = 0;
   let tutActionCleanup = null;
@@ -526,62 +520,6 @@ const Overlay = (() => {
     } else {
       openMap();
     }
-  }
-
-  function openJournalHub() {
-    if (typeof FieldWindow !== 'undefined' && FieldWindow.open) {
-      FieldWindow.open('codex');
-      activeOverlay = 'journal';
-      playSfx('click');
-      return;
-    }
-    injectStyles();
-    if (curTut) abortTutorial();
-    const ov = ensureJournalContainer();
-    renderJournalContent();
-    ov.classList.remove('closing');
-    ov.classList.add('open');
-    const card = ov.querySelector('.ov-modal-card');
-    if (card) {
-      card.classList.remove('anim-out');
-      card.classList.add('anim-in');
-      if (typeof window.animateMathgicUI === 'function') window.animateMathgicUI(card);
-    }
-    if (typeof K !== 'undefined') K.l = K.r = K.u = K.d = 0;
-    activeOverlay = 'journal';
-    playSfx('click');
-  }
-
-  function closeJournalHub(callback, immediate) {
-    if (typeof FieldWindow !== 'undefined' && FieldWindow.isOpen && FieldWindow.isOpen()) {
-      activeOverlay = null;
-      if (typeof cl === 'function') cl(callback, immediate);
-      else if (typeof callback === 'function') callback();
-      return;
-    }
-    const ov = document.getElementById('journal-overlay-root');
-    if (!ov || !ov.classList.contains('open')) {
-      activeOverlay = activeOverlay === 'journal' ? null : activeOverlay;
-      if (typeof callback === 'function') callback();
-      return;
-    }
-    const card = ov.querySelector('.ov-modal-card');
-    const finalize = () => {
-      ov.classList.remove('open', 'closing');
-      if (card) card.classList.remove('anim-in', 'anim-out');
-      activeOverlay = null;
-      if (typeof callback === 'function') callback();
-    };
-    if (immediate) {
-      finalize();
-      return;
-    }
-    if (card) {
-      card.classList.remove('anim-in');
-      card.classList.add('anim-out');
-    }
-    ov.classList.add('closing');
-    setTimeout(finalize, 180);
   }
 
   function mapSelect(i) {
@@ -1198,8 +1136,6 @@ const Overlay = (() => {
     openMap,
     closeMap,
     toggleMap,
-    openJournalHub,
-    closeJournalHub,
     mapSelect,
     showMapTree,
     hideMapTree,
@@ -1217,8 +1153,7 @@ const Overlay = (() => {
     startDungeonExplorationTutorial,
     isTutorialActive: () => Boolean(curTut),
     getActive: () => activeOverlay,
-    isMapOpen: () => activeOverlay === 'map',
-    isJournalOpen: () => activeOverlay === 'journal' || Boolean(typeof FieldWindow !== 'undefined' && FieldWindow.isOpen && FieldWindow.isOpen())
+    isMapOpen: () => activeOverlay === 'map'
   };
 })();
 
