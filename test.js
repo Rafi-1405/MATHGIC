@@ -6,11 +6,11 @@ const isVerbose = process.argv.includes('--verbose');
 const filterIds = process.argv.slice(2).filter(a => !a.startsWith('-')).flatMap(a => a.split(','));
 
 function createEnv(opts = {}) {
-  const htmlPath = path.resolve(__dirname, 'DEVELOPING.html');
-  const html = fs.readFileSync(htmlPath, 'utf8');
-  const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/i);
-  if (!scriptMatch) throw new Error('No script tag in DEVELOPING.html');
-  const code = scriptMatch[1];
+  const htmlPath = path.resolve(__dirname, 'index.html');
+  const cssPath = path.resolve(__dirname, 'src/css/main.css');
+  const gameJsPath = path.resolve(__dirname, 'src/js/core/game.js');
+  const code = fs.readFileSync(gameJsPath, 'utf8');
+  const html = fs.readFileSync(htmlPath, 'utf8') + '\n' + fs.readFileSync(cssPath, 'utf8') + '\n' + code;
 
   const storage = {};
   const createMockEl = (tag = 'div') => {
@@ -130,6 +130,7 @@ function createEnv(opts = {}) {
       removeItem: k => { delete storage[k]; },
       clear: () => { for (let k in storage) delete storage[k]; }
     },
+    location: { search: '?dev=1', protocol: 'http:' },
     window: {
       innerWidth: 1280,
       innerHeight: 720,
@@ -185,7 +186,7 @@ function createEnv(opts = {}) {
   vm.createContext(sandbox);
 
   // Load standalone modular libraries
-  ['ui_layout_config.js', 'anime.min.js', 'mathgic_character_sprite.js', 'mathgic_map_tilemap.js', 'mathgic_yggdrasyl_sprite.js', 'pixelfx_cutscene.js', 'cutsceenes.js', 'mathgic_ui_icons.js'].forEach(modName => {
+  ['src/js/config/ui_layout_config.js', 'src/js/vendor/anime.min.js', 'src/js/graphics/character_sprite.js', 'src/js/graphics/map_tilemap.js', 'src/js/graphics/yggdrasyl_sprite.js', 'src/js/graphics/pixelfx_cutscene.js', 'src/js/ui/cutscenes.js', 'src/js/graphics/ui_icons.js'].forEach(modName => {
     const p = path.resolve(__dirname, modName);
     if (fs.existsSync(p)) {
       const c = fs.readFileSync(p, 'utf8');
@@ -193,13 +194,26 @@ function createEnv(opts = {}) {
     }
   });
 
-  const preLiveModules = [
-    '60_prng.js', '51_event_log.js',
-    '59_pixelfx_vfx.js', '61_audio_synth.js',
-    '62_combat_juice.js',
-    '66_mcoin_wardrobe.js', '68_theta_companion.js', '69_dev_autoplay.js'
+  const audioModules = [
+    'src/audio/data/sfx_manifest.js',
+    'src/audio/data/music_cues.js',
+    'src/audio/synth_voices.js',
+    'src/audio/music_sequencer.js',
+    'src/audio/audio_manager.js',
+    'src/audio/hooks.js'
   ];
-  const updateDir = path.resolve(__dirname, 'updateJS');
+  for (const mod of audioModules) {
+    const p = path.resolve(__dirname, mod);
+    if (fs.existsSync(p)) vm.runInContext(fs.readFileSync(p, 'utf8'), sandbox);
+  }
+
+  const preLiveModules = [
+    'src/js/core/prng.js', 'src/js/core/event_log.js',
+    'src/js/graphics/pixelfx_vfx.js',
+    'src/js/ui/combat_juice.js',
+    'src/js/ui/mcoin_wardrobe.js', 'src/js/ui/theta_companion.js', 'src/js/dev/dev_autoplay.js'
+  ];
+  const updateDir = __dirname;
 
   if (fs.existsSync(updateDir)) {
     for (const f of preLiveModules) {
@@ -208,7 +222,7 @@ function createEnv(opts = {}) {
     }
   }
   vm.runInContext(code, sandbox);
-  const qolPath = path.join(updateDir, '31_to_47_qol.js');
+  const qolPath = path.join(updateDir, 'src/js/core/qol.js');
   if (fs.existsSync(qolPath)) vm.runInContext(fs.readFileSync(qolPath, 'utf8'), sandbox);
 
   return { sandbox, html };
@@ -321,7 +335,7 @@ test('01 Remember dungeon preferences', () => {
 
 test('02 Number-key shortcuts for multiple-choice', () => {
   const { html } = createEnv();
-  assert(html.includes("cur().pr.k=='ch'") || html.includes('cur().pr.k == "ch"'), 'Number shortcuts should be present in input handler');
+  assert(/cur\(\)\.pr\.k\s*==\s*['"]ch['"]/.test(html), 'Number shortcuts should be present in input handler');
 });
 
 test('03 Auto-select the most urgent enemy', () => {
@@ -411,7 +425,7 @@ test('10 Objective tracker in world HUD', () => {
 test('11 Tap or click to interact in world', () => {
   const { sandbox, html } = createEnv();
   assert(typeof sandbox.act === 'function', 'act function should exist');
-  assert(html.includes('EX.W*TS-VW') && html.includes('EX.H*TS-VH'), 'World pointerdown must clamp using EX.W and EX.H');
+  assert(/EX\.W\s*\*\s*TS\s*-\s*VW/.test(html) && /EX\.H\s*\*\s*TS\s*-\s*VH/.test(html), 'World pointerdown must clamp using EX.W and EX.H');
   assert(!html.includes('EX.w*TS') && !html.includes('EX.h*TS'), 'World pointerdown must not reference undefined EX.w or EX.h');
 });
 
@@ -720,7 +734,7 @@ test('30 Minimap toggle and keyboard trigger', () => {
 test('31 Keyboard focus order and Enter to confirm', () => {
   const { sandbox, html } = createEnv();
   const mainScriptEnd = html.indexOf('</script>');
-  const qolScriptPos = html.indexOf('updateJS/31_to_47_qol.js');
+  const qolScriptPos = html.indexOf('src/js/core/qol.js');
   assert(qolScriptPos > mainScriptEnd && mainScriptEnd > -1, '31_to_47_qol.js must load after main inline script in DEVELOPING.html');
 
   vm.runInContext("scr = 'dg'; DG = { sel: 1, over: 0, pause: 0, tm: 0, en: [{ id: 1, eng: 1, pr: { q: '1+1', ans: '2' }, dr: '2' }] };", sandbox);
@@ -752,7 +766,7 @@ test('31 Keyboard focus order and Enter to confirm', () => {
 
 test('32 Orientation and small-screen layout check', () => {
   const { html, sandbox } = createEnv();
-  const qolCode = fs.readFileSync(path.join(__dirname, 'updateJS', '31_to_47_qol.js'), 'utf8');
+  const qolCode = fs.readFileSync(path.join(__dirname, 'src/js/core/qol.js'), 'utf8');
   assert(html.includes('max-height: 500px') || html.includes('max-height:500px') || qolCode.includes('style-qol-32'), 'Small-height media query must exist');
   assert(!qolCode.includes('Putar layar ke landscape') && (sandbox.document.body.children || []).every(c => c.id !== 'rotate-hint'), 'Portrait #rotate-hint blocker must be removed in favor of responsive portrait CSS');
   assert(qolCode.includes('@media (max-width: 540px)') && html.includes('dg-combat-grid'), 'Responsive portrait rules must exist');
@@ -1033,7 +1047,7 @@ test('Req-41 | Grounded Shadow, Breathing Animation, Locked 1.50 Scale, MC Rear 
   // 3. Verify Locked 1.50 Scale and Crisp Nearest-Neighbor Rendering
   assert(Math.abs(Sprites.scale - 1.50) < 0.01, 'Sprites.scale default should be locked to 1.50');
   assert(html.includes('image-rendering: pixelated') || html.includes('image-rendering:pixelated'), 'Canvas CSS must specify pixelated rendering for crisp edges');
-  assert(html.includes('X.imageSmoothingEnabled=false'), 'Context X must disable image smoothing to prevent blur at 1.50 scale');
+  assert(/X\.imageSmoothingEnabled\s*=\s*false/.test(html), 'Context X must disable image smoothing to prevent blur at 1.50 scale');
 
   // 4. Verify Dev Tool "Ukuran Entitas" Removal
   vm.runInContext('devr()', sandbox);
@@ -1118,8 +1132,8 @@ test('Req-42 | World Map Tilemap & Yggdrasil Tree Modular Libraries', async () =
   assert(vitDormant.p === 0 && vitDormant.s[0].includes('Mati'), 'Zero vitality should indicate Mati / Layu');
 
   // 3. Verify DEVELOPING.html uses the modular libraries
-  assert(html.includes('src="mathgic_map_tilemap.js"'), 'DEVELOPING.html must load mathgic_map_tilemap.js');
-  assert(html.includes('src="mathgic_yggdrasyl_sprite.js"'), 'DEVELOPING.html must load mathgic_yggdrasyl_sprite.js');
+  assert(html.includes('src="src/js/graphics/map_tilemap.js"'), 'DEVELOPING.html must load mathgic_map_tilemap.js');
+  assert(html.includes('src="src/js/graphics/yggdrasyl_sprite.js"'), 'DEVELOPING.html must load mathgic_yggdrasyl_sprite.js');
   assert(html.includes('MapTilemap.draw'), 'DEVELOPING.html drawW must call MapTilemap.draw');
 });
 
@@ -1251,8 +1265,8 @@ test('Req-44: UI Polish - Contrast, Centering, Enlarged Shapes, and Button Propo
   assert(circSvg.includes('viewBox="0 0 360 180"'), 'Circle shape must be enlarged with 360x180 viewBox');
 
   // 2. Verify dialog card centering (#pn) and centered contents in pzr()
-  assert(html.includes('#pn{z-index:10;position:absolute;left:50%;top:calc(50% + 22px);transform:translate(-50%,-50%)'), '#pn must be centered between top HUD and bottom');
-  assert(html.includes('text-align:center'), '#pn must have centered text alignment');
+  assert(/#pn\s*\{[^}]*left:\s*50%[^}]*top:\s*calc\(50%\s*\+\s*22px\)[^}]*transform:\s*translate\(-50%,\s*-50%\)/.test(html), '#pn must be centered between top HUD and bottom');
+  assert(/text-align:\s*center/.test(html), '#pn must have centered text alignment');
 
   vm.runInContext('pzr()', sandbox);
   const pnEl = sandbox.document.getElementById('pn');
@@ -1260,13 +1274,13 @@ test('Req-44: UI Polish - Contrast, Centering, Enlarged Shapes, and Button Propo
   assert(pnEl.innerHTML.includes('justify-content:center'), 'pzr() option buttons must be centered');
 
   // 3. Verify HUD panel height and button proportion (seep-out fix)
-  assert(html.includes('.hud-panel{box-sizing:border-box;height:52px'), '.hud-panel height must be 52px across all panels');
-  assert(html.includes('.hud-btn{box-sizing:border-box;display:inline-flex;align-items:center;gap:5px;height:32px'), '.hud-btn height must be 32px to prevent seeping out of container');
-  assert(html.includes('.hud-shard-box{box-sizing:border-box;height:32px'), '.hud-shard-box height must match .hud-btn (32px)');
+  assert(/\.hud-panel\s*\{[^}]*box-sizing:\s*border-box;[^}]*height:\s*52px/.test(html), '.hud-panel height must be 52px across all panels');
+  assert(/\.hud-btn\s*\{[^}]*box-sizing:\s*border-box;[^}]*display:\s*inline-flex;[^}]*align-items:\s*center;[^}]*gap:\s*5px;[^}]*height:\s*32px/.test(html), '.hud-btn height must be 32px to prevent seeping out of container');
+  assert(/\.hud-shard-box\s*\{[^}]*box-sizing:\s*border-box;[^}]*height:\s*32px/.test(html), '.hud-shard-box height must match .hud-btn (32px)');
 
   // 4. Verify starting screen radial compass layout (MainMenu)
-  assert(html.includes('main_menu.js'), 'DEVELOPING.html must load main_menu.js');
-  const mainMenuPath = path.join(__dirname, 'main_menu.js');
+  assert(html.includes('src/js/ui/main_menu.js'), 'DEVELOPING.html must load main_menu.js');
+  const mainMenuPath = path.join(__dirname, 'src/js/ui/main_menu.js');
   if (fs.existsSync(mainMenuPath)) {
     vm.runInContext(fs.readFileSync(mainMenuPath, 'utf8'), sandbox);
   }
@@ -1275,8 +1289,8 @@ test('Req-44: UI Polish - Contrast, Centering, Enlarged Shapes, and Button Propo
   assert(titleHtml.includes('data-id="start"') && titleHtml.includes('data-id="settings"'), 'Title screen must include Start Game and Settings radial nodes');
 
   // 5. Verify clean pixel text-shadow removal on modal buttons
-  assert(!html.includes('text-shadow:0 2px 4px') && html.includes('text-shadow:none'), 'Buttons must avoid heavy blurred text-shadow and use crisp text-shadow:none');
-  assert(html.includes('#pn button,#pn button.wood{background:linear-gradient(180deg,#5c3a21 0%,#3b2415 100%)') && html.includes('text-shadow:none}'), 'Brown-paper modal buttons must have text-shadow:none for crisp legibility');
+  assert(!/text-shadow:\s*0\s+2px\s+4px/.test(html) && /text-shadow:\s*none/.test(html), 'Buttons must avoid heavy blurred text-shadow and use crisp text-shadow:none');
+  assert(/#pn button,\s*#pn button\.wood\s*\{[^}]*background:\s*linear-gradient\(180deg,\s*#5c3a21 0%,\s*#3b2415 100%\)/.test(html) && /#pn button,\s*#pn button\.wood\s*\{[^}]*text-shadow:\s*none/.test(html), 'Brown-paper modal buttons must have text-shadow:none for crisp legibility');
 });
 
 test('Req-45: Dungeon Character Animation, Dash Ending, and Bottom-Left Enemy Cards', async () => {
@@ -1644,7 +1658,7 @@ test('83 User Polish: audio ambience removal, overhauled tree foliage, and map n
   // 1. Nihilore BGM active by default & attribution
   assert(typeof sandbox.MathgicAudio !== 'undefined', 'MathgicAudio must be loaded');
   assert(sandbox.MathgicAudio.isBgmEnabled() === true, 'Nihilore BGM must be enabled by default');
-  assert(sandbox.MathgicAudio.getBgmInfo().source.includes('nihilore.com'), 'MathgicAudio must credit nihilore.com BGM tracks');
+  assert(sandbox.MathgicAudio.getBgmInfo().credit.includes('Mathgic Sequenced Score'), 'MathgicAudio must credit Mathgic Sequenced Score');
   sandbox.MathgicAudio.setMood('serene_world');
 
   // 3. Overhauled PixelFX Nature Trees & Yggdrasil Foliage
@@ -1917,7 +1931,7 @@ test('86 Phase 2 Step 3: Manual tool upgrades, enemy class identity, unified aud
   assert(audioRes.victoryOsc >= 4, 'Sfx.play("victory") must synthesize victory fanfare notes');
   assert(Math.abs(audioRes.syncedVol - 0.35) < 0.001 && Math.abs(audioRes.reverseVol - 0.65) < 0.001, 'Sfx and MathgicAudio volume setters must sync bidirectionally');
   assert(audioRes.mutedOsc === 0 && audioRes.unmutedOsc > 0, 'Muting Sfx must silence MathgicAudio SFX calls too');
-  assert(audioRes.audioUi.includes('bgm-vol-slider') && audioRes.audioUi.includes('nihilore.com'), 'Audio settings must expose Nihilore BGM slider and attribution');
+  assert(audioRes.audioUi.includes('bgm-vol-slider') && audioRes.audioUi.includes('Mathgic Sequenced Score'), 'Audio settings must expose BGM slider and Sequenced Score attribution');
 
   // 4. Radian pi/2 evaluation & contextual symbol strip across numeric problems
   const radRes = vm.runInContext(`
@@ -1953,7 +1967,7 @@ test('86 Phase 2 Step 3: Manual tool upgrades, enemy class identity, unified aud
 
 test('87 Phase 3 Unification: Typography, Cutscene Jade Monolith, Map Coastlines, Biome Dungeons, Wardrobe & Icons', () => {
   const { sandbox, html } = createEnv({ liveOrder: true });
-  const csCode = fs.readFileSync(path.join(__dirname, 'cutsceenes.js'), 'utf8');
+  const csCode = fs.readFileSync(path.join(__dirname, 'src/js/ui/cutscenes.js'), 'utf8');
 
   // 1. Typography tokens & modal styling
   assert(html.includes('--f-body') && html.includes('--f-math') && html.includes('--f-title'), 'DEVELOPING.html must define separated title, body, and math font tokens');
@@ -2017,7 +2031,7 @@ test('88 Phase 4: Lore voice, discreet research PID, reactive talk(), and Act IX
   const { sandbox } = createEnv();
 
   // 1. Discreet research mode on title screen & seamless startG() without clinical gate
-  const mainMenuPath88 = path.join(__dirname, 'main_menu.js');
+  const mainMenuPath88 = path.join(__dirname, 'src/js/ui/main_menu.js');
   if (fs.existsSync(mainMenuPath88)) {
     vm.runInContext(fs.readFileSync(mainMenuPath88, 'utf8'), sandbox);
   }
@@ -2093,7 +2107,7 @@ test('88 Phase 4: Lore voice, discreet research PID, reactive talk(), and Act IX
 
 test('89 Phase 5 QoL HUD, Journal Hub, mission tracking, dev gate, sync go(), combat helpers & quota guard', () => {
   const { sandbox } = createEnv({ liveOrder: true });
-  const overlayPath = path.join(__dirname, 'overlay.js');
+  const overlayPath = path.join(__dirname, 'src/js/ui/overlay.js');
   if (fs.existsSync(overlayPath)) {
     vm.runInContext(fs.readFileSync(overlayPath, 'utf8'), sandbox);
   }
@@ -2190,7 +2204,7 @@ test('89 Phase 5 QoL HUD, Journal Hub, mission tracking, dev gate, sync go(), co
 
 test('90 Compass Overhaul: Zero emojis, HUD declutter, Esc compass pause, dock sea pan, tree zoom-out & ruin portals', () => {
   const { sandbox, html } = createEnv({ liveOrder: true });
-  ['main_menu.js', 'overlay.js'].forEach(f => {
+  ['src/js/ui/main_menu.js', 'src/js/ui/overlay.js'].forEach(f => {
     const p = path.join(__dirname, f);
     if (fs.existsSync(p)) vm.runInContext(fs.readFileSync(p, 'utf8'), sandbox);
   });
@@ -2198,10 +2212,10 @@ test('90 Compass Overhaul: Zero emojis, HUD declutter, Esc compass pause, dock s
   // (a) Zero emojis across game source files
   const emojiRe = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
   const checkFiles = [
-    'DEVELOPING.html', 'main_menu.js', 'overlay.js', 'cutsceenes.js',
-    'mathgic_ui_icons.js', 'mathgic_map_tilemap.js', 'mathgic_character_sprite.js',
-    'updateJS/66_mcoin_wardrobe.js',
-    'updateJS/68_theta_companion.js', 'updateJS/69_dev_autoplay.js'
+    'index.html', 'src/js/ui/main_menu.js', 'src/js/ui/overlay.js', 'src/js/ui/cutscenes.js',
+    'src/js/graphics/ui_icons.js', 'src/js/graphics/map_tilemap.js', 'src/js/graphics/character_sprite.js',
+    'src/js/ui/mcoin_wardrobe.js',
+    'src/js/ui/theta_companion.js', 'src/js/dev/dev_autoplay.js'
   ];
   for (const f of checkFiles) {
     const src = fs.readFileSync(path.join(__dirname, f), 'utf8');
@@ -2285,7 +2299,7 @@ test('90 Compass Overhaul: Zero emojis, HUD declutter, Esc compass pause, dock s
     const pilHasOverlay = document.getElementById('ov').classList.contains('pil-overlay-mode');
     ({ lvl0HasAD, lvl1Depth, lvl3Depth, hasVolControl, afterPopDepth, pilHasOverlay });
   `, sandbox);
-  const iconsSrc = fs.readFileSync(path.join(__dirname, 'mathgic_ui_icons.js'), 'utf8');
+  const iconsSrc = fs.readFileSync(path.join(__dirname, 'src/js/graphics/ui_icons.js'), 'utf8');
   assert(!iconsSrc.includes("'.card, .hub-card-btn, .sub-btn, .menu-node'"), 'mathgic_ui_icons.js must not clobber .menu-node translate(-50%, -50%)');
   assert(overhaulRes.lvl0HasAD && overhaulRes.lvl1Depth === 2 && overhaulRes.lvl3Depth === 4, 'MainMenu Settings must support deep nested sub-menus inside compass');
   assert(overhaulRes.hasVolControl && overhaulRes.afterPopDepth === 3, 'Deep nested leaf menu must reveal actual controls and pop cleanly back one level');
@@ -2294,11 +2308,11 @@ test('90 Compass Overhaul: Zero emojis, HUD declutter, Esc compass pause, dock s
 
 test('91 Unified borderless cascade navigation, < back-tracing, pushed-back parent & forget-on-back', () => {
   const { sandbox } = createEnv({ liveOrder: true });
-  ['main_menu.js', 'overlay.js'].forEach(f => {
+  ['src/js/ui/main_menu.js', 'src/js/ui/overlay.js'].forEach(f => {
     const p = path.join(__dirname, f);
     if (fs.existsSync(p)) vm.runInContext(fs.readFileSync(p, 'utf8'), sandbox);
   });
-  const mainMenuSrc = fs.readFileSync(path.join(__dirname, 'main_menu.js'), 'utf8');
+  const mainMenuSrc = fs.readFileSync(path.join(__dirname, 'src/js/ui/main_menu.js'), 'utf8');
   assert(
     mainMenuSrc.includes('.sub-menu-room--wide') &&
     mainMenuSrc.includes('box-shadow: none') &&
@@ -2448,7 +2462,7 @@ test('92 M-Coin 1/2/5 monster drops, flushed-out Wardrobe locks/buy/equip/synerg
 
 test('94 Theta Topics Menu-Only, Greyed & Sorted Pause Items, Quick Settings + Dev AutoPlay', () => {
   const { sandbox } = createEnv({ liveOrder: true });
-  ['main_menu.js', 'overlay.js'].forEach(f => {
+  ['src/js/ui/main_menu.js', 'src/js/ui/overlay.js'].forEach(f => {
     const p = path.join(__dirname, f);
     if (fs.existsSync(p)) vm.runInContext(fs.readFileSync(p, 'utf8'), sandbox);
   });
@@ -2533,12 +2547,12 @@ test('94 Theta Topics Menu-Only, Greyed & Sorted Pause Items, Quick Settings + D
 
 test('95 Strict Compass vs Outside-Compass UI Separation, FieldWindow Tabs/Minimize, Collapsible HUD & 5-Pixel-Font System', () => {
   const { sandbox, html } = createEnv({ liveOrder: true });
-  ['main_menu.js', 'overlay.js'].forEach(f => {
+  ['src/js/ui/main_menu.js', 'src/js/ui/overlay.js'].forEach(f => {
     const p = path.join(__dirname, f);
     if (fs.existsSync(p)) vm.runInContext(fs.readFileSync(p, 'utf8'), sandbox);
   });
 
-  const mainMenuSrc = fs.readFileSync(path.join(__dirname, 'main_menu.js'), 'utf8');
+  const mainMenuSrc = fs.readFileSync(path.join(__dirname, 'src/js/ui/main_menu.js'), 'utf8');
   const forbiddenInCompass = ['open_codex', 'mistake_book', 'wardrobe_boutique', 'nav_wardrobe', 'relic_shop', 'theta_guide'];
 
   const res = vm.runInContext(`
@@ -2606,7 +2620,7 @@ test('95 Strict Compass vs Outside-Compass UI Separation, FieldWindow Tabs/Minim
 
 test('96 Cutscene Player-Controlled Narrative Pacing, Animation Duration Lock, Action Guidance & Logo Font Exception', () => {
   const { sandbox } = createEnv({ liveOrder: true });
-  const csSrc = fs.readFileSync(path.join(__dirname, 'cutsceenes.js'), 'utf8');
+  const csSrc = fs.readFileSync(path.join(__dirname, 'src/js/ui/cutscenes.js'), 'utf8');
   if (!vm.runInContext('typeof Cutscenes !== "undefined"', sandbox)) {
     vm.runInContext(csSrc, sandbox);
   }
@@ -2731,12 +2745,12 @@ test('97 old save with removed keys loads cleanly and preserves core progress', 
 
 test('98 dangling reference scan: removed globals have zero live references', () => {
   if (REMOVED_GLOBALS.length === 0) return;
-  const html = fs.readFileSync(path.resolve(__dirname, 'DEVELOPING.html'), 'utf8');
+  const html = fs.readFileSync(path.resolve(__dirname, 'index.html'), 'utf8');
   const scriptSrcs = [];
   const reSrc = /<script\s+src="([^"]+)"/gi;
   let m;
   while ((m = reSrc.exec(html)) !== null) scriptSrcs.push(m[1]);
-  const filesToScan = ['DEVELOPING.html', ...scriptSrcs];
+  const filesToScan = ['index.html', ...scriptSrcs];
   const hits = [];
   for (const rel of filesToScan) {
     const full = path.resolve(__dirname, rel);
@@ -2806,7 +2820,7 @@ test('100 pillar altar renders vitality and activation without idle tools', () =
 
 test('101 pause compass has 5 non-empty sectors and every sub-item resolves cleanly', () => {
   const { sandbox } = createEnv({ liveOrder: true });
-  ['main_menu.js', 'overlay.js'].forEach(f => {
+  ['src/js/ui/main_menu.js', 'src/js/ui/overlay.js'].forEach(f => {
     const p = path.join(__dirname, f);
     if (fs.existsSync(p)) vm.runInContext(fs.readFileSync(p, 'utf8'), sandbox);
   });
@@ -2859,11 +2873,11 @@ test('102 FieldWindow tabs are exactly [codex, mistakes, wardrobe, theta] and Th
 
 test('103 review fix pass: ach badge, 4-col FieldWindow, DevAutoPlay showcases, no Rematch copy, no JournalHub, core build tag', () => {
   const { sandbox, html } = createEnv({ liveOrder: true });
-  ['main_menu.js', 'overlay.js'].forEach(f => {
+  ['src/js/ui/main_menu.js', 'src/js/ui/overlay.js'].forEach(f => {
     const p = path.join(__dirname, f);
     if (fs.existsSync(p)) vm.runInContext(fs.readFileSync(p, 'utf8'), sandbox);
   });
-  const csSrc = fs.readFileSync(path.join(__dirname, 'cutsceenes.js'), 'utf8');
+  const csSrc = fs.readFileSync(path.join(__dirname, 'src/js/ui/cutscenes.js'), 'utf8');
   const res = vm.runInContext(`
     S = fresh(); S.c[0].seen = 1; enter(0);
     const hasAchCountFn = typeof getUnclaimedAchCount === 'function';
@@ -2897,11 +2911,28 @@ test('103 review fix pass: ach badge, 4-col FieldWindow, DevAutoPlay showcases, 
   `, sandbox);
   assert(res.hasAchCountFn && res.cnt0 === 0 && res.cnt1 === 1 && res.cnt2 === 0, 'getUnclaimedAchCount must track unclaimed achievements accurately');
   assert(res.badgeDisp1 !== 'none' && res.badgeTxt1 === '1' && res.badgeDisp2 === 'none', '#hud-compass-badge must show unclaimed achievement count and clear after claim');
-  assert(html.includes('.field-win-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))'), 'FieldWindow tabs CSS must use 4 columns for 4 tabs');
+  assert(/\.field-win-tabs\s*\{[^}]*display:\s*grid;[^}]*grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)/.test(html), 'FieldWindow tabs CSS must use 4 columns for 4 tabs');
   assert(!html.includes('Arena Rematch Penjaga') && !csSrc.includes('Arena Rematch') && !csSrc.includes('ARENA REMATCH'), 'Ending copy must not advertise removed Arena Rematch');
   assert(res.wardStepOk && res.badgeStepOk && res.noDeadTier1Demo, 'DevAutoPlay showcase buttons must point to live wardrobe and badge steps');
   assert(res.noJournalHub, 'Overlay.openJournalHub crashing stub must be removed');
   assert(res.exportBuild === 'v4.0-core', 'EventLogger export build tag must be v4.0-core');
+});
+
+test('91 Audio Phase 1: static lint gate (tools/audio_lint.mjs) and engine shims', () => {
+  const { execFileSync } = require('child_process');
+  const lintOut = execFileSync(process.execPath, [path.resolve(__dirname, 'tools/audio_lint.mjs')], { encoding: 'utf8' });
+  assert(lintOut.includes('AUDIO LINT PASS'), 'tools/audio_lint.mjs must pass');
+  const { sandbox } = createEnv();
+  assert(typeof sandbox.AudioHooks !== 'undefined' && typeof sandbox.AudioHooks.onUiClick === 'function', 'AudioHooks must be loaded');
+  const Sfx = vm.runInContext('Sfx', sandbox);
+  assert(Sfx && Sfx._isShim === true, 'Sfx must be the Phase 1 shim without its own AudioContext');
+  assert(sandbox.MathgicAudio.keyRoot === 'D' && Array.isArray(sandbox.MathgicAudio.keyPent), 'Live key state must be exposed');
+  sandbox.MathgicAudio.music.setKeyTest('G', 'major', 'unit test');
+  assert(sandbox.MathgicAudio.keyRoot === 'G' && sandbox.MathgicAudio.keyPent[1] === 2, 'Live key test hook must update keyRoot and keyPent');
+  sandbox.MathgicAudio.setClassroomMode(true);
+  assert(sandbox.MathgicAudio.isClassroomMode() === true && sandbox.MathgicAudio.isBgmEnabled() === false, 'Mode Kelas must disable music');
+  sandbox.MathgicAudio.setClassroomMode(false);
+  assert(sandbox.MathgicAudio.isClassroomMode() === false, 'Mode Kelas must restore state');
 });
 
 // ------------------- TEST RUNNER -------------------

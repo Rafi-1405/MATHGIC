@@ -37,7 +37,7 @@ function startStaticServer() {
   return new Promise((resolve) => {
     const server = http.createServer((req, res) => {
       const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
-      const rel = urlPath === '/' ? 'DEVELOPING.html' : urlPath.replace(/^\/+/, '');
+      const rel = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '');
       const fullPath = path.join(ROOT, rel);
       if (!fullPath.startsWith(ROOT) || !fs.existsSync(fullPath) || fs.statSync(fullPath).isDirectory()) {
         notFound.push(rel);
@@ -138,7 +138,7 @@ async function run() {
     '--port', String(OBSCURA_PORT),
     '--allow-private-network',
     '--quiet',
-    '--font-dir', path.join(ROOT, 'Fonts')
+    '--font-dir', path.join(ROOT, 'assets', 'fonts')
   ], { stdio: 'ignore', windowsHide: true });
 
   const prefix = isMobile ? 'mobile_' : 'desktop_';
@@ -156,7 +156,7 @@ async function run() {
       mobile: isMobile
     });
 
-    await cdp.call('Page.navigate', { url: `http://127.0.0.1:${port}/DEVELOPING.html` });
+    await cdp.call('Page.navigate', { url: `http://127.0.0.1:${port}/index.html` });
     await sleep(1600);
     shots.push(await shot(cdp, `${prefix}01_title.png`));
 

@@ -5,7 +5,7 @@ const path = require('path');
 
 const CHROME_PATH = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const PORT = 9223;
-const FILE_URL = 'file:///' + path.resolve(__dirname, '../DEVELOPING.html').replace(/\\/g, '/');
+const FILE_URL = 'file:///' + path.resolve(__dirname, '../index.html').replace(/\\/g, '/');
 
 function sleep(ms) {
   return new Promise(r => setTimeout(r, ms));

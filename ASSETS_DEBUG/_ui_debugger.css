@@ -1,35 +1,35 @@
 @font-face {
   font-family: 'Pixellari';
-  src: url('../Fonts/pixellari/Pixellari.ttf') format('truetype');
+  src: url('../assets/fonts/pixellari.ttf') format('truetype');
   font-display: swap;
 }
 @font-face {
   font-family: 'Pixel Arial 11';
-  src: url('../Fonts/pixel_arial_11/PIXEARG_.TTF') format('truetype');
+  src: url('../assets/fonts/pixel-arial-11-regular.ttf') format('truetype');
   font-weight: 400;
   unicode-range: U+0020-007E;
   font-display: swap;
 }
 @font-face {
   font-family: 'Pixel Arial 11';
-  src: url('../Fonts/pixel_arial_11/PIXEAB__.TTF') format('truetype');
+  src: url('../assets/fonts/pixel-arial-11-bold.ttf') format('truetype');
   font-weight: 700;
   unicode-range: U+0020-007E;
   font-display: swap;
 }
 @font-face {
   font-family: 'Perfect DOS VGA 437';
-  src: url('../Fonts/perfect_dos_vga_437/Perfect DOS VGA 437 Win.ttf') format('truetype');
+  src: url('../assets/fonts/perfect-dos-vga-437-win.ttf') format('truetype');
   font-display: swap;
 }
 @font-face {
   font-family: 'EAS VHS';
-  src: url('../Fonts/easvhs/eas-vhs.ttf') format('truetype');
+  src: url('../assets/fonts/eas-vhs.ttf') format('truetype');
   font-display: swap;
 }
 @font-face {
   font-family: 'Press Start 2P';
-  src: url('../Fonts/press_start_2p/PressStart2P.ttf') format('truetype');
+  src: url('../assets/fonts/press-start-2p.ttf') format('truetype');
   font-display: swap;
 }
 :root {

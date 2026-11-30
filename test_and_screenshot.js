@@ -6,7 +6,7 @@ const path = require('path');
 const CHROME_PATH = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const SCREENSHOT_DIR = 'c:\\Users\\Rafi\\Downloads\\Belajar\\TPG\\01-Candy-Crush-Game\\Jackpot_Crusher\\Screenshots';
 const PORT = 9222;
-const HTML_FILE = path.resolve(__dirname, 'DEVELOPING.html');
+const HTML_FILE = path.resolve(__dirname, 'index.html');
 const FILE_URL = 'file:///' + HTML_FILE.replace(/\\/g, '/');
 
 if (!fs.existsSync(SCREENSHOT_DIR)) {

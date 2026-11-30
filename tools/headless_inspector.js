@@ -8,7 +8,7 @@ const path = require('path');
 
 const CHROME_PATH = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const PORT = 9225;
-const HTML_FILE = path.resolve(__dirname, '..', 'DEVELOPING.html');
+const HTML_FILE = path.resolve(__dirname, '..', 'index.html');
 const FILE_URL = 'file:///' + HTML_FILE.replace(/\\/g, '/');
 
 function parseArgs() {

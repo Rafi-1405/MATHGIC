@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <link rel="icon" href="data:," />
+    <title>Mathgic</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;800&display=swap"
+    />
+    <link rel="stylesheet" href="src/css/main.css" />
+  </head>
+  <body>
+    <div id="st">
+      <canvas id="cv" width="640" height="360"></canvas>
+      <div id="hud">
+        <div
+          class="hud-panel hud-energy"
+          data-ui-el="overworldHud.energyPanel"
+          title="Energi Pohon (Getah Yggdrasil) untuk menghidupkan kembali Pohon benua"
+        >
+          <div class="hud-icon-box hud-icon-energy" data-ui-el="overworldHud.energyIcon">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+              <polygon
+                points="14,2 5,13.5 11,13.5 9,22 19,9.5 13,9.5 15,2"
+                fill="#B8892D"
+                stroke="#2B1A0D"
+                stroke-width="1.3"
+                stroke-linejoin="miter"
+              ></polygon>
+            </svg>
+          </div>
+          <div class="hud-col">
+            <div class="hud-row" data-ui-el="overworldHud.energyLabel">
+              <div class="hud-tag-group">
+                <span class="hud-tag">POHON</span><span id="hr" class="hud-rate">+0/dtk</span>
+              </div>
+              <span id="hv" class="hud-val">0 / 60.00K</span>
+            </div>
+            <div class="hud-bar-track" data-ui-el="overworldHud.energyBar">
+              <div id="energy-fill" class="hud-bar-fill" style="width: 0%"></div>
+              <div class="hud-bar-stripes"></div>
+            </div>
+          </div>
+        </div>
+        <div
+          class="hud-panel hud-quest"
+          id="goal"
+          data-ui-el="overworldHud.questPanel"
+          onclick="runActiveMission()"
+          style="cursor: pointer"
+          title="Klik untuk melanjutkan misi aktif"
+        >
+          <div class="hud-icon-box hud-icon-quest" data-ui-el="overworldHud.questIcon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" stroke="#1E3B2F" stroke-width="2"></circle>
+              <circle cx="12" cy="12" r="4.5" stroke="#8B5E3C" stroke-width="1.8"></circle>
+              <circle cx="12" cy="12" r="1.7" fill="#B8892D"></circle>
+            </svg>
+          </div>
+          <div class="hud-col" data-ui-el="overworldHud.questText" style="flex: 1; min-width: 0">
+            <span class="hud-tag" style="color: #1e3b2f">MISI AKTIF</span
+            ><span id="goal-title" class="hud-quest-title">Bicara dengan Penjaga Benua</span>
+          </div>
+          <div id="goal-badge" data-ui-el="overworldHud.questBadge" class="hud-badge">
+            Mulai Quest
+          </div>
+        </div>
+        <div class="hud-panel hud-menu" data-ui-el="overworldHud.menuPanel">
+          <div
+            id="hud-mcoin-box"
+            data-ui-el="overworldHud.mcoinBox"
+            class="hud-mcoin-box"
+            onclick="
+              if (typeof FieldWindow !== 'undefined') FieldWindow.open('wardrobe');
+              else if (typeof MCoinWardrobe !== 'undefined') MCoinWardrobe.openWardrobe();
+            "
+            title="M-Coin (Mata Uang Belanja Kostum &amp; Relik) — Klik untuk membuka Lemari Arjuna"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" fill="#6b440e" />
+              <circle cx="12" cy="12" r="8.2" fill="#d9a521" stroke="#fff3b0" stroke-width="0.9" />
+              <circle cx="12" cy="12" r="6" fill="#ffd84a" stroke="#9e6b12" stroke-width="1" />
+              <path
+                d="M8.5 15.2V8.8l3.5 3.6 3.5-3.6v6.4"
+                fill="none"
+                stroke="#3b2415"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              /></svg
+            ><span id="hmc" class="hud-mcoin-count">0</span>
+          </div>
+          <div
+            class="hud-shard-box"
+            data-ui-el="overworldHud.shardBox"
+            title="Serpihan Kristal (Alat Yggdrasil &amp; Segel Runtuhan)"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <polygon
+                points="12,2 21,9 12,22 3,9"
+                fill="#3F7A4A"
+                stroke="#2B1A0D"
+                stroke-width="1.3"
+                stroke-linejoin="miter"
+              ></polygon>
+              <polygon points="12,2 16,9 8,9" fill="#B8E0C2"></polygon></svg
+            ><span id="hm" class="hud-shard-count">0</span>
+          </div>
+          <button
+            type="button"
+            id="hud-field-btn"
+            data-ui-el="overworldHud.fieldBookBtn"
+            class="hud-btn"
+            onclick="if (typeof FieldWindow !== 'undefined') FieldWindow.toggle();"
+            aria-label="Buku Ekspedisi, pintasan B"
+            title="Buka Buku Ekspedisi (Kodeks, Revisi, Lemari, Relik, Theta) [B]"
+          >
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#E5CD82"
+              stroke-width="1.8"
+              aria-hidden="true"
+            >
+              <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5a2.5 2.5 0 0 0-2.5 2.5z"></path>
+              <path d="M4 5.5V20.5A2.5 2.5 0 0 1 6.5 18H20"></path></svg
+            ><span>Buku</span><span class="hud-kb">B</span
+            ><span id="hud-field-badge" class="hud-notif-badge" style="display: none"
+              >0</span
+            ></button
+          ><button
+            type="button"
+            id="hud-compass-btn"
+            data-ui-el="overworldHud.compassBtn"
+            class="hud-btn"
+            onclick="
+              if (typeof MainMenu !== 'undefined' && MainMenu.togglePauseCompass)
+                MainMenu.togglePauseCompass();
+              else if (typeof Overlay !== 'undefined' && Overlay.toggleSettings)
+                Overlay.toggleSettings();
+            "
+            aria-label="Menu Kompas Ekspedisi, pintasan Escape"
+            title="Buka Menu Kompas [Esc]"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#E5CD82"
+              stroke-width="1.6"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="9"></circle>
+              <polygon points="12,5 14.2,12 12,19 9.8,12" fill="#E5CD82"></polygon></svg
+            ><span>Kompas</span><span class="hud-kb">Esc</span
+            ><span
+              id="hud-compass-badge"
+              data-ui-el="overworldHud.compassNotifBadge"
+              class="hud-notif-badge"
+              style="display: none"
+              >0</span
+            ></button
+          ><button
+            type="button"
+            id="hud-collapse-btn"
+            data-ui-el="overworldHud.collapseBtn"
+            class="hud-btn hud-btn-icon"
+            onclick="toggleHudCollapse()"
+            aria-label="Perkecil atau Perluas HUD"
+            title="Perkecil / Perluas HUD"
+          >
+            <svg
+              id="hud-collapse-ico"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#E5CD82"
+              stroke-width="2.2"
+              aria-hidden="true"
+            >
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="tc" id="tc">
+        <button onpointerdown="K.u=1" onpointerup="K.u=0" onpointerleave="K.u=0">N</button
+        ><br /><button onpointerdown="K.l=1" onpointerup="K.l=0" onpointerleave="K.l=0">W</button
+        ><button onpointerdown="K.d=1" onpointerup="K.d=0" onpointerleave="K.d=0">S</button
+        ><button onpointerdown="K.r=1" onpointerup="K.r=0" onpointerleave="K.r=0">E</button
+        ><button onclick="act()">E</button><button onclick="dash()">D</button>
+      </div>
+      <div id="dh"></div>
+      <div id="pn"></div>
+      <div id="field-win-dock"></div>
+      <div id="ov"></div>
+      <div id="theta-dock"></div>
+      <div id="unlock-toast-stack"></div>
+      <div id="world-ctrl-hint" data-ui-el="overworldHud.worldCtrlHint">
+        <b>Kontrol:</b> WASD / Panah: Jalan | Shift / Spasi: Dash | E: Interaksi | B: Buku | C:
+        Kodeks | Esc: Kompas
+      </div>
+      <div id="tst" class="pb" data-ui-el="overworldHud.overworldToast"></div>
+      <div id="savemark">Tersimpan</div>
+    </div>
+    <div id="dev"></div>
+    <div id="floating-dev-tools">
+      <button id="devb" onclick="togDev()" aria-label="Developer tools">
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        >
+          <circle cx="12" cy="12" r="3" />
+          <path d="M12 3v3M12 18v3M3 12h3M18 12h3" /></svg
+        ><span>DEV</span>
+      </button>
+    </div>
+    <script src="src/js/config/ui_layout_config.js"></script>
+    <script src="src/js/vendor/anime.min.js"></script>
+    <script src="src/js/graphics/character_sprite.js"></script>
+    <script src="src/js/graphics/map_tilemap.js"></script>
+    <script src="src/js/graphics/yggdrasyl_sprite.js"></script>
+    <script src="src/js/graphics/pixelfx_cutscene.js"></script>
+    <script src="src/js/ui/cutscenes.js"></script>
+    <script src="src/js/graphics/ui_icons.js"></script>
+    <script src="src/js/ui/overlay.js"></script>
+    <script src="src/js/ui/main_menu.js"></script>
+    <script src="src/js/core/prng.js"></script>
+    <script src="src/js/core/event_log.js"></script>
+    <script src="src/js/core/telemetry.js"></script>
+    <script src="src/js/graphics/pixelfx_vfx.js"></script>
+    <script src="src/audio/data/sfx_manifest.js"></script>
+    <script src="src/audio/data/music_cues.js"></script>
+    <script src="src/audio/synth_voices.js"></script>
+    <script src="src/audio/music_sequencer.js"></script>
+    <script src="src/audio/audio_manager.js"></script>
+    <script src="src/audio/hooks.js"></script>
+    <script src="src/js/ui/combat_juice.js"></script>
+    <script src="src/js/ui/mcoin_wardrobe.js"></script>
+    <script src="src/js/ui/theta_companion.js"></script>
+    <script src="src/js/dev/dev_autoplay.js"></script>
+    <script src="src/js/core/game.js"></script>
+    <script src="src/js/core/qol.js"></script>
+  </body>
+</html>
