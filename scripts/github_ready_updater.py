@@ -344,7 +344,11 @@ def _run_cli(argv: list[str] | None = None) -> int:
 
     push_result = {"pushed": False, "skipped": args.no_push}
     if not args.no_push:
-        push_proc = _git(root, ["push", "-u", args.remote, args.target_branch], check=False)
+        push_proc = _git(
+            root,
+            ["-c", "http.postBuffer=524288000", "push", "-u", args.remote, args.target_branch],
+            check=False,
+        )
         push_result = {
             "pushed": push_proc.returncode == 0,
             "returncode": push_proc.returncode,
